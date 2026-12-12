@@ -1,0 +1,232 @@
+<!doctype html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  xmlns:halo="https://www.halo.run/thymeleaf"
+  xmlns:sec="https://www.thymeleaf.org/extras/spring-security"
+  th:lang="${#locale.toLanguageTag}"
+  th:fragment="html(title, route, primary)"
+>
+  <head th:with="pageDescription=${route == 'post' and primary != null and primary.status != null and primary.status.excerpt != null and not #strings.isEmpty(primary.status.excerpt) ? primary.status.excerpt : site.subtitle}, pageCover=${primary != null and primary.spec != null and primary.spec.cover != null and not #strings.isEmpty(primary.spec.cover) ? primary.spec.cover : (theme.config.seo != null ? theme.config.seo.defaultShareImage : '')}, canonicalUrl=${primary != null and primary.status != null and primary.status.permalink != null and not #strings.isEmpty(primary.status.permalink) ? primary.status.permalink : site.url}">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content="Halo" />
+    <meta name="color-scheme" content="light dark" />
+    <title th:text="${title == null or #strings.isEmpty(title) ? site.title : title + ' · ' + site.title}">Serenity-Mochi</title>
+    <meta name="description" th:content="${pageDescription}" />
+    <meta name="keywords" th:if="${theme.config.seo != null and theme.config.seo.keywords != null and not #strings.isEmpty(theme.config.seo.keywords)}" th:content="${theme.config.seo.keywords}" />
+    <meta name="baidu-site-verification" th:if="${theme.config.seo != null and theme.config.seo.baiduSiteVerification != null and not #strings.isEmpty(theme.config.seo.baiduSiteVerification)}" th:content="${theme.config.seo.baiduSiteVerification}" />
+    <meta name="google-site-verification" th:if="${theme.config.seo != null and theme.config.seo.googleSiteVerification != null and not #strings.isEmpty(theme.config.seo.googleSiteVerification)}" th:content="${theme.config.seo.googleSiteVerification}" />
+    <link rel="canonical" th:if="${canonicalUrl != null and not #strings.isEmpty(canonicalUrl)}" th:href="${canonicalUrl}" />
+    <th:block th:if="${theme.config.seo == null or theme.config.seo.enableOpenGraph == null or theme.config.seo.enableOpenGraph}">
+      <meta property="og:type" th:content="${route == 'post' ? 'article' : 'website'}" />
+      <meta property="og:site_name" th:content="${site.title}" />
+      <meta property="og:title" th:content="${title == null or #strings.isEmpty(title) ? site.title : title}" />
+      <meta property="og:description" th:content="${pageDescription}" />
+      <meta property="og:url" th:if="${canonicalUrl != null and not #strings.isEmpty(canonicalUrl)}" th:content="${canonicalUrl}" />
+      <meta property="og:image" th:if="${pageCover != null and not #strings.isEmpty(pageCover)}" th:content="${pageCover}" />
+      <meta name="twitter:card" th:content="${pageCover != null and not #strings.isEmpty(pageCover) ? 'summary_large_image' : 'summary'}" />
+    </th:block>
+    <link rel="icon" th:if="${site.favicon != null and not #strings.isEmpty(site.favicon)}" th:href="${site.favicon}" />
+    <script th:if="${theme.config.seo == null or theme.config.seo.enableJsonLd == null or theme.config.seo.enableJsonLd}" type="application/ld+json" th:inline="javascript">
+      {
+        "@context": "https://schema.org",
+        "@type": /*[[${route == 'post' ? 'BlogPosting' : 'WebSite'}]]*/ "WebSite",
+        "name": /*[[${route == 'post' and title != null ? title : site.title}]]*/ "",
+        "headline": /*[[${route == 'post' and title != null ? title : site.title}]]*/ "",
+        "description": /*[[${pageDescription}]]*/ "",
+        "url": /*[[${canonicalUrl}]]*/ ""
+      }
+    </script>
+    <script>
+      try {
+        const storedMode = localStorage.getItem('serenity-lumen-color-mode');
+        const darkMode = storedMode === 'dark' || (storedMode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.serenityTheme = darkMode ? 'dark' : 'light';
+        document.documentElement.style.background = darkMode ? '#121212' : '#f5f7fb';
+      } catch (_) {}
+    </script>
+    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/index-48e3308a.css}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/links-performance.css}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/weather-card.css(v='beeefa9d')}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/moments-performance.css(v='33402484')}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/image-loading.css(v='43d7e76f')}" />
+    <script th:inline="javascript">
+      window.__SERENITY_HALO__ = {
+        route: /*[[${route}]]*/ 'home',
+        site: {
+          title: /*[[${site.title}]]*/ 'Serenity-Mochi',
+          subtitle: /*[[${site.subtitle}]]*/ '',
+          url: /*[[${site.url}]]*/ '',
+          logo: /*[[${site.logo}]]*/ '',
+          favicon: /*[[${site.favicon}]]*/ ''
+        },
+        stats: /*[[${siteStatsFinder.getStats()}]]*/ {},
+        menus: /*[[${themeRoamingMenuFinder != null ? themeRoamingMenuFinder.getForTheme(theme.metadata.name).menuItems : menuFinder.getPrimary().menuItems}]]*/ [],
+        theme: {
+          imageLoadingUrl: /*[[${theme.config.basic != null && theme.config.basic.imageLoadingUrl != null ? theme.config.basic.imageLoadingUrl : ''}]]*/ '',
+          headerBrand: /*[[${theme.config.basic != null && theme.config.basic.headerBrand != null ? theme.config.basic.headerBrand : null}]]*/ null,
+          siteSignature: /*[[${theme.config.basic != null && theme.config.basic.pageSignatureConfig != null ? theme.config.basic.pageSignatureConfig.signature : ''}]]*/ '',
+          homePage: /*[[${theme.config.basic != null && theme.config.basic.heroTitleConfig != null ? theme.config.basic.heroTitleConfig : null}]]*/ null,
+          navigationPageIcons: /*[[${theme.config.navigation != null && theme.config.navigation.pageIcons != null ? theme.config.navigation.pageIcons : null}]]*/ null,
+          navigationCustomIcons: /*[[${theme.config.navigation != null && theme.config.navigation.customIcons != null ? theme.config.navigation.customIcons : null}]]*/ null,
+          socialLinks: /*[[${theme.config.social != null && theme.config.social.links != null ? theme.config.social.links : null}]]*/ null,
+          sidebarNowText: '',
+          heroPolaroid: /*[[${theme.config.home != null && theme.config.home.polaroid != null ? theme.config.home.polaroid : null}]]*/ null,
+          homeHeroEnabled: /*[[${theme.config.home != null && theme.config.home.heroConfig != null ? theme.config.home.heroConfig.enabled : true}]]*/ true,
+          homeSidebarOrder: /*[[${theme.config.home != null && theme.config.home.sidebarComponents != null ? theme.config.home.sidebarComponents : (theme.config.home != null && theme.config.home.sidebarOrder != null ? theme.config.home.sidebarOrder : null)}]]*/ null,
+          defaultTheme: /*[[${theme.config.appearance != null && theme.config.appearance.colorConfig != null ? theme.config.appearance.colorConfig.defaultTheme : 'system'}]]*/ 'system',
+          wallpaperMedia: /*[[${theme.config.appearance != null && theme.config.appearance.wallpaperConfig != null ? theme.config.appearance.wallpaperConfig : null}]]*/ null,
+          wallpaperPc: /*[[${theme.config.appearance != null && theme.config.appearance.wallpaperConfig != null ? theme.config.appearance.wallpaperConfig.pcUrl : 'https://api.elaina.cat/random/pc'}]]*/ 'https://api.elaina.cat/random/pc',
+          wallpaperMobile: /*[[${theme.config.appearance != null && theme.config.appearance.wallpaperConfig != null ? theme.config.appearance.wallpaperConfig.mobileUrl : 'https://api.elaina.cat/random/mobile'}]]*/ 'https://api.elaina.cat/random/mobile',
+          typographyScale: /*[[${theme.config.appearance != null && theme.config.appearance.typographyConfig != null ? theme.config.appearance.typographyConfig.scale : 'standard'}]]*/ 'standard',
+          motionLevel: /*[[${theme.config.appearance != null && theme.config.appearance.typographyConfig != null ? theme.config.appearance.typographyConfig.motion : 'standard'}]]*/ 'standard',
+          articlesPage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.articlesPageConfig != null ? theme.config.pageTitles.articlesPageConfig : null}]]*/ null,
+          archivePage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.archivePageConfig != null ? theme.config.pageTitles.archivePageConfig : null}]]*/ null,
+          weatherEnabled: /*[[${theme.config.weather != null && theme.config.weather.apiConfig != null && theme.config.weather.apiConfig.enabled != null ? theme.config.weather.apiConfig.enabled : true}]]*/ true,
+          weatherApiKey: /*[[${theme.config.weather != null && theme.config.weather.apiConfig != null ? theme.config.weather.apiConfig.apiKey : ''}]]*/ '',
+          weatherLocation: /*[[${theme.config.weather != null && theme.config.weather.apiConfig != null ? theme.config.weather.apiConfig.location : '杭州'}]]*/ '杭州',
+          articlesSidebarOrder: /*[[${theme.config.weather != null && theme.config.weather.articlesSidebarOrder != null ? theme.config.weather.articlesSidebarOrder : null}]]*/ null,
+          postSidebarOrder: /*[[${theme.config.weather != null && theme.config.weather.postSidebarOrder != null ? theme.config.weather.postSidebarOrder : null}]]*/ null,
+          articleSponsorQr: /*[[${theme.config.weather != null && theme.config.weather.authorSponsorConfig != null ? theme.config.weather.authorSponsorConfig.sponsorQr : ''}]]*/ '',
+          articleSponsorTitle: /*[[${theme.config.weather != null && theme.config.weather.authorSponsorConfig != null ? theme.config.weather.authorSponsorConfig.sponsorTitle : ''}]]*/ '',
+          articleSponsorDescription: /*[[${theme.config.weather != null && theme.config.weather.authorSponsorConfig != null ? theme.config.weather.authorSponsorConfig.sponsorDescription : ''}]]*/ '',
+          postContentOrder: /*[[${theme.config.weather != null && theme.config.weather.contentOrder != null ? theme.config.weather.contentOrder : (theme.config.post != null && theme.config.post.contentOrder != null ? theme.config.post.contentOrder : null)}]]*/ null,
+          postRelatedCount: /*[[${theme.config.post != null && theme.config.post.relatedCount != null ? theme.config.post.relatedCount : 3}]]*/ 3,
+          postCopyrightLabel: /*[[${theme.config.weather != null && theme.config.weather.copyrightConfig != null ? theme.config.weather.copyrightConfig.label : (theme.config.post != null && theme.config.post.copyrightConfig != null ? theme.config.post.copyrightConfig.label : '原创文章')}]]*/ '原创文章',
+          postLicenseName: /*[[${theme.config.weather != null && theme.config.weather.copyrightConfig != null ? theme.config.weather.copyrightConfig.licenseName : (theme.config.post != null && theme.config.post.copyrightConfig != null ? theme.config.post.copyrightConfig.licenseName : 'CC BY-NC-SA 4.0')}]]*/ 'CC BY-NC-SA 4.0',
+          postLicenseUrl: /*[[${theme.config.weather != null && theme.config.weather.copyrightConfig != null ? theme.config.weather.copyrightConfig.licenseUrl : (theme.config.post != null && theme.config.post.copyrightConfig != null ? theme.config.post.copyrightConfig.licenseUrl : 'https://creativecommons.org/licenses/by-nc-sa/4.0/')}]]*/ 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+          postCopyrightStatement: /*[[${theme.config.weather != null && theme.config.weather.copyrightConfig != null ? theme.config.weather.copyrightConfig.statement : (theme.config.post != null && theme.config.post.copyrightConfig != null ? theme.config.post.copyrightConfig.statement : '转载请注明出处。')}]]*/ '转载请注明出处。',
+          topicsPage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.topicsPageConfig != null ? theme.config.pageTitles.topicsPageConfig : null}]]*/ null,
+          seriesPage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.seriesPageConfig != null ? theme.config.pageTitles.seriesPageConfig : null}]]*/ null,
+          indexPage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.indexPageConfig != null ? theme.config.pageTitles.indexPageConfig : null}]]*/ null,
+          lifePage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.lifePageConfig != null ? theme.config.pageTitles.lifePageConfig : null}]]*/ null,
+          momentsPage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.momentsPageConfig != null ? theme.config.pageTitles.momentsPageConfig : null}]]*/ null,
+          galleryPage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.galleryPageConfig != null ? theme.config.pageTitles.galleryPageConfig : null}]]*/ null,
+          lifeTodayImage: /*[[${theme.config.life != null && theme.config.life.todayFrameConfig != null ? theme.config.life.todayFrameConfig.image : ''}]]*/ '',
+          lifeTodayImageUrl: /*[[${theme.config.life != null && theme.config.life.todayFrameConfig != null ? theme.config.life.todayFrameConfig.imageUrl : ''}]]*/ '',
+          lifeHotCommentApiEnabled: /*[[${theme.config.life != null && theme.config.life.hotCommentConfig != null ? theme.config.life.hotCommentConfig.apiEnabled : false}]]*/ false,
+          lifeHotCommentApiUrl: /*[[${theme.config.life != null && theme.config.life.hotCommentConfig != null ? theme.config.life.hotCommentConfig.apiUrl : ''}]]*/ '',
+          lifeHotCommentText: /*[[${theme.config.life != null && theme.config.life.hotCommentConfig != null ? theme.config.life.hotCommentConfig.customText : ''}]]*/ '',
+          lifeHotCommentTopic: /*[[${theme.config.life != null && theme.config.life.hotCommentConfig != null ? theme.config.life.hotCommentConfig.topic : ''}]]*/ '',
+          lifeHabits: /*[[${theme.config.life != null && theme.config.life.habits != null ? theme.config.life.habits : null}]]*/ null,
+          lifeCurrentItems: /*[[${theme.config.life != null && theme.config.life.currentItems != null ? theme.config.life.currentItems : null}]]*/ null,
+          lifeAnniversaries: /*[[${theme.config.life != null && theme.config.life.anniversaries != null ? theme.config.life.anniversaries : null}]]*/ null,
+          lifeWishes: /*[[${theme.config.life != null && theme.config.life.wishes != null ? theme.config.life.wishes : null}]]*/ null,
+          collectionPage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.collectionPageConfig != null ? theme.config.pageTitles.collectionPageConfig : null}]]*/ null,
+          equipmentPage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.equipmentPageConfig != null ? theme.config.pageTitles.equipmentPageConfig : null}]]*/ null,
+          projectsPage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.projectPageConfig != null ? theme.config.pageTitles.projectPageConfig : null}]]*/ null,
+          projectItems: /*[[${theme.config.projects != null && theme.config.projects.items != null ? theme.config.projects.items : null}]]*/ null,
+          plannedProjects: /*[[${theme.config.projects != null && theme.config.projects.plannedItems != null ? theme.config.projects.plannedItems : null}]]*/ null,
+          neighborsPage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.neighborsPageConfig != null ? theme.config.pageTitles.neighborsPageConfig : null}]]*/ null,
+          starNewsPage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.starNewsPageConfig != null ? theme.config.pageTitles.starNewsPageConfig : null}]]*/ null,
+          linksPage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.linksPageConfig != null ? theme.config.pageTitles.linksPageConfig : null}]]*/ null,
+          linksSiteInfo: /*[[${theme.config.links != null && theme.config.links.siteInfo != null ? theme.config.links.siteInfo : null}]]*/ null,
+          linksApplyEnabled: /*[[${theme.config.links != null && theme.config.links.applyConfig != null ? theme.config.links.applyConfig.enabled : false}]]*/ false,
+          linksApplyLabel: /*[[${theme.config.links != null && theme.config.links.applyConfig != null ? theme.config.links.applyConfig.label : '申请友链'}]]*/ '申请友链',
+          linksApplyUrl: /*[[${theme.config.links != null && theme.config.links.applyConfig != null ? theme.config.links.applyConfig.url : ''}]]*/ '',
+          linksOfflineLabel: /*[[${theme.config.links != null && theme.config.links.applyConfig != null ? theme.config.links.applyConfig.offlineLabel : '暂时无法访问'}]]*/ '暂时无法访问',
+          guestbookPage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.guestbookPageConfig != null ? theme.config.pageTitles.guestbookPageConfig : null}]]*/ null,
+          profileIdentityCard: /*[[${theme.config.about != null ? theme.config.about.identityConfig : null}]]*/ null,
+          profileInterests: /*[[${theme.config.about != null ? theme.config.about.interestsConfig : null}]]*/ null,
+          profileTimelineBanner: /*[[${theme.config.about != null ? theme.config.about.timelineConfig : null}]]*/ null,
+          profilePageTitle: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.aboutPageConfig != null ? theme.config.pageTitles.aboutPageConfig.title : '关于我'}]]*/ '关于我',
+          profileIntro: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.aboutPageConfig != null ? theme.config.pageTitles.aboutPageConfig.description : '一路走来，代码教会我清楚，生活教会我珍惜。'}]]*/ '一路走来，代码教会我清楚，生活教会我珍惜。',
+          profileName: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.displayName : ''}]]*/ '',
+          profileAvatar: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.avatar : ''}]]*/ '',
+          profileLocation: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.location : ''}]]*/ '',
+          profileGithubUrl: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.githubUrl : ''}]]*/ '',
+          profileRole: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.role : '独立开发者'}]]*/ '独立开发者',
+          profileQqUrl: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.qqUrl : ''}]]*/ '',
+          profileWechatUrl: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.wechatUrl : ''}]]*/ '',
+          profileWeiboUrl: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.weiboUrl : ''}]]*/ '',
+          profileRssUrl: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.rssUrl : ''}]]*/ '',
+          profileNoteBackground: /*[[${theme.config.about != null && theme.config.about.manifestoConfig != null ? theme.config.about.manifestoConfig.backgroundImage : ''}]]*/ '',
+          profileNoteLabel: /*[[${theme.config.about != null && theme.config.about.manifestoConfig != null ? theme.config.about.manifestoConfig.label : 'PERSONAL NOTE'}]]*/ 'PERSONAL NOTE',
+          profileNoteYear: /*[[${theme.config.about != null && theme.config.about.manifestoConfig != null ? theme.config.about.manifestoConfig.year : '2026'}]]*/ '2026',
+          profileNoteTitleLine1: /*[[${theme.config.about != null && theme.config.about.manifestoConfig != null ? theme.config.about.manifestoConfig.titleLine1 : '把复杂的事情写清楚，'}]]*/ '把复杂的事情写清楚，',
+          profileNoteTitleLine2: /*[[${theme.config.about != null && theme.config.about.manifestoConfig != null ? theme.config.about.manifestoConfig.titleLine2 : '把细小的感受留下来。'}]]*/ '把细小的感受留下来。',
+          profileNoteDescription: /*[[${theme.config.about != null && theme.config.about.manifestoConfig != null ? theme.config.about.manifestoConfig.description : ''}]]*/ '',
+          profileStats: /*[[${theme.config.about != null && theme.config.about.profileStats != null ? theme.config.about.profileStats : null}]]*/ null,
+          profileShowSteam: /*[[${theme.config.about != null && theme.config.about.steamConfig != null ? theme.config.about.steamConfig.showSteam : true}]]*/ true,
+          profileSteamTitle: /*[[${theme.config.about != null && theme.config.about.steamConfig != null ? theme.config.about.steamConfig.title : '游戏库'}]]*/ '游戏库',
+          profileSteamEyebrow: /*[[${theme.config.about != null && theme.config.about.steamConfig != null ? theme.config.about.steamConfig.eyebrow : 'STEAM · RECENT'}]]*/ 'STEAM · RECENT',
+          profileSteamShowStats: /*[[${theme.config.about != null && theme.config.about.steamConfig != null ? theme.config.about.steamConfig.showStats : true}]]*/ true,
+          profileSteamShowFriends: /*[[${theme.config.about != null && theme.config.about.steamConfig != null ? theme.config.about.steamConfig.showFriends : true}]]*/ true,
+          profileSteamShowBadges: /*[[${theme.config.about != null && theme.config.about.steamConfig != null ? theme.config.about.steamConfig.showBadges : true}]]*/ true,
+          profileSteamShowAchievements: /*[[${theme.config.about != null && theme.config.about.steamConfig != null ? theme.config.about.steamConfig.showAchievements : true}]]*/ true,
+          profileSteamShowGameLibrary: /*[[${theme.config.about != null && theme.config.about.steamConfig != null ? theme.config.about.steamConfig.showGameLibrary : true}]]*/ true,
+          profileTimelineTitle: /*[[${theme.config.about != null && theme.config.about.timelineConfig != null ? theme.config.about.timelineConfig.title : '沿途节点与建站年表'}]]*/ '沿途节点与建站年表',
+          profileTimelineItems: /*[[${theme.config.about != null && theme.config.about.timelineConfig != null ? theme.config.about.timelineConfig.milestones : null}]]*/ null,
+          footerCopyrightEnabled: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null && theme.config.footer.linkConfig.showCopyright != null ? theme.config.footer.linkConfig.showCopyright : true}]]*/ true,
+          footerStartYear: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.startYear : '2026'}]]*/ '2026',
+          footerShowRss: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.showRss : true}]]*/ true,
+          footerShowPoweredBy: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.showPoweredBy : true}]]*/ true,
+          footerRssLabel: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.rssLabel : 'RSS'}]]*/ 'RSS',
+          footerRssUrl: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.rssUrl : '/rss.xml'}]]*/ '/rss.xml',
+          footerPoweredLabel: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.poweredLabel : 'Powered by'}]]*/ 'Powered by',
+          footerPlatformName: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.platformName : 'Halo'}]]*/ 'Halo',
+          footerPlatformUrl: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.platformUrl : 'https://halo.run/'}]]*/ 'https://halo.run/',
+          footerThemeName: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.themeName : 'Serenity-Mochi'}]]*/ 'Serenity-Mochi',
+          footerThemeUrl: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.themeUrl : ''}]]*/ '',
+          footerIcpEnabled: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null && theme.config.footer.linkConfig.showIcp != null ? theme.config.footer.linkConfig.showIcp : false}]]*/ false,
+          footerIcp: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.icp : ''}]]*/ '',
+          footerIcpIcon: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.icpIcon : ''}]]*/ '',
+          footerPoliceEnabled: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null && theme.config.footer.linkConfig.showPolice != null ? theme.config.footer.linkConfig.showPolice : false}]]*/ false,
+          footerPoliceRecord: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.policeRecord : ''}]]*/ '',
+          footerPoliceIcon: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.policeIcon : ''}]]*/ '',
+          footerUptimeEnabled: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null && theme.config.footer.linkConfig.showUptime != null ? theme.config.footer.linkConfig.showUptime : true}]]*/ true,
+          footerBuildStartedAt: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.startedAt : ''}]]*/ '',
+          footerVisitorEnabled: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null && theme.config.footer.linkConfig.showVisitor != null ? theme.config.footer.linkConfig.showVisitor : false}]]*/ false,
+          footerVisitorCount: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.visitorCount : 0}]]*/ 0,
+          footerVisitsEnabled: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null && theme.config.footer.linkConfig.showVisits != null ? theme.config.footer.linkConfig.showVisits : true}]]*/ true,
+          footerNoteEnabled: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null && theme.config.footer.linkConfig.showNote != null ? theme.config.footer.linkConfig.showNote : false}]]*/ false,
+          footerNote: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.note : ''}]]*/ '',
+          footerCloudEnabled: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null && theme.config.footer.linkConfig.showCloud != null ? theme.config.footer.linkConfig.showCloud : false}]]*/ false,
+          footerCloudName: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.cloudName : ''}]]*/ '',
+          footerCloudIcon: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.cloudIcon : ''}]]*/ '',
+          footerCloudUrl: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.cloudUrl : ''}]]*/ '',
+          footerAcceleratorEnabled: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null && theme.config.footer.linkConfig.showAccelerator != null ? theme.config.footer.linkConfig.showAccelerator : false}]]*/ false,
+          footerAcceleratorName: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.acceleratorName : ''}]]*/ '',
+          footerAcceleratorIcon: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.acceleratorIcon : ''}]]*/ '',
+          footerAcceleratorUrl: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.acceleratorUrl : ''}]]*/ ''
+        },
+        posts: /*[[${postFinder.list(1, 100).items}]]*/ [],
+        listing: /*[[${route == 'articles' ? postFinder.list(1, 100) : (route == 'home' || route == 'category' || route == 'tag' ? posts : null)}]]*/ null,
+        calendarPosts: /*[[${postFinder.listAll()}]]*/ [],
+        categories: /*[[${categoryFinder.listAll()}]]*/ [],
+        tags: /*[[${tagFinder.listAll()}]]*/ [],
+        comments: /*[[${commentFinder.list(null, 1, 5).items}]]*/ [],
+        moments: /*[[${momentFinder != null ? momentFinder.list(1, 100) : null}]]*/ null,
+        photoGroups: /*[[${photoFinder != null ? photoFinder.groupBy() : null}]]*/ null,
+        footprints: /*[[${footprintFinder != null ? footprintFinder.listAll() : null}]]*/ null,
+        equipmentGroups: /*[[${equipmentFinder != null ? equipmentFinder.groupBy() : null}]]*/ null,
+        curios: /*[[${curioFinder != null ? curioFinder.listAll() : null}]]*/ null,
+        curioExhibit: /*[[${curioFinder != null ? curioFinder.exhibit() : null}]]*/ null,
+        astraHubStatus: /*[[${astraHubFinder != null ? astraHubFinder.footerStatus() : null}]]*/ null,
+        bangumis: null,
+        wishes: /*[[${wishFinder != null ? wishFinder.listApproved() : null}]]*/ [],
+        linkGroups: /*[[${route == 'links' && linkFinder != null ? linkFinder.groupBy() : null}]]*/ [],
+        primary: /*[[${route == 'post' && primary != null ? postFinder.getByName(primary.metadata.name) : primary}]]*/ null
+      };
+    </script>
+    <script sec:authorize="isAuthenticated()" th:inline="javascript">
+      window.__SERENITY_HALO__.auth = {
+        authenticated: true,
+        username: /*[[${#authentication.name}]]*/ ''
+      };
+    </script>
+    <script type="module" crossorigin th:src="@{/themes/theme-serenity-mochi/assets/index-90c93788-provider-icons.js}"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="halo-guestbook-comment-source" hidden th:if="${route == 'guestbook' and primary != null and primary.spec.allowComment}">
+      <halo:comment group="content.halo.run" kind="SinglePage" th:attr="name=${primary.metadata.name}" colorScheme="auto" />
+    </div>
+    <div id="halo-post-comment-source" hidden
+      th:if="${route == 'post' and primary != null and haloCommentEnabled and primary.spec.allowComment}"
+      th:attr="data-subject-name=${primary.metadata.name}">
+      <halo:comment group="content.halo.run" kind="Post" th:attr="name=${primary.metadata.name}" colorScheme="auto" />
+    </div>
+    <halo:footer />
+  </body>
+</html>

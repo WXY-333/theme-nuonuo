@@ -1,0 +1,44 @@
+apiVersion: theme.halo.run/v1alpha1
+kind: Theme
+metadata:
+  name: theme-serenity-mochi
+spec:
+  displayName: Serenity-Mochi
+  author:
+    name: Serenity、Wangxinyang
+    website: https://github.com/WXY-333
+  homepage: https://github.com/WXY-333
+  repo: https://github.com/WXY-333/theme-serenity-mochi
+  issues: https://github.com/WXY-333/theme-serenity-mochi/issues
+  logo: /themes/theme-serenity-mochi/assets/theme-logo.png
+  description: 一款为 Halo 2 打造的软萌手帐式个人主题，以奶白与莓粉收好文章、日程、照片、收藏和友邻，让认真写下的每件小事都有一个软乎乎的归宿。
+  settingName: theme-serenity-mochi-setting
+  configMapName: theme-serenity-mochi-configmap
+  version: 1.0.0
+  requires: ">=2.20.0"
+  license:
+    - name: GPL-3.0
+      url: https://www.gnu.org/licenses/gpl-3.0.html
+  customTemplates:
+    page:
+      - { name: inkstream, description: 文章（/inkstream）, file: inkstream.html }
+      - { name: atlas, description: 索引（/atlas）, file: atlas.html }
+      - { name: schedule, description: 日程（/schedule）, file: schedule.html }
+      - { name: watchlist, description: 番册（/watchlist）, file: watchlist.html }
+      - { name: daybook, description: 生活（/daybook）, file: daybook.html }
+      - { name: moments, description: 片刻（/moments）, file: moments.html }
+      - { name: photos, description: 相册（/photos）, file: photos.html }
+      - { name: keepsakes, description: 收藏（/keepsakes）, file: keepsakes.html }
+      - { name: projects, description: 项目（/projects）, file: projects.html }
+      - { name: equipments, description: 装备（/equipments）, file: equipments.html }
+      - { name: star-gallery, description: 邻星（/star-gallery）, file: star-gallery.html }
+      - { name: friends-circle, description: 鱼塘（/friends-circle）, file: friends-circle.html }
+      - { name: links, description: 友链（/links）, file: links.html }
+      - { name: guestbook, description: 留言（/guestbook）, file: guestbook.html }
+      - { name: about, description: 关于（/about）, file: about.html }
+    post:
+      - { name: default, description: 默认文章, file: post.html }
+    category:
+      - { name: default, description: 默认分类, file: category.html }
+    tag:
+      - { name: default, description: 默认标签, file: tag.html }

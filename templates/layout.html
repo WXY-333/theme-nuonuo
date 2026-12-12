@@ -1,0 +1,29 @@
+<!doctype html>
+<!--
+  Theme: theme-serenity-mochi
+  Author: Serenity
+  Build: 2026-08-26 17:57:32
+  Fingerprint: 166f8a5fc089e34f
+  Copyright (c) 2026 Serenity. All rights reserved.
+-->
+
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  xmlns:halo="https://www.halo.run/thymeleaf"
+  th:lang="${#locale.toLanguageTag}"
+  th:fragment="html(head, content)"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content="Halo" />
+    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/index-48e3308a.css}" />
+    <th:block th:replace="${head}" />
+  </head>
+  <body class="plugin-page-layout">
+    <main class="plugin-page-content">
+      <th:block th:replace="${content}" />
+    </main>
+    <halo:footer />
+  </body>
+</html>

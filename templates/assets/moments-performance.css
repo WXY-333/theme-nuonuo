@@ -1,0 +1,11 @@
+/* Keep the long photo feed out of one page-sized GPU texture. */
+.page-viewport:has(.moments-space-page){will-change:auto!important;transform:none!important}
+.moments-space-page>header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fffafd!important}
+.moments-timeline-list>article>div{contain:layout style paint;isolation:isolate;background:#fffafd!important;transition:none!important}
+.moments-timeline-list>article:hover>div{box-shadow:4px 4px #f472b6!important}
+.moments-space-page .moment-photo-button{transition:none!important;transform:none!important}
+.moments-space-page .moment-photo-button>span:not(.serenity-image-frame){display:none}
+.moments-space-page .moment-photo-button:focus-visible{outline:3px solid #f472b6;outline-offset:3px}
+.moments-space-page aside>section{background:#fffafd!important}
+.dark .moments-space-page>header,.dark .moments-timeline-list>article>div,.dark .moments-space-page aside>section{background:#0f172a!important}
+.dark .moments-timeline-list>article:hover>div{box-shadow:4px 4px #9d174d!important}

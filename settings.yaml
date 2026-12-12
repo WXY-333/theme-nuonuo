@@ -1,0 +1,1694 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: theme-serenity-mochi-setting
+spec:
+  forms:
+    - group: basic
+      label: 基础配置
+      formSchema:
+        - $formkit: group
+          name: headerBrand
+          label: 顶部胶囊
+          value:
+            title: Wangxinyang
+            subtitle: 保持好奇，持续记录
+            badge: PRO · 心语
+          children:
+            - $formkit: text
+              name: title
+              label: 主标题
+              value: Wangxinyang
+              validation: required
+            - $formkit: text
+              name: subtitle
+              label: 副标题
+              value: 保持好奇，持续记录
+              validation: required
+            - $formkit: text
+              name: badge
+              label: 标签
+              value: PRO · 心语
+              validation: required
+        - $formkit: group
+          name: heroTitleConfig
+          label: 首屏标题
+          value:
+            kicker: 写给时间，也写给后来
+            titleLine1: 把走远的日子
+            titleLine2: 慢慢写回来
+          children:
+            - $formkit: text
+              name: kicker
+              label: 顶部小标题
+              validation: required
+            - $formkit: text
+              name: titleLine1
+              label: 主标题第一行
+              validation: required
+            - $formkit: text
+              name: titleLine2
+              label: 主标题第二行
+              validation: required
+        - $formkit: group
+          name: pageSignatureConfig
+          label: 页面签名
+          value:
+            signature: Wangxinyang
+          children:
+            - $formkit: text
+              name: signature
+              label: 签名内容
+              value: Wangxinyang
+              help: 用于首页、文章页、留言页和关于页面的装饰签名。
+        - $formkit: attachment
+          name: imageLoadingUrl
+          label: 图片加载动图
+          value: /themes/theme-serenity-mochi/assets/cat-loading.gif
+          help: 用于文章、图库集和碎碎念图片加载时的占位显示；可从 Halo 附件选择 GIF 或其他图片，留空使用主题内置的猫猫加载.gif。加载成功后自动隐藏，加载失败时显示重试按钮。
+    - group: navigation
+      label: 菜单图标
+      formSchema:
+        - $formkit: repeater
+          name: pageIcons
+          label: 页面图标
+          help: 主题默认使用内置图标。需要修改时点击新增，选择主题现有页面并填写新图标；不能填写任意菜单名称、路径或外部页面。
+          value: []
+          children:
+            - $formkit: select
+              name: page
+              label: 选择页面
+              validation: required
+              options:
+                - label: 首页
+                  value: home
+                - label: 文章
+                  value: articles
+                - label: 归档
+                  value: archives
+                - label: 日程
+                  value: topics
+                - label: 番册
+                  value: series
+                - label: 索引
+                  value: index
+                - label: 分类
+                  value: categories
+                - label: 标签
+                  value: tags
+                - label: 生活
+                  value: life
+                - label: 片刻
+                  value: moments
+                - label: 相册
+                  value: gallery
+                - label: 收藏
+                  value: collection
+                - label: 装备库
+                  value: equipments
+                - label: 项目集
+                  value: projects
+                - label: 邻星
+                  value: neighbors
+                - label: 邻星鱼塘
+                  value: fishpond
+                - label: 友链
+                  value: links
+                - label: 留言
+                  value: guestbook
+                - label: 关于我
+                  value: about
+            - $formkit: text
+              name: iconClass
+              label: 图标标识
+              placeholder: fa-solid fa-star 或 lucide:sparkles
+              validation: required
+        - $formkit: repeater
+          name: customIcons
+          label: 自定义路径图标
+          help: 用于主题固定页面之外的菜单，也可按菜单名称、路径或资源名称精确覆盖图标。
+          value: []
+          children:
+            - $formkit: text
+              name: match
+              label: 菜单名称或路径
+              placeholder: 例如：读书 或 /reading
+              validation: required
+            - $formkit: text
+              name: iconClass
+              label: 图标标识
+              placeholder: fa-solid fa-star 或 lucide:sparkles
+              validation: required
+    - group: pageTitles
+      label: 页面标题
+      formSchema:
+        - $formkit: group
+          name: articlesPageConfig
+          label: 文章列表
+          value:
+            title: 全部写作
+            description: 有些话写给当时，有些话要很多年后才读得懂。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+        - $formkit: group
+          name: archivePageConfig
+          label: 文章归档
+          value:
+            title: 时间归档
+            description: 把散落的时间连成线，每一页都是成长的烙印。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+        - $formkit: group
+          name: topicsPageConfig
+          label: 日程
+          value:
+            title: 日程
+            description: 把正在发生和即将抵达的事情，安静地放进一周。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+        - $formkit: group
+          name: seriesPageConfig
+          label: 番册
+          value:
+            title: 番册
+            description: 把看过、正在看和仍想抵达的故事，收进同一本番册。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+        - $formkit: group
+          name: indexPageConfig
+          label: 索引
+          value:
+            title: 索引
+            description: 不追随推荐，只沿着一个词、一段时间，找回曾经写下的自己。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+        - $formkit: group
+          name: lifePageConfig
+          label: 生活
+          value:
+            title: 生活
+            description: 文章之外，关于日常、影像与短暂感受的记录。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+        - $formkit: group
+          name: momentsPageConfig
+          label: 片刻
+          value:
+            title: 片刻
+            description: 一些没有写成长文的心情，后来成了记忆最清晰的部分。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+        - $formkit: group
+          name: galleryPageConfig
+          label: 相册
+          value:
+            title: 相册
+            description: 照片记得光落下来的方向，也记得我们曾经站得很近。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+        - $formkit: group
+          name: collectionPageConfig
+          label: 收藏
+          value:
+            title: 收藏
+            description: 收藏一首旧歌、一封没寄出的信，也收藏多年后仍会想起的一天。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+        - $formkit: group
+          name: equipmentPageConfig
+          label: 装备库
+          value:
+            title: 装备库
+            description: 不追逐参数，把真正长期使用的设备和理由记录下来。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+        - $formkit: group
+          name: projectPageConfig
+          label: 项目页面
+          value:
+            title: 项目集
+            description: 从一个想法到可以被使用的作品，记录过程，也展示结果。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+        - $formkit: group
+          name: neighborsPageConfig
+          label: 邻星
+          value:
+            title: 邻星
+            description: 隔着很远的屏幕，也能因为一句认真写下的话彼此认出。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+        - $formkit: group
+          name: starNewsPageConfig
+          label: 邻星鱼塘
+          value:
+            title: 邻星鱼塘
+            description: 由 AstraHub 聚合邻星的 RSS 更新，在这里阅读朋友们最近写下的内容。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+        - $formkit: group
+          name: linksPageConfig
+          label: 友链
+          value:
+            title: 友链
+            description: 在辽阔网络里，拜访那些仍愿意为生活慢慢写字的人。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+        - $formkit: group
+          name: guestbookPageConfig
+          label: 留言
+          value:
+            title: 留言
+            description: 若哪句话让你想起了从前，就把那一刻留在这里。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+        - $formkit: group
+          name: aboutPageConfig
+          label: 关于我
+          value:
+            title: 关于我
+            description: 一路走来，代码教会我清楚，生活教会我珍惜。
+          children:
+            - $formkit: text
+              name: title
+              label: 页面标题
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 页面说明
+              rows: 3
+              validation: required
+
+    - group: home
+      label: 首页设置
+      formSchema:
+        - $formkit: group
+          name: heroConfig
+          label: 首页第一屏
+          value:
+            enabled: true
+          children:
+            - $formkit: switch
+              name: enabled
+              label: 显示首页第一屏
+              value: true
+              classes:
+                wrapper: flex-row-reverse justify-between w-full
+              help: 关闭后首页直接从最近文章和侧栏开始，文章主体始终显示。
+        - $formkit: group
+          name: polaroid
+          label: 首屏拍立得
+          value:
+            image: ""
+            caption: Summer 2026
+          children:
+            - $formkit: attachment
+              name: image
+              label: 照片
+              help: 显示在首页左上角的拍立得卡片；建议上传正方形图片，留空保留默认占位。
+            - $formkit: text
+              name: caption
+              label: 照片文字
+              value: Summer 2026
+        - $formkit: repeater
+          name: sidebarComponents
+          label: 侧栏管理
+          help: 点击新增并选择需要显示的组件；拖动调整显示顺序，移除条目后对应组件不再显示。每种组件请只添加一次。
+          min: 0
+          max: 7
+          value:
+            - component: profile
+            - component: now
+              manualText: 愿多年以后，还能从文字里认出今天的自己。
+            - component: overview
+            - component: activity
+            - component: wishboard
+            - component: tags
+            - component: archive
+          children:
+            - $formkit: select
+              name: component
+              label: 组件
+              validation: required
+              options:
+                - label: 个人卡片
+                  value: profile
+                - label: 此刻
+                  value: now
+                - label: 内容罗盘
+                  value: overview
+                - label: 最近动态
+                  value: activity
+                - label: 心愿便签墙
+                  value: wishboard
+                - label: 标签云
+                  value: tags
+                - label: 归档入口
+                  value: archive
+            - $formkit: textarea
+              name: manualText
+              label: 此刻文案
+              value: 愿多年以后，还能从文字里认出今天的自己。
+              rows: 3
+              if: "$value.component === 'now'"
+              preserve: true
+              help: 显示在首页右侧的“此刻”组件中；留空时显示暂无内容。
+            - $formkit: switch
+              name: quoteEnabled
+              label: 使用一言
+              value: false
+              if: "$value.component === 'now'"
+              preserve: true
+              help: 开启后优先显示一言，请求失败时显示手动文案。
+            - $formkit: text
+              name: quoteUrl
+              label: 一言地址
+              value: https://uapis.cn/api/v1/saying
+              if: "$value.component === 'now' && $value.quoteEnabled === true"
+              preserve: true
+              help: 填写获取一言的网址，可自行替换默认地址；留空或获取失败时显示手动文案。
+    - group: weather
+      label: 文章设置
+      formSchema:
+        - $formkit: repeater
+          name: articlesSidebarOrder
+          label: 文章列表侧栏管理
+          help: 点击新增并选择需要显示的组件；拖动调整显示顺序，移除条目后对应组件不再显示。每种组件请只添加一次。
+          min: 0
+          max: 3
+          value:
+            - component: weather
+              apiKey: ""
+              location: 杭州
+            - component: comments
+            - component: timeline
+          children:
+            - $formkit: select
+              name: component
+              label: 组件
+              validation: required
+              options:
+                - label: 实时天气
+                  value: weather
+                - label: 最新评论
+                  value: comments
+                - label: 节气统计
+                  value: timeline
+            - $formkit: password
+              name: apiKey
+              label: 心知天气 API Key
+              value: ""
+              if: "$value.component === 'weather'"
+              preserve: true
+              placeholder: 请输入接口密钥
+              help: 用于请求心知天气当前天气数据。请仅使用允许前端调用的密钥。
+            - $formkit: text
+              name: location
+              label: 查询位置
+              value: 杭州
+              if: "$value.component === 'weather'"
+              preserve: true
+              placeholder: 杭州
+              help: 用于查询当前天气，同时作为接口未返回地点时的显示名称。
+        - $formkit: repeater
+          name: postSidebarOrder
+          label: 文章详情侧栏管理
+          help: 点击新增并选择需要显示的组件；拖动调整显示顺序，移除条目后对应组件不再显示。每种组件请只添加一次。
+          min: 0
+          max: 2
+          value:
+            - component: author
+              sponsorQr: ""
+              sponsorTitle: 赞助作者
+              sponsorDescription: 谢谢你愿意支持持续写作。
+            - component: toc
+          children:
+            - $formkit: select
+              name: component
+              label: 组件
+              validation: required
+              options:
+                - label: 作者赞助
+                  value: author
+                - label: 本文目录
+                  value: toc
+            - $formkit: attachment
+              name: sponsorQr
+              label: 赞助二维码
+              if: "$value.component === 'author'"
+              preserve: true
+              help: 卡片翻转后展示，建议上传正方形二维码图片；正面的作者头像和名称始终读取当前 Halo 文章作者。
+            - $formkit: text
+              name: sponsorTitle
+              label: 赞助说明
+              value: 赞助作者
+              if: "$value.component === 'author'"
+              preserve: true
+            - $formkit: textarea
+              name: sponsorDescription
+              label: 赞助介绍
+              value: 谢谢你愿意支持持续写作。
+              rows: 2
+              if: "$value.component === 'author'"
+              preserve: true
+
+        - $formkit: repeater
+          name: contentOrder
+          label: 文章正文组件管理
+          help: 点击新增并选择正文结束后需要显示的组件；拖动调整顺序，移除条目后对应组件不再显示。每种组件请只添加一次。
+          min: 0
+          max: 4
+          value:
+            - component: copyright
+            - component: related
+              relatedCount: 3
+            - component: neighbors
+            - component: comments
+          children:
+            - $formkit: select
+              name: component
+              label: 组件
+              validation: required
+              options:
+                - label: 版权信息
+                  value: copyright
+                - label: 相关文章
+                  value: related
+                - label: 相邻文章
+                  value: neighbors
+                - label: 文章评论
+                  value: comments
+            - $formkit: number
+              name: relatedCount
+              label: 相关文章数量
+              value: 3
+              min: 1
+              max: 6
+              step: 1
+              if: "$value.component === 'related'"
+              preserve: true
+        - $formkit: group
+          name: copyrightConfig
+          label: 版权信息
+          value:
+            label: 原创文章
+            licenseName: CC BY-NC-SA 4.0
+            licenseUrl: https://creativecommons.org/licenses/by-nc-sa/4.0/
+            statement: 转载请注明出处。
+          children:
+            - $formkit: text
+              name: label
+              label: 内容标记
+              value: 原创文章
+            - $formkit: text
+              name: licenseName
+              label: 协议名称
+              value: CC BY-NC-SA 4.0
+            - $formkit: url
+              name: licenseUrl
+              label: 协议地址
+              value: https://creativecommons.org/licenses/by-nc-sa/4.0/
+            - $formkit: textarea
+              name: statement
+              label: 版权说明
+              value: 转载请注明出处。
+              rows: 2
+
+    - group: life
+      label: 生活页面
+      formSchema:
+        - $formkit: group
+          name: todayFrameConfig
+          label: 今日一帧
+          value:
+            image: ""
+            imageUrl: ""
+          children:
+            - $formkit: attachment
+              name: image
+              label: 今日图片
+              help: 从 Halo 附件库选择图片；附件和图片地址均为空时显示对应尺寸的暂无数据占位。
+            - $formkit: text
+              name: imageUrl
+              label: 随机图片地址
+              value: ""
+              placeholder: https://example.com/random-image
+              validation: url
+              help: 可填写每次访问返回随机图片的在线地址；填写后优先于附件图片。
+        - $formkit: group
+          name: hotCommentConfig
+          label: 网易云热评
+          value:
+            apiEnabled: false
+            apiUrl: ""
+            customText: ""
+            topic: ""
+          children:
+            - $formkit: switch
+              id: life_hot_comment_api_enabled
+              name: apiEnabled
+              label: 使用在线热评接口
+              value: false
+              classes:
+                wrapper: flex-row-reverse justify-between w-full
+              help: 开启后只显示接口返回的数据；接口异常时显示暂无数据，不会再用手动内容冒充在线结果。
+            - $formkit: text
+              name: apiUrl
+              label: 网易云热评 API 地址
+              value: ""
+              placeholder: 请输入完整的 API 地址
+              validation: url
+              if: "$get(life_hot_comment_api_enabled).value === true"
+              preserve: true
+              help: 支持纯文本和常见 JSON 字段；填写 api.yanxi520.cn/api/wyyrp.php 时会自动补充默认歌单 3778678 与 JSON 格式，也可在地址中通过 msg 指定其他歌单 ID。
+            - $formkit: textarea
+              name: customText
+              label: 手动热评内容
+              value: ""
+              rows: 4
+              if: "$get(life_hot_comment_api_enabled).value === false"
+              preserve: true
+              help: 仅在关闭“使用在线热评接口”时显示。
+            - $formkit: text
+              name: topic
+              label: 热评主题
+              value: ""
+              if: "$get(life_hot_comment_api_enabled).value === false"
+              preserve: true
+              help: 关闭在线热评接口时，可填写这条手动热评的来源或歌曲名称。
+        - $formkit: repeater
+          name: habits
+          label: 正在坚持
+          help: 配置生活页的本月习惯进度，页面最多展示 3 项；留空时显示暂无数据。
+          value:
+            - name: 阅读
+              current: 12
+              target: 20
+            - name: 散步
+              current: 8
+              target: 15
+            - name: 早睡
+              current: 6
+              target: 20
+          children:
+            - $formkit: text
+              name: name
+              label: 习惯名称
+              validation: required
+            - $formkit: number
+              name: current
+              label: 已完成天数
+              value: 0
+              min: 0
+              step: 1
+            - $formkit: number
+              name: target
+              label: 目标天数
+              value: 20
+              min: 1
+              max: 31
+              step: 1
+        - $formkit: repeater
+          name: currentItems
+          label: 正在发生
+          help: 配置生活页的此刻清单，页面最多展示 3 项；留空时显示暂无数据。
+          value:
+            - icon: book
+              label: 正在读
+              content: 《献给阿尔吉侬的花束》
+            - icon: music
+              label: 最近听
+              content: 夏夜晚风
+            - icon: game
+              label: 最近玩
+              content: GRIS
+          children:
+            - $formkit: select
+              name: icon
+              label: 图标
+              value: activity
+              options:
+                - label: 阅读
+                  value: book
+                - label: 音乐
+                  value: music
+                - label: 游戏
+                  value: game
+                - label: 日常
+                  value: activity
+            - $formkit: text
+              name: label
+              label: 状态名称
+              validation: required
+              placeholder: 例如：正在读
+            - $formkit: text
+              name: content
+              label: 当前内容
+              validation: required
+              placeholder: 例如：书名、歌曲或游戏名称
+        - $formkit: repeater
+          name: anniversaries
+          label: 值得纪念
+          help: 可新增任意数量的纪念事件；所有纪念日默认每年重复，标记文字留空时自动计算距离下一次纪念日的天数。
+          value:
+            - title: 博客三周年
+              date: 2026-08-02
+              marker: ""
+            - title: 第一次独自旅行
+              date: 2025-07-21
+              marker: ""
+            - title: 今年的生日
+              date: 2026-08-26
+              marker: ""
+          children:
+            - $formkit: text
+              name: title
+              label: 纪念事件
+              validation: required
+              placeholder: 例如：博客周年
+            - $formkit: date
+              name: date
+              label: 标记日期
+              validation: required
+            - $formkit: text
+              name: marker
+              label: 自定义时间标记
+              value: ""
+              placeholder: 留空自动计算，例如：18天后
+        - $formkit: repeater
+          name: wishes
+          label: 生活心愿
+          help: 可新增任意数量的心愿；填写完成状态文字后自动视为已完成，留空时按当前进度显示。
+          value:
+            - title: 读完两本搁置的书
+              description: 慢慢读，不把阅读变成新的任务。
+              progress: 58
+              completionText: ""
+            - title: 学会做一道拿手甜点
+              description: 先从柠檬巴斯克开始练习。
+              progress: 18
+              completionText: ""
+            - title: 去海边看完整的日落
+              description: 07月13日达成 · 海岸线
+              progress: 100
+              completionText: 完成
+          children:
+            - $formkit: text
+              name: title
+              label: 心愿内容
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 心愿说明
+              rows: 2
+            - $formkit: number
+              name: progress
+              label: 当前进度
+              value: 0
+              min: 0
+              max: 100
+              step: 1
+            - $formkit: text
+              name: completionText
+              label: 完成状态文字
+              value: ""
+              placeholder: 例如：完成、达成
+              help: 填写后该心愿自动显示为已完成；留空时显示当前进度。
+
+    - group: projects
+      label: 项目页面
+      formSchema:
+        - $formkit: repeater
+          name: items
+          label: 项目列表
+          help: 可新增任意数量的项目并拖动调整顺序；项目图片可直接选择 Halo 附件。
+          value:
+            - name: Serenity-Mochi
+              description: 为 Halo 打造的软萌手帐主题，把文章、生活与创作档案收进一颗柔软又认真的麻薯。
+              image: ""
+              type: THEME
+              status: 持续维护
+              tags: React,Halo,TypeScript
+              sourceUrl: https://github.com/WXY-333/theme-serenity-mochi
+              detailUrl: ""
+          children:
+            - $formkit: attachment
+              name: logo
+              label: 项目 Logo
+              help: 显示在卡片左侧、项目名称旁；与项目图片独立，留空显示默认图标。
+            - $formkit: attachment
+              name: image
+              label: 项目图片
+              help: 用于项目卡片和项目详情展示。
+            - $formkit: text
+              name: name
+              label: 项目名称
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 项目简介
+              rows: 3
+              validation: required
+            - $formkit: text
+              name: type
+              label: 项目类型
+              value: PROJECT
+              placeholder: 例如：THEME、PLUGIN、PLATFORM
+            - $formkit: text
+              name: status
+              label: 项目状态
+              value: 持续维护
+              placeholder: 例如：已发布、实验中
+            - $formkit: text
+              name: tags
+              label: 技术标签
+              help: 多个标签用英文或中文逗号分隔。
+              placeholder: React,Halo,TypeScript
+            - $formkit: text
+              name: sourceUrl
+              label: 源代码地址
+              validation: url
+              placeholder: https://github.com/example/project
+            - $formkit: text
+              name: detailUrl
+              label: 项目详情地址
+              validation: url
+              placeholder: https://example.com/project
+        - $formkit: repeater
+          name: plannedItems
+          label: 下一站计划
+          help: 尚未开始或正在规划的项目显示为“下一站”卡片，可新增多个。
+          value: []
+          children:
+            - $formkit: text
+              name: name
+              label: 计划名称
+              validation: required
+              placeholder: 例如：下一站
+            - $formkit: textarea
+              name: description
+              label: 计划说明
+              rows: 3
+              validation: required
+            - $formkit: text
+              name: target
+              label: 计划状态或时间
+              value: 计划中
+              placeholder: 例如：2026 秋、准备中
+            - $formkit: text
+              name: tags
+              label: 计划标签
+              help: 多个标签用英文或中文逗号分隔。
+            - $formkit: text
+              name: detailUrl
+              label: 计划详情地址
+              validation: url
+              placeholder: https://example.com/roadmap
+
+    - group: about
+      label: 关于页面
+      formSchema:
+        - $formkit: group
+          name: identityConfig
+          label: 身份信息
+          value:
+            displayName: Wangxinyang
+            avatar: ""
+            location: Hangzhou
+            role: 独立开发者
+            githubUrl: ""
+            qqUrl: ""
+            wechatUrl: ""
+            weiboUrl: ""
+            rssUrl: ""
+          children:
+            - $formkit: attachment
+              name: avatar
+              label: 个人头像
+              value: ""
+              help: 留空时使用主题内置的 theme-logo.png；选择 Halo 附件后使用设置的头像。
+            - $formkit: attachment
+              name: backgroundImage
+              label: 身份卡背景图片
+              help: 图片放在当前卡片遮罩下方，留空使用现有卡片背景。
+            - $formkit: text
+              name: bioTitle
+              label: 个人简介标题
+              value: 关于我
+            - $formkit: textarea
+              name: bio
+              label: 右侧个人简介
+              rows: 6
+              help: 显示在身份卡右侧，支持换行；手机端自动排在下方，留空不显示。
+            - $formkit: text
+              name: displayName
+              label: 显示名称
+              value: Wangxinyang
+              validation: required
+            - $formkit: text
+              name: location
+              label: 所在地区
+              value: Hangzhou
+              placeholder: Hangzhou
+            - $formkit: text
+              name: role
+              label: 身份角色
+              value: 独立开发者
+              help: 可填写多个角色，使用英文或中文逗号分隔；每个角色会显示为独立标签。
+            - $formkit: text
+              name: githubUrl
+              label: GitHub 地址
+              value: ""
+              validation: url
+              placeholder: https://github.com/username
+            - $formkit: text
+              name: qqUrl
+              label: QQ 地址
+              value: ""
+              validation: url
+              placeholder: https://...
+            - $formkit: text
+              name: wechatUrl
+              label: 微信地址
+              value: ""
+              validation: url
+              placeholder: https://...
+            - $formkit: text
+              name: weiboUrl
+              label: 微博地址
+              value: ""
+              validation: url
+              placeholder: https://weibo.com/...
+            - $formkit: text
+              name: rssUrl
+              label: RSS 地址
+              value: ""
+              validation: url
+              placeholder: https://example.com/rss.xml
+              help: 五个地址均留空时，身份卡不显示社交链接组件。
+        - $formkit: group
+          name: interestsConfig
+          label: 关于页面 · 创作与生活
+          value:
+            directions: 主题开发,独立开发,技术写作
+            fragments: 写作,独立开发,视觉设计,动漫,游戏
+          children:
+            - $formkit: textarea
+              name: directions
+              label: 创作方向
+              value: 主题开发,独立开发,技术写作
+              help: 每行一项或用逗号分隔；留空不显示标签。
+            - $formkit: textarea
+              name: fragments
+              label: 生活碎片
+              value: 写作,独立开发,视觉设计,动漫,游戏
+              help: 每行一项或用逗号分隔；留空不显示标签。
+        - $formkit: group
+          name: manifestoConfig
+          label: 关于页面 · 个人说明
+          value:
+            backgroundImage: ""
+            label: PERSONAL NOTE
+            year: "2026"
+            titleLine1: 把复杂的事情写清楚，
+            titleLine2: 把细小的感受留下来。
+            description: 我喜欢构建能够长期运行的系统，也相信清晰本身就是一种体贴。这里的文章并不追求快速给出答案，而是尽量保留问题如何被理解、选择如何被做出的过程。
+          children:
+            - $formkit: attachment
+              name: backgroundImage
+              label: 背景壁纸
+              value: ""
+              help: 选择个人说明大卡片使用的背景图片；留空时显示主题默认渐变背景。
+            - $formkit: text
+              name: label
+              label: 英文标记
+              value: PERSONAL NOTE
+              placeholder: PERSONAL NOTE
+            - $formkit: text
+              name: year
+              label: 标记年份
+              value: "2026"
+              placeholder: 2026
+            - $formkit: text
+              name: titleLine1
+              label: 标题第一行
+              validation: required
+            - $formkit: text
+              name: titleLine2
+              label: 标题第二行
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 说明正文
+              rows: 4
+              validation: required
+        - $formkit: group
+          name: steamConfig
+          label: 关于页面 · 游戏库
+          value:
+            showSteam: true
+            title: 游戏库
+            eyebrow: STEAM · RECENT
+            showStats: true
+            showFriends: false
+            showBadges: true
+            showAchievements: true
+            showGameLibrary: true
+          children:
+            - $formkit: switch
+              name: showSteam
+              id: about_show_steam
+              label: 显示 Steam 游戏库
+              value: true
+              classes:
+                wrapper: flex-row-reverse justify-between w-full
+              help: 需安装 Steam 信息展示插件（Tim0x0，1.0.0），配置 Steam ID 和 API Key 并同步数据；关闭后不请求接口。
+            - $formkit: text
+              name: title
+              label: 组件标题
+              value: 游戏库
+              if: $get(about_show_steam).value
+            - $formkit: text
+              name: eyebrow
+              label: 右侧标记
+              value: STEAM · RECENT
+              if: $get(about_show_steam).value
+            - $formkit: switch
+              name: showStats
+              label: 显示统计胶囊
+              value: true
+              if: $get(about_show_steam).value
+            - $formkit: switch
+              name: showBadges
+              label: 显示徽章与 XP
+              value: true
+              if: $get(about_show_steam).value
+            - $formkit: switch
+              name: showAchievements
+              label: 显示成就进度
+              value: true
+              if: $get(about_show_steam).value
+            - $formkit: switch
+              name: showGameLibrary
+              label: 显示游戏卡片
+              value: true
+              if: $get(about_show_steam).value
+        - $formkit: repeater
+          name: profileStats
+          label: 关于页面 · 个人统计
+          help: 配置个人说明下方的数字统计，可新增、删除和拖动排序；数值使用文本类型以保留 06 这类前导零。
+          value:
+            - value: "06"
+              label: 年开发
+            - value: "03"
+              label: 年写作
+            - value: "36"
+              label: 篇记录
+          children:
+            - $formkit: text
+              name: value
+              label: 数值
+              validation: required
+              placeholder: 06
+            - $formkit: text
+              name: label
+              label: 说明
+              validation: required
+              placeholder: 年开发
+        - $formkit: group
+          name: timelineConfig
+          label: 关于页面 · 历程时间线
+          help: 沿途节点和建站年表统一维护；页面仍按时间使用上下交错卡片展示。
+          value:
+            title: 沿途节点与建站年表
+            milestones:
+              - type: site
+                time: '2026.03'
+                title: 从好奇到第一篇博文
+                description: 购入服务器与域名，借助 AI 搭起博客，写下第一篇博文。
+              - type: journey
+                time: '2026.04'
+                title: 与 Halo 初次相遇
+                description: 启用 Serenity-Grace 主题，让小站拥有喜欢的模样。
+              - type: journey
+                time: '2026.05'
+                title: 在交流中结识友邻
+                description: 加入 Halo 主题群学习分享，让一条条友链连接彼此。
+              - type: journey
+                time: '2026.06'
+                title: 第一款插件上架
+                description: 借助 AI 开发 Floating Particles，首次上架 Halo 商城。
+              - type: journey
+                time: '2026.09'
+                title: 第二款插件上架
+                description: 开发动漫展示架插件，把对动漫的热爱带到 Halo 商城。
+              - type: journey
+                time: '2026.11'
+                title: 打磨自己的主题风格
+                description: 开始修改 Serenity-Grace，让每处细节更贴近自己。
+              - type: journey
+                time: '2026.12'
+                title: 接手 Serenity-Mochi
+                description: 从原作者手中接手主题，着手优化，计划上架 Halo 商城。
+          children:
+            - $formkit: text
+              name: title
+              label: 组件标题
+              value: 沿途节点与建站年表
+              validation: required
+            - $formkit: attachment
+              name: bannerImage
+              label: 时间线图片
+              help: 可从 Halo 附件上传或选择；留空保留默认图片。
+            - $formkit: text
+              name: bannerLabel
+              label: 图片标记文字
+              value: JOURNEY LANDSCAPE
+            - $formkit: text
+              name: bannerTitle
+              label: 图片标题
+              value: 数字花园的生长脚步
+            - $formkit: textarea
+              name: bannerDescription
+              label: 图片说明
+              value: 记录从零到一的每一个关键节点，用代码搭建小木屋，用文字种下向日葵。
+            - $formkit: repeater
+              name: milestones
+              label: 历程记录
+              help: 可新增、删除和拖动排序；记录类型只控制卡片标签，展示结构保持不变。
+              value:
+                - type: site
+                  time: '2026.03'
+                  title: 从好奇到第一篇博文
+                  description: 购入服务器与域名，借助 AI 搭起博客，写下第一篇博文。
+                - type: journey
+                  time: '2026.04'
+                  title: 与 Halo 初次相遇
+                  description: 启用 Serenity-Grace 主题，让小站拥有喜欢的模样。
+                - type: journey
+                  time: '2026.05'
+                  title: 在交流中结识友邻
+                  description: 加入 Halo 主题群学习分享，让一条条友链连接彼此。
+                - type: journey
+                  time: '2026.06'
+                  title: 第一款插件上架
+                  description: 借助 AI 开发 Floating Particles，首次上架 Halo 商城。
+                - type: journey
+                  time: '2026.09'
+                  title: 第二款插件上架
+                  description: 开发动漫展示架插件，把对动漫的热爱带到 Halo 商城。
+                - type: journey
+                  time: '2026.11'
+                  title: 打磨自己的主题风格
+                  description: 开始修改 Serenity-Grace，让每处细节更贴近自己。
+                - type: journey
+                  time: '2026.12'
+                  title: 接手 Serenity-Mochi
+                  description: 从原作者手中接手主题，着手优化，计划上架 Halo 商城。
+              children:
+                - $formkit: select
+                  name: type
+                  label: 记录类型
+                  value: journey
+                  options:
+                    - label: 沿途节点
+                      value: journey
+                    - label: 建站年表
+                      value: site
+                - $formkit: text
+                  name: time
+                  label: 时间
+                  validation: required
+                  placeholder: 例如：2026 或 2026 · 07
+                - $formkit: text
+                  name: title
+                  label: 标题
+                  validation: required
+                - $formkit: textarea
+                  name: description
+                  label: 说明
+                  rows: 2
+
+    - group: social
+      label: 个人与社交
+      formSchema:
+        - $formkit: repeater
+          name: links
+          label: 社交链接
+          help: 用于首页个人卡片和关于页面；图标支持 Font Awesome 类名、lucide:图标名或 emoji:字符。
+          value:
+            - label: GitHub
+              url: https://github.com/
+              iconClass: fa-brands fa-github
+              placement: both
+            - label: QQ
+              url: https://im.qq.com/
+              iconClass: fa-brands fa-qq
+              placement: both
+            - label: 微信
+              url: https://weixin.qq.com/
+              iconClass: fa-brands fa-weixin
+              placement: both
+            - label: 微博
+              url: https://weibo.com/
+              iconClass: fa-brands fa-weibo
+              placement: both
+          children:
+            - $formkit: text
+              name: label
+              label: 名称
+              validation: required
+              placeholder: 例如：GitHub
+            - $formkit: url
+              name: url
+              label: 地址
+              validation: required|url
+            - $formkit: text
+              name: iconClass
+              label: 图标标识
+              placeholder: fa-brands fa-github
+            - $formkit: select
+              name: placement
+              label: 显示位置
+              value: both
+              options:
+                - label: 首页和关于页
+                  value: both
+                - label: 仅首页
+                  value: home
+                - label: 仅关于页
+                  value: about
+
+    - group: links
+      label: 友链页面
+      formSchema:
+        - $formkit: group
+          name: applyConfig
+          label: 友链申请
+          value:
+            enabled: false
+            label: 申请友链
+            url: ""
+            offlineLabel: 暂时无法访问
+          children:
+            - $formkit: switch
+              name: enabled
+              id: links_apply_enabled
+              label: 显示申请入口
+              value: false
+              help: 点击后弹出申请表单。需要 Halo 2.26.0 及以上和官方链接管理 2.5.0，在插件设置中开启友链申请与允许访客提交。
+            - $formkit: text
+              name: label
+              label: 按钮文字
+              value: 申请友链
+              if: $get(links_apply_enabled).value
+              preserve: true
+            - $formkit: text
+              name: offlineLabel
+              label: 失联状态文字
+              value: 暂时无法访问
+
+        - $formkit: group
+          name: siteInfo
+          label: 友链申请 · 本站信息
+          value:
+            name: ""
+            url: ""
+            rss: ""
+            logo: ""
+            description: ""
+          children:
+            - $formkit: text
+              name: name
+              label: 站点名称
+              help: 申请表单显示并支持复制；留空使用系统站点标题。
+            - $formkit: text
+              name: url
+              label: 站点链接
+              help: 留空使用系统站点地址。
+            - $formkit: text
+              name: rss
+              label: RSS 订阅地址
+              help: 支持点击复制，留空不显示。
+            - $formkit: attachment
+              name: logo
+              label: 站点头像
+              help: 留空使用系统站点 Logo。
+            - $formkit: textarea
+              name: description
+              label: 站点描述
+              help: 留空使用基本设置中的站点描述。
+
+    - group: seo
+      label: SEO 与分享
+      formSchema:
+        - $formkit: text
+          name: keywords
+          label: 网站关键词
+          value: ""
+          help: 多个关键词使用逗号分隔；留空时不输出 keywords 标签。
+        - $formkit: switch
+          name: enableJsonLd
+          label: 输出结构化数据
+          value: true
+        - $formkit: switch
+          name: enableOpenGraph
+          label: 输出 Open Graph 分享信息
+          value: true
+        - $formkit: attachment
+          name: defaultShareImage
+          label: 默认分享图片
+          help: 页面或文章没有封面时使用；留空时不输出图片字段。
+        - $formkit: text
+          name: baiduSiteVerification
+          label: 百度站点验证
+          value: ""
+        - $formkit: text
+          name: googleSiteVerification
+          label: Google 站点验证
+          value: ""
+
+    - group: appearance
+      label: 全站外观
+      formSchema:
+        - $formkit: group
+          name: colorConfig
+          label: 颜色模式
+          value:
+            defaultTheme: system
+          children:
+            - $formkit: select
+              name: defaultTheme
+              label: 默认颜色模式
+              value: system
+              options:
+                - label: 跟随系统
+                  value: system
+                - label: 亮色模式
+                  value: light
+                - label: 暗色模式
+                  value: dark
+              help: 用户首次访问主题时采用的颜色模式。
+        - $formkit: group
+          name: wallpaperConfig
+          label: 背景壁纸
+          value:
+            pcUrl: https://api.elaina.cat/random/pc
+            mobileUrl: https://api.elaina.cat/random/mobile
+          children:
+            - $formkit: url
+              name: pcUrl
+              label: PC 端壁纸地址
+              value: https://api.elaina.cat/random/pc
+              help: 桌面端与大屏页面共用的背景图片或随机图片接口。
+            - $formkit: url
+              name: mobileUrl
+              label: 移动端壁纸地址
+              value: https://api.elaina.cat/random/mobile
+              help: 窄屏与移动端页面自动切换到此背景图片或随机图片接口。
+            - $formkit: attachment
+              name: pcImage
+              label: PC 端背景图片 / 视频
+              value: ""
+              help: 从 Halo 附件上传或选择图片、MP4/WebM 视频，自动识别类型。上传资源优先；留空使用 PC 端 API 地址，API 地址也留空时使用默认接口。
+            - $formkit: attachment
+              name: mobileImage
+              label: 移动端背景图片 / 视频
+              value: ""
+              help: 支持图片或 MP4/WebM 视频，留空使用移动端 API 地址；API 地址也留空时使用默认接口。视频静音循环播放。
+        - $formkit: group
+          name: typographyConfig
+          label: 字体与动效
+          value:
+            scale: standard
+            motion: standard
+          children:
+            - $formkit: select
+              name: scale
+              label: 全站字体大小
+              value: standard
+              options:
+                - label: 紧凑
+                  value: compact
+                - label: 标准
+                  value: standard
+                - label: 舒展
+                  value: comfortable
+                - label: 大字
+                  value: large
+              help: 同时作用于所有页面的标题、正文、说明与胶囊文字。
+            - $formkit: select
+              name: motion
+              label: 动效强度
+              value: standard
+              options:
+                - label: 关闭
+                  value: none
+                - label: 克制
+                  value: subtle
+                - label: 标准
+                  value: standard
+
+    - group: footer
+      label: 页脚设置
+      formSchema:
+        - $formkit: group
+          name: linkConfig
+          label: 页脚功能
+          value:
+            showCopyright: true
+            startYear: "2026"
+            showRss: true
+            rssLabel: RSS
+            rssUrl: /rss.xml
+            showPoweredBy: true
+            poweredLabel: Powered by
+            platformName: Halo
+            platformUrl: https://halo.run/
+            themeName: Serenity-Mochi
+            themeUrl: ""
+            showIcp: false
+            icp: ""
+            icpIcon: ""
+            showPolice: false
+            policeRecord: ""
+            policeIcon: ""
+            showUptime: true
+            startedAt: "2026-01-01T00:00"
+            showVisitor: false
+            visitorCount: 0
+            showVisits: true
+            showNote: false
+            note: ""
+            showCloud: false
+            cloudName: ""
+            cloudUrl: ""
+            cloudIcon: ""
+            showAccelerator: false
+            acceleratorName: ""
+            acceleratorUrl: ""
+            acceleratorIcon: ""
+          children:
+            - $formkit: switch
+              name: showCopyright
+              label: 显示版权信息
+              value: true
+            - $formkit: text
+              name: startYear
+              label: 建站年份
+              value: "2026"
+              validation: matches:/^\d{4}$/
+              if: "$value.showCopyright === true"
+              preserve: true
+              help: 与当前年份不同时自动显示年份区间。
+            - $formkit: switch
+              name: showRss
+              label: 显示 RSS 订阅
+              value: true
+            - $formkit: text
+              name: rssLabel
+              label: RSS 名称
+              value: RSS
+              if: "$value.showRss === true"
+              preserve: true
+            - $formkit: text
+              name: rssUrl
+              label: RSS 地址
+              value: /rss.xml
+              if: "$value.showRss === true"
+              preserve: true
+              help: 支持站内路径或完整地址。
+            - $formkit: switch
+              name: showPoweredBy
+              label: 显示 Halo 驱动信息
+              value: true
+            - $formkit: text
+              name: poweredLabel
+              label: 驱动信息前缀
+              value: Powered by
+              if: "$value.showPoweredBy === true"
+              preserve: true
+            - $formkit: text
+              name: platformName
+              label: 平台名称
+              value: Halo
+              if: "$value.showPoweredBy === true"
+              preserve: true
+            - $formkit: url
+              name: platformUrl
+              label: 平台链接
+              value: https://halo.run/
+              if: "$value.showPoweredBy === true"
+              preserve: true
+            - $formkit: text
+              name: themeName
+              label: 主题名称
+              value: Serenity-Mochi
+              if: "$value.showPoweredBy === true"
+              preserve: true
+            - $formkit: url
+              name: themeUrl
+              label: 主题链接
+              value: ""
+              if: "$value.showPoweredBy === true"
+              preserve: true
+              help: 留空时主题名称仅显示文字。
+            - $formkit: switch
+              name: showIcp
+              label: 显示 ICP 备案
+              value: false
+            - $formkit: text
+              name: icp
+              label: ICP 备案号
+              value: ""
+              if: "$value.showIcp === true"
+              preserve: true
+              placeholder: 例如：浙 ICP 备 XXXXXXXX 号
+            - $formkit: attachment
+              name: icpIcon
+              label: ICP 备案图标
+              value: ""
+              if: "$value.showIcp === true"
+              preserve: true
+              help: 选择或上传图片、SVG 文件，也可填写图片地址；留空使用默认图标。
+            - $formkit: switch
+              name: showPolice
+              label: 显示公安备案
+              value: false
+            - $formkit: text
+              name: policeRecord
+              label: 公安备案号
+              value: ""
+              if: "$value.showPolice === true"
+              preserve: true
+              placeholder: 例如：浙公网安备 XXXXXXXXXXXXXX 号
+            - $formkit: attachment
+              name: policeIcon
+              label: 公安备案图标
+              value: ""
+              if: "$value.showPolice === true"
+              preserve: true
+              help: 选择或上传图片、SVG 文件，也可填写图片地址；留空使用默认图标。
+            - $formkit: switch
+              name: showUptime
+              label: 显示十年之约进度
+              value: true
+            - $formkit: text
+              name: startedAt
+              label: 建站时间
+              value: "2026-01-01T00:00"
+              if: "$value.showUptime === true"
+              preserve: true
+              placeholder: 2026-01-01T00:00
+              help: 页脚按此时间实时计算运行天、时、分、秒。
+            - $formkit: switch
+              name: showVisitor
+              help: 使用「在线显示」插件的实时在线人数和活跃页面数；需安装并启用插件，未安装时页脚会显示提醒。
+              label: 显示访客数
+              value: false
+            - $formkit: switch
+              name: showVisits
+              label: 显示访问量
+              value: true
+              help: 自动读取 Halo 站点访问统计。
+            - $formkit: switch
+              name: showNote
+              label: 显示补充文字
+              value: false
+            - $formkit: textarea
+              name: note
+              label: 补充文字
+              value: ""
+              rows: 2
+              if: "$value.showNote === true"
+              preserve: true
+            - $formkit: switch
+              name: showCloud
+              label: 显示云服务商
+              value: false
+            - $formkit: text
+              name: cloudName
+              label: 云服务商名称
+              value: ""
+              if: "$value.showCloud === true"
+              preserve: true
+              placeholder: 例如：阿里云
+            - $formkit: attachment
+              name: cloudIcon
+              label: 云服务商图标
+              value: ""
+              if: "$value.showCloud === true"
+              preserve: true
+              help: 上传图片、SVG 文件或填写图片地址；留空仅显示名称。
+            - $formkit: url
+              name: cloudUrl
+              label: 云服务商地址
+              value: ""
+              if: "$value.showCloud === true"
+              preserve: true
+              placeholder: https://example.com
+            - $formkit: switch
+              name: showAccelerator
+              label: 显示加速服务
+              value: false
+            - $formkit: text
+              name: acceleratorName
+              label: 加速服务名称
+              value: ""
+              if: "$value.showAccelerator === true"
+              preserve: true
+              placeholder: 例如：EdgeOne
+            - $formkit: attachment
+              name: acceleratorIcon
+              label: 加速服务商图标
+              value: ""
+              if: "$value.showAccelerator === true"
+              preserve: true
+              help: 上传图片、SVG 文件或填写图片地址；留空仅显示名称。
+            - $formkit: url
+              name: acceleratorUrl
+              label: 加速服务地址
+              value: ""
+              if: "$value.showAccelerator === true"
+              preserve: true
+              placeholder: https://example.com

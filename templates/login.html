@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!--
+  Theme: theme-serenity-mochi
+  Author: Serenity
+  Build: 2026-08-26 17:57:32
+  Fingerprint: 166f8a5fc089e34f
+  Copyright (c) 2026 Serenity. All rights reserved.
+-->
+
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{gateway_fragments/layout :: layout(title = |登录 - ${site.title}|, head = ~{::head}, body = ~{::body})}"
+>
+  <head>
+    <script>
+      (() => {
+        try {
+          const storedMode = localStorage.getItem('serenity-lumen-color-mode');
+          const followsDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.serenityTheme =
+            storedMode === 'dark' || (storedMode !== 'light' && followsDark) ? 'dark' : 'light';
+        } catch (_) {
+          document.documentElement.dataset.serenityTheme = 'light';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/login.css(v=${theme.spec.version})}" />
+    <script defer th:src="@{/themes/theme-serenity-mochi/assets/auth.js(v=${theme.spec.version})}"></script>
+  </head>
+  <th:block th:fragment="body">
+    <main
+      class="lumen-auth-page"
+      data-auth-page="login"
+      th:with="wallpaperPc=${theme.config.appearance != null and theme.config.appearance.wallpaperConfig != null and not #strings.isEmpty(theme.config.appearance.wallpaperConfig.pcUrl) ? theme.config.appearance.wallpaperConfig.pcUrl : 'https://api.elaina.cat/random/pc'}, wallpaperMobile=${theme.config.appearance != null and theme.config.appearance.wallpaperConfig != null and not #strings.isEmpty(theme.config.appearance.wallpaperConfig.mobileUrl) ? theme.config.appearance.wallpaperConfig.mobileUrl : 'https://api.elaina.cat/random/mobile'}"
+    >
+      <picture class="lumen-auth-wallpaper" aria-hidden="true">
+        <source media="(max-width: 760px)" th:srcset="${wallpaperMobile}" />
+        <img th:src="${wallpaperPc}" alt="" />
+      </picture>
+      <div class="lumen-auth-wallpaper-shade" aria-hidden="true"></div>
+      <div class="lumen-auth-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+      <nav class="lumen-auth-actions" aria-label="登录页操作">
+        <a class="lumen-auth-action" th:href="@{/}" aria-label="返回网站">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>返回网站</span>
+        </a>
+        <button class="lumen-auth-action lumen-auth-theme-toggle" type="button" aria-label="切换颜色模式">
+          <svg class="is-light-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42M7.06 16.94l-1.42 1.42"/><circle cx="12" cy="12" r="4"/></svg>
+          <svg class="is-dark-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.3A8.5 8.5 0 0 1 8.7 3.8 8.5 8.5 0 1 0 20.2 15.3Z"/></svg>
+        </button>
+      </nav>
+
+      <section class="lumen-auth-shell">
+        <aside class="lumen-auth-intro">
+          <div class="lumen-auth-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="lumen-auth-paw-trail" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="lumen-auth-brand">
+            <span class="lumen-auth-logo">
+              <img th:if="${not #strings.isEmpty(site.logo)}" th:src="${site.logo}" th:alt="${site.title}" />
+              <img th:if="${#strings.isEmpty(site.logo) and not #strings.isEmpty(site.favicon)}" th:src="${site.favicon}" th:alt="${site.title}" />
+              <b th:if="${#strings.isEmpty(site.logo) and #strings.isEmpty(site.favicon)}" th:text="${#strings.substring(site.title, 0, 1)}">S</b>
+            </span>
+            <span><strong th:text="${site.title}">Serenity-Lumen</strong><small>保持好奇，持续记录</small></span>
+          </div>
+          <div class="lumen-auth-intro-copy">
+            <p id="lumen-auth-kicker">WELCOME BACK</p>
+            <h1 id="lumen-auth-headline">回到这里，<br/>继续写未完的故事。</h1>
+            <small id="lumen-auth-description">你的内容、灵感与每一次认真记录，都在这里安静地等你。</small>
+          </div>
+          <footer><time data-lumen-auth-date>今天</time><i></i><span>欢迎回来</span></footer>
+        </aside>
+
+        <section class="lumen-auth-panel">
+          <nav class="lumen-auth-tabs" aria-label="账户操作">
+            <a class="is-active" th:href="@{/login}"><span>登录</span><small>LOGIN</small></a>
+            <a th:if="${globalInfo.allowRegistration}" th:href="@{/signup}"><span>注册</span><small>REGISTER</small></a>
+          </nav>
+
+          <div class="lumen-auth-view is-active" id="view-login">
+            <header class="lumen-auth-heading">
+              <span class="lumen-auth-heading-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 12.5c-2.4 0-4.5 1.5-4.5 3.5 0 1.8 1.5 3.2 3.2 3.2.8 0 1.5-.3 2.1-.8.6.5 1.3.8 2.1.8 1.7 0 3.2-1.4 3.2-3.2 0-2-2.1-3.5-4.5-3.5zM6.5 9.7a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zm3.7-3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm4.6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm3.7 3.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg>
+              </span>
+              <div><h2>登录账户</h2><p>验证身份后，继续进入个人空间</p></div>
+            </header>
+            <div class="lumen-auth-form">
+              <div th:replace="~{gateway_fragments/login::form}"></div>
+              <div th:replace="~{gateway_fragments/login::formAuthProviders}"></div>
+              <div th:replace="~{gateway_fragments/common::socialAuthProviders}"></div>
+            </div>
+            <p class="lumen-auth-switch" th:if="${globalInfo.allowRegistration}">第一次来到这里？<a th:href="@{/signup}">创建账户</a></p>
+          </div>
+
+          <div class="lumen-auth-view" id="view-forgot" aria-hidden="true">
+            <button class="lumen-auth-view-back" type="button" data-auth-view-target="login">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>返回登录</span>
+            </button>
+            <header class="lumen-auth-heading">
+              <span class="lumen-auth-heading-mark is-mail" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></span>
+              <div><h2>找回密码</h2><p>通过注册邮箱重新建立访问凭证</p></div>
+            </header>
+            <div class="lumen-auth-form">
+              <form class="halo-form" id="lumen-reset-form" th:action="@{/password-reset/email}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <div class="form-item">
+                  <label for="reset-email">注册邮箱</label>
+                  <div class="form-input"><input type="email" id="reset-email" name="email" required autocomplete="email" placeholder="name@example.com" /></div>
+                </div>
+                <div class="form-item"><button type="submit">发送重置邮件</button></div>
+              </form>
+            </div>
+            <div class="lumen-auth-note"><i aria-hidden="true">i</i><p>若邮箱已经注册，系统会发送重置链接。数分钟内未收到时，请检查垃圾邮件文件夹。</p></div>
+          </div>
+
+          <footer class="lumen-auth-utility"><div th:replace="~{gateway_fragments/common::languageSwitcher}"></div></footer>
+        </section>
+      </section>
+    </main>
+  </th:block>
+</html>

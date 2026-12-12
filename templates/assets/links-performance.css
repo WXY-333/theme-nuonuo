@@ -1,0 +1,23 @@
+/* Keep long friend directories out of a single persistent compositor layer. */
+.page-viewport:has(.links-directory-page) {
+  will-change: auto;
+}
+
+/* Preserve every link for search and keyboard navigation while allowing the
+   browser to skip layout and paint work for cards outside the visible area. */
+@supports (content-visibility: auto) {
+  .links-directory-page .links-cards-grid > article {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 138px;
+  }
+}
+
+.links-directory-page .links-cards-grid > article {
+  transition-property: transform, box-shadow;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .links-directory-page .links-cards-grid > article:hover {
+    transform: none;
+  }
+}
