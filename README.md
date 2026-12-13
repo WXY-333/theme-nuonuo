@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="templates/assets/theme-logo.png" width="100" height="100" alt="Serenity-Mochi Logo" />
+<img src="https://wangxinyang.top/upload/Mochi-logo.png" width="100" height="100" alt="Serenity-Mochi Logo" />
 
 <h1>🍡 Serenity-Mochi</h1>
 
@@ -57,7 +57,10 @@
 
 </details>
 
-> 更多页面可前往 [演示站点](https://www.wangxinyang.top/) 体验。
+> 在线预览：[Wangxinyang.top](https://www.wangxinyang.top/)
+>
+> 以上仅是部分界面展示，更多页面与功能，欢迎安装主题后探索体验。
+
 
 ---
 

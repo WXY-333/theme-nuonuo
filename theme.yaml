@@ -10,7 +10,7 @@ spec:
   homepage: https://github.com/WXY-333
   repo: https://github.com/WXY-333/theme-serenity-mochi
   issues: https://github.com/WXY-333/theme-serenity-mochi/issues
-  logo: /themes/theme-serenity-mochi/assets/theme-logo.png
+  logo: /themes/theme-serenity-mochi/assets/theme-logo.png?v=1e36281d68cf
   description: 一款为 Halo 2 打造的软萌手帐式个人主题，以奶白与莓粉收好文章、日程、照片、收藏和友邻，让认真写下的每件小事都有一个软乎乎的归宿。
   settingName: theme-serenity-mochi-setting
   configMapName: theme-serenity-mochi-configmap
