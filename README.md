@@ -14,7 +14,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/WXY-333/theme-serenity-mochi/releases"><img src="https://img.shields.io/badge/Version-1.0.0-f472b6?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Version 1.0.0" /></a>
+  <a href="https://github.com/WXY-333/theme-serenity-mochi/releases"><img src="https://img.shields.io/badge/Version-1.0.1-f472b6?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Version 1.0.1" /></a>
   <a href="#license"><img src="https://img.shields.io/badge/License-GPL--3.0-22b8cf?style=for-the-badge&amp;logo=gnu&amp;logoColor=white" alt="GPL-3.0 License" /></a>
   <a href="https://github.com/WXY-333/theme-serenity-mochi/issues"><img src="https://img.shields.io/github/issues/WXY-333/theme-serenity-mochi?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;label=Issues&amp;color=10b981" alt="GitHub Issues" /></a>
   <a href="https://github.com/WXY-333/theme-serenity-mochi/commits"><img src="https://img.shields.io/github/last-commit/WXY-333/theme-serenity-mochi?style=for-the-badge&amp;logo=git&amp;logoColor=white&amp;label=Last%20commit&amp;color=64748b" alt="Last commit" /></a>
@@ -147,6 +147,7 @@
 
 | 插件 / 数据源 | 用途 | 说明 |
 | --- | --- | --- |
+| [搜索组件](https://www.halo.run/store/apps/app-DlacW) | 右上角站内搜索（该功能必需） | 调用 Halo 官方搜索弹窗，输入关键词后按回车查看结果。搜索组件 **1.8.0** 需要 **Halo ≥ 2.26.0**。 |
 | [评论组件](https://www.halo.run/store/apps/app-YXyaD) / [评论组件Next](https://www.halo.run/store/apps/app-p8xona4f)（下载其一即可） | 文章评论、留言评论 `/guestbook`（必需） | 使用 Halo 评论组件；最新评论头像读取评论数据，缺失或失效时使用名字首字兜底。 |
 | [瞬间](https://www.halo.run/store/apps/app-SnwWD) | 碎碎念 / 片刻 `/moments`（必需） | 读取文字、标签、图片、视频等瞬间内容。 |
 | [图库管理](https://www.halo.run/store/apps/app-BmQJW) | 相册 / 图库集 `/photos`（必需） | 读取图库分组与照片数据。 |
@@ -338,6 +339,20 @@
 
 </details>
 
+<details>
+<summary>🏷️ 如何设置碎碎念的「此刻关键词」？</summary>
+
+「此刻关键词」自动读取瞬间插件中的标签，无需在主题中单独配置。
+
+1. 在 Halo 后台打开「瞬间」，发布或编辑一条瞬间。
+2. 在编辑器内输入 `#` 加标签内容，例如 `#日常` 或 `#建站记录`。
+3. 按键盘 **回车键** 确认，让输入的内容成为正式标签，再发布或保存。
+4. 刷新主题的碎碎念／片刻页面，右侧「此刻关键词」将自动展示标签；点击可筛选对应内容。
+
+> 仅输入 `#标签内容` 而没有按回车确认，可能仍是普通文字。后台「标签」下拉框用于筛选已有标签，不是添加标签的入口。尚未读取到标签时，前台显示「#等待记录」。
+
+</details>
+
 ### 🛠️ 目录与开发说明
 
 ```text
@@ -353,6 +368,7 @@ theme-serenity-mochi/
 ```
 
 当前仓库提供可安装的主题文件与已构建前端资源，尚未包含完整的 React / TypeScript 源工程、`package.json` 或 npm 构建脚本。修改模板与配置后，可将 `theme.yaml`、`settings.yaml`、`README.md` 和 `templates/` 直接打包到 ZIP 根目录。
+
 
 ---
 
