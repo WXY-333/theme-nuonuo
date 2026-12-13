@@ -50,6 +50,14 @@
   </tr>
 </table>
 
+<div align="center">
+
+<a href="https://wangxinyang.top/upload/%E9%A2%84%E8%A7%88%E8%A7%86%E9%A2%91.gif">
+  <img src="https://wangxinyang.top/upload/%E9%A2%84%E8%A7%88%E8%A7%86%E9%A2%91.gif" width="100%" alt="Serenity-Mochi 主题动态演示" />
+</a>
+
+</div>
+
 <details>
 <summary>🎬 视频预览（点击展开）</summary>
 
