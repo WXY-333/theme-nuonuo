@@ -1,10 +1,8 @@
 <!doctype html>
-<!--
-  Theme: theme-serenity-mochi
-  Author: Serenity
-  Build: 2026-08-26 17:57:32
-  Fingerprint: 166f8a5fc089e34f
-  Copyright (c) 2026 Serenity. All rights reserved.
--->
-
-<html xmlns:th="https://www.thymeleaf.org" th:replace="~{modules/app :: html(title = '番册', route = 'series', primary = null)}"></html>
+<html xmlns:th="https://www.thymeleaf.org" th:if="${param.containsKey('mochi-data')}" lang="zh-CN">
+  <head><meta charset="UTF-8" /><meta name="robots" content="noindex,nofollow" /><title>追番数据</title></head>
+  <body><script id="serenity-bangumi-data" type="application/json" th:inline="javascript">/*[[${bangumis}]]*/ null</script></body>
+</html>
+<th:block xmlns:th="https://www.thymeleaf.org" th:unless="${param.containsKey('mochi-data')}">
+  <th:block th:replace="~{modules/app :: html(title = '番册', route = 'series', primary = null)}" />
+</th:block>

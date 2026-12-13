@@ -45,11 +45,13 @@
         document.documentElement.style.background = darkMode ? '#121212' : '#f5f7fb';
       } catch (_) {}
     </script>
-    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/index-48e3308a.css}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/index-06ca81a8.css}" />
     <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/links-performance.css}" />
     <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/weather-card.css(v='beeefa9d')}" />
     <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/moments-performance.css(v='33402484')}" />
     <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/image-loading.css(v='43d7e76f')}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/footprints.css(v='3440835e')}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/bangumi-library.css(v='ddca7261')}" />
     <script th:inline="javascript">
       window.__SERENITY_HALO__ = {
         route: /*[[${route}]]*/ 'home',
@@ -195,10 +197,10 @@
         calendarPosts: /*[[${postFinder.listAll()}]]*/ [],
         categories: /*[[${categoryFinder.listAll()}]]*/ [],
         tags: /*[[${tagFinder.listAll()}]]*/ [],
-        comments: /*[[${commentFinder.list(null, 1, 5).items}]]*/ [],
+        comments: /*[[${commentFinder.list(null, 1, 20).items}]]*/ [],
         moments: /*[[${momentFinder != null ? momentFinder.list(1, 100) : null}]]*/ null,
         photoGroups: /*[[${photoFinder != null ? photoFinder.groupBy() : null}]]*/ null,
-        footprints: /*[[${footprintFinder != null ? footprintFinder.listAll() : null}]]*/ null,
+        footprints: [],
         equipmentGroups: /*[[${equipmentFinder != null ? equipmentFinder.groupBy() : null}]]*/ null,
         curios: /*[[${curioFinder != null ? curioFinder.listAll() : null}]]*/ null,
         curioExhibit: /*[[${curioFinder != null ? curioFinder.exhibit() : null}]]*/ null,
@@ -215,7 +217,7 @@
         username: /*[[${#authentication.name}]]*/ ''
       };
     </script>
-    <script type="module" crossorigin th:src="@{/themes/theme-serenity-mochi/assets/index-90c93788-provider-icons.js}"></script>
+    <script type="module" crossorigin th:src="@{/themes/theme-serenity-mochi/assets/index-034c5d34-provider-icons.js}"></script>
   </head>
   <body>
     <div id="root"></div>

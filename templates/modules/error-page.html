@@ -1,0 +1,61 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org" lang="zh-CN" th:fragment="html(code, heading, description)">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex,follow" />
+    <meta name="generator" content="Halo" />
+    <title th:text="${code + ' · ' + heading + ' · Serenity-Mochi'}">404 · 页面未找到 · Serenity-Mochi</title>
+    <link rel="stylesheet" href="/themes/theme-serenity-mochi/assets/error-page.css?v=1dfc5bf5" th:href="@{/themes/theme-serenity-mochi/assets/error-page.css(v='1dfc5bf5')}" />
+    <script src="/themes/theme-serenity-mochi/assets/error-page.js?v=d1d845ae" th:src="@{/themes/theme-serenity-mochi/assets/error-page.js(v='d1d845ae')}"></script>
+  </head>
+  <body class="mochi-error-page">
+    <header class="mochi-error-topbar">
+      <a class="mochi-error-brand" href="/" aria-label="Serenity-Mochi 首页">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="8" cy="12" rx="3" ry="4" transform="rotate(-24 8 12)"/><ellipse cx="14" cy="7" rx="3" ry="4"/><ellipse cx="21" cy="8" rx="3" ry="4" transform="rotate(18 21 8)"/><ellipse cx="26" cy="14" rx="3" ry="4" transform="rotate(30 26 14)"/><path d="M9 23c0-4 4-9 8-9s8 5 8 9c0 5-5 3-8 3s-8 2-8-3Z"/></svg>
+        <span>Serenity-Mochi</span>
+      </a>
+      <a class="mochi-error-toplink" href="/archives">文章归档 <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main class="mochi-error-main">
+      <section class="mochi-error-card" aria-labelledby="mochi-error-heading">
+        <span class="mochi-error-tape is-pink" aria-hidden="true"></span>
+        <span class="mochi-error-tape is-yellow" aria-hidden="true"></span>
+        <div class="mochi-error-cardhead">
+          <span class="mochi-error-tag"><span aria-hidden="true">✦</span> MOCHI NOTE</span>
+          <span class="mochi-error-status">HTTP <b th:text="${code}">404</b></span>
+        </div>
+
+        <div class="mochi-error-illustration" aria-hidden="true">
+          <span class="mochi-error-spark is-left">✧</span>
+          <p class="mochi-error-code" th:text="${code}">404</p>
+          <span class="mochi-error-spark is-right">✦</span>
+          <span class="mochi-error-stamp">
+            <svg viewBox="0 0 32 32"><ellipse cx="8" cy="12" rx="3" ry="4" transform="rotate(-24 8 12)"/><ellipse cx="14" cy="7" rx="3" ry="4"/><ellipse cx="21" cy="8" rx="3" ry="4" transform="rotate(18 21 8)"/><ellipse cx="26" cy="14" rx="3" ry="4" transform="rotate(30 26 14)"/><path d="M9 23c0-4 4-9 8-9s8 5 8 9c0 5-5 3-8 3s-8 2-8-3Z"/></svg>
+            <small>MOCHI</small>
+          </span>
+        </div>
+
+        <h1 id="mochi-error-heading" th:text="${heading}">这页小纸条走丢啦</h1>
+        <p class="mochi-error-description" th:text="${description}">你寻找的页面可能已搬家，或者链接里藏了一个小笔误。先回首页歇一歇吧。</p>
+
+        <nav class="mochi-error-actions" aria-label="离开错误页面">
+          <a class="mochi-error-button is-primary" href="/">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg>
+            回到首页
+          </a>
+          <a class="mochi-error-button is-secondary" href="/" data-mochi-back title="返回上一页，没有站内来源时回到首页">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h11a7 7 0 0 1 7 7"/></svg>
+            返回上一页
+          </a>
+        </nav>
+        <a class="mochi-error-archive" href="/archives">也可以翻翻文章归档 <span aria-hidden="true">→</span></a>
+        <p class="mochi-error-cardfoot">别着急，首页一直在这里。</p>
+      </section>
+    </main>
+
+    <footer class="mochi-error-footer">Serenity-Mochi <span aria-hidden="true">·</span> 把日子写成温柔的手帐</footer>
+  </body>
+</html>

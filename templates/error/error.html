@@ -1,2 +1,2 @@
 <!doctype html>
-<html xmlns:th="https://www.thymeleaf.org" th:replace="~{modules/app :: html(title = '页面错误', route = 'home', primary = null)}"></html>
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{modules/error-page :: html(code = ${status != null ? status : 500}, heading = '页面暂时打不开', description = '小站暂时遇到了一点问题，请稍后再试，或先回首页看看。')}"></html>
