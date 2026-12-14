@@ -3,7 +3,7 @@ export function selectWallpaper(config = {}, mobile = false) {
   const attachment = mobile
     ? clean(config.mobileImage !== undefined ? config.mobileImage : config.mobileVideo)
     : clean(config.pcImage !== undefined ? config.pcImage : config.pcVideo);
-  const api = clean(mobile ? config.mobileUrl : config.pcUrl) || (mobile ? 'https://api.elaina.cat/random/mobile' : 'https://api.elaina.cat/random/pc');
+  const api = clean(mobile ? config.mobileUrl : config.pcUrl) || '/themes/theme-nuonuo/assets/default-wallpaper.png';
   if (!attachment) return {type: 'image', src: api, fallback: api};
   let pathname = attachment.split(/[?#]/)[0];
   try { pathname = decodeURIComponent(new URL(attachment, 'https://halo.invalid').pathname); } catch {}
@@ -34,6 +34,6 @@ export function createWallpaper(React, jsx) {
     return jsx.jsx('div', {className: `frame-wallpaper${inner ? ' frame-wallpaper-inner' : ''}`, 'aria-hidden': true,
       style: {backgroundImage: 'none'}, children: video
         ? jsx.jsx('video', {key: media.src, ref: videoRef, className: 'wallpaper-media', src: media.src, autoPlay: true, muted: true, loop: true, playsInline: true, preload: 'metadata', tabIndex: -1, onError: () => setFailed(true)})
-        : jsx.jsx('img', {key: image, className: 'wallpaper-media', src: image, alt: '', decoding: 'async', onError: event => { if (image !== media.fallback) setFailed(true); else event.currentTarget.hidden = true; }})});
+        : image ? jsx.jsx('img', {key: image, className: 'wallpaper-media', src: image, alt: '', decoding: 'async', onError: event => { if (image !== media.fallback) setFailed(true); else event.currentTarget.hidden = true; }}) : null});
   };
 }

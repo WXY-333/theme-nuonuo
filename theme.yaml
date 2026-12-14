@@ -1,20 +1,20 @@
 apiVersion: theme.halo.run/v1alpha1
 kind: Theme
 metadata:
-  name: theme-serenity-mochi
+  name: theme-nuonuo
 spec:
-  displayName: Serenity-Mochi
+  displayName: Nuonuo
   author:
     name: Wangxinyang&Serenity
     website: https://github.com/WXY-333
   homepage: https://github.com/WXY-333
-  repo: https://github.com/WXY-333/theme-serenity-mochi
-  issues: https://github.com/WXY-333/theme-serenity-mochi/issues
-  logo: /themes/theme-serenity-mochi/assets/theme-logo.png?v=1e36281d68cf
+  repo: https://github.com/WXY-333/theme-nuonuo
+  issues: https://github.com/WXY-333/theme-nuonuo/issues
+  logo: /themes/theme-nuonuo/assets/theme-logo.png?v=1e36281d68cf
   description: 一款为 Halo 2 打造的软萌手帐式个人主题，以奶白与莓粉收好文章、日程、照片、收藏和友邻，让认真写下的每件小事都有一个软乎乎的归宿。
-  settingName: theme-serenity-mochi-setting
-  configMapName: theme-serenity-mochi-configmap
-  version: 1.0.1
+  settingName: theme-nuonuo-setting
+  configMapName: theme-nuonuo-configmap
+  version: 1.0.0
   requires: ">=2.20.0"
   license:
     - name: GPL-3.0

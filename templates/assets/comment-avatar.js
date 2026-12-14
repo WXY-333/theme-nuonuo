@@ -29,7 +29,7 @@ function serviceAvatar(owner = {}, specOwner = {}, config) {
 }
 export function resolveCommentAvatar(owner = {}, specOwner = {}, config) {
   const annotations = specOwner?.annotations || {}, direct = safeAvatar(owner?.avatar) || safeAvatar(annotations.avatar);
-  const hash = clean(annotations['email-hash']), anonymous = (owner?.kind || specOwner?.kind) === 'Email';
+  const anonymous = (owner?.kind || specOwner?.kind) === 'Email';
   const a = config?.avatar || {};
   const policy = config?.next ? a.audience : a.policy;
   const applies = policy === 'all' || policy === 'allUser' || ((policy === 'missing' || policy === 'noAvatarUser') && (anonymous || !direct)) || ((!policy || policy === 'anonymous' || policy === 'anonymousUser') && anonymous);
@@ -37,7 +37,7 @@ export function resolveCommentAvatar(owner = {}, specOwner = {}, config) {
   if (enabled && applies) {
     const configured=serviceAvatar(owner,specOwner,config);if(configured)return configured;
   }
-  return direct || (hash ? 'https://weavatar.com/avatar/'+encodeURIComponent(hash)+'?s=80&d=404' : '');
+  return direct;
 }
 export function commentAvatarCandidates(value, config) {
   let primary = typeof value === 'string' ? safeAvatar(value) : resolveCommentAvatar(value?.owner,value?.specOwner,config);

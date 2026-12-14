@@ -1,9 +1,12 @@
 /**
- * Theme: theme-serenity-mochi
+ * Theme: theme-nuonuo
  * Author: Serenity
  * Build: 2026-08-26 17:57:32
  * Fingerprint: 166f8a5fc089e34f
- * Copyright (c) 2026 Serenity. All rights reserved.
+ * Copyright (c) 2026 Serenity.
+ * Copyright (c) 2026 Wangxinyang.
+ * SPDX-License-Identifier: GPL-3.0-only
+ * License text: see LICENSE in the repository root.
  */
 
 (function () {

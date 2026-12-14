@@ -1,23 +1,23 @@
 <div align="center">
 
-<img src="https://wangxinyang.top/upload/Mochi-logo.png" width="100" height="100" alt="Serenity-Mochi Logo" />
+<img src="https://wangxinyang.top/upload/Mochi-logo.png" width="100" height="100" alt="Nuonuo Logo" />
 
-<h1>🍡 Serenity-Mochi</h1>
+<h1>🍡 Nuonuo</h1>
 
 <p><strong>一款软萌手帐式的 Halo 2.x 个人博客主题</strong></p>
 <p><em>以奶白与莓粉收好文章与生活，让认真记录的小事都有一个柔软的归宿。</em></p>
 
 <p>
   <a href="https://halo.run/"><img src="https://img.shields.io/badge/Halo-%E2%89%A5%202.20.0-0284c7?style=for-the-badge" alt="Halo >= 2.20.0" /></a>
-  <a href="https://github.com/WXY-333/theme-serenity-mochi/stargazers"><img src="https://img.shields.io/github/stars/WXY-333/theme-serenity-mochi?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;label=Stars&amp;color=8b5cf6" alt="GitHub Stars" /></a>
-  <a href="https://github.com/WXY-333/theme-serenity-mochi/forks"><img src="https://img.shields.io/github/forks/WXY-333/theme-serenity-mochi?style=for-the-badge&amp;logo=git&amp;logoColor=white&amp;label=Forks&amp;color=06b6d4" alt="GitHub Forks" /></a>
+  <a href="https://github.com/WXY-333/theme-nuonuo/stargazers"><img src="https://img.shields.io/github/stars/WXY-333/theme-nuonuo?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;label=Stars&amp;color=8b5cf6" alt="GitHub Stars" /></a>
+  <a href="https://github.com/WXY-333/theme-nuonuo/forks"><img src="https://img.shields.io/github/forks/WXY-333/theme-nuonuo?style=for-the-badge&amp;logo=git&amp;logoColor=white&amp;label=Forks&amp;color=06b6d4" alt="GitHub Forks" /></a>
 </p>
 
 <p>
-  <a href="https://github.com/WXY-333/theme-serenity-mochi/releases"><img src="https://img.shields.io/badge/Version-1.0.1-f472b6?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Version 1.0.1" /></a>
+  <a href="https://github.com/WXY-333/theme-nuonuo/releases"><img src="https://img.shields.io/badge/Version-1.0.0-f472b6?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Version 1.0.0" /></a>
   <a href="#license"><img src="https://img.shields.io/badge/License-GPL--3.0-22b8cf?style=for-the-badge&amp;logo=gnu&amp;logoColor=white" alt="GPL-3.0 License" /></a>
-  <a href="https://github.com/WXY-333/theme-serenity-mochi/issues"><img src="https://img.shields.io/github/issues/WXY-333/theme-serenity-mochi?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;label=Issues&amp;color=10b981" alt="GitHub Issues" /></a>
-  <a href="https://github.com/WXY-333/theme-serenity-mochi/commits"><img src="https://img.shields.io/github/last-commit/WXY-333/theme-serenity-mochi?style=for-the-badge&amp;logo=git&amp;logoColor=white&amp;label=Last%20commit&amp;color=64748b" alt="Last commit" /></a>
+  <a href="https://github.com/WXY-333/theme-nuonuo/issues"><img src="https://img.shields.io/github/issues/WXY-333/theme-nuonuo?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;label=Issues&amp;color=10b981" alt="GitHub Issues" /></a>
+  <a href="https://github.com/WXY-333/theme-nuonuo/commits"><img src="https://img.shields.io/github/last-commit/WXY-333/theme-nuonuo?style=for-the-badge&amp;logo=git&amp;logoColor=white&amp;label=Last%20commit&amp;color=64748b" alt="Last commit" /></a>
 </p>
 
 <p>
@@ -41,19 +41,19 @@
 
 <table>
   <tr>
-    <td width="50%"><a href="https://wangxinyang.top/upload/task-mxlkfeplpszts.webp"><img src="https://wangxinyang.top/upload/task-mxlkfeplpszts.webp" width="100%" alt="Serenity-Mochi preview 1" /></a></td>
-    <td width="50%"><a href="https://wangxinyang.top/upload/yulan.webp"><img src="https://wangxinyang.top/upload/yulan.webp" width="100%" alt="Serenity-Mochi preview 2" /></a></td>
+    <td width="50%"><a href="https://wangxinyang.top/upload/task-mxlkfeplpszts.webp"><img src="https://wangxinyang.top/upload/task-mxlkfeplpszts.webp" width="100%" alt="Nuonuo preview 1" /></a></td>
+    <td width="50%"><a href="https://wangxinyang.top/upload/yulan.webp"><img src="https://wangxinyang.top/upload/yulan.webp" width="100%" alt="Nuonuo preview 2" /></a></td>
   </tr>
   <tr>
-    <td width="50%"><a href="https://wangxinyang.top/upload/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-12-13%20152838.webp"><img src="https://wangxinyang.top/upload/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-12-13%20152838.webp" width="100%" alt="Serenity-Mochi preview 3" /></a></td>
-    <td width="50%"><a href="https://wangxinyang.top/upload/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-12-13%20152756.webp"><img src="https://wangxinyang.top/upload/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-12-13%20152756.webp" width="100%" alt="Serenity-Mochi preview 4" /></a></td>
+    <td width="50%"><a href="https://wangxinyang.top/upload/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-12-13%20152838.webp"><img src="https://wangxinyang.top/upload/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-12-13%20152838.webp" width="100%" alt="Nuonuo preview 3" /></a></td>
+    <td width="50%"><a href="https://wangxinyang.top/upload/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-12-13%20152756.webp"><img src="https://wangxinyang.top/upload/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-12-13%20152756.webp" width="100%" alt="Nuonuo preview 4" /></a></td>
   </tr>
 </table>
 
 <div align="center">
 
 <a href="https://wangxinyang.top/upload/%E9%A2%84%E8%A7%88%E8%A7%86%E9%A2%91.gif">
-  <img src="https://wangxinyang.top/upload/%E9%A2%84%E8%A7%88%E8%A7%86%E9%A2%91.gif" width="100%" alt="Serenity-Mochi 主题动态演示" />
+  <img src="https://wangxinyang.top/upload/%E9%A2%84%E8%A7%88%E8%A7%86%E9%A2%91.gif" width="100%" alt="Nuonuo 主题动态演示" />
 </a>
 
 </div>
@@ -102,7 +102,7 @@
 | 🌿 生活 | 今日一帧、热评、正在坚持、正在发生、纪念日、心愿与足迹等生活记录。 |
 | 💬 碎碎念 | 对接瞬间数据，按时间展示文字与媒体，每页 4 条，支持月份、关键词筛选和图片预览。 |
 | 🖼️ 相册 | 图库分组、每页 12 张图片、加载动图、图片预览与原图入口。 |
-| 🧺 拾光藏馆 | 对接拾光藏馆插件 0.1.32，展示藏品、音乐、照片、语录与信件。 |
+| 🧺 拾光藏馆（规划中） | 已预留藏品、音乐、照片、语录与信件的页面适配，待配套插件发布后提供。 |
 | 🧰 装备工坊 | 分类展示设备与装备信息，读取装备插件数据。 |
 | 🚀 项目集 | 自定义项目名称、Logo、封面、简介、技术标签、源码链接、详情弹窗与下一站计划。 |
 | 🌌 邻星与鱼塘 | 对接 AstraHub，展示邻星关系与动态内容。 |
@@ -114,7 +114,7 @@
 
 ### ⚙️ 后台配置一览
 
-页面文案、常用展示项与组件顺序可在 **Halo 后台 → 外观 → 主题 → Serenity-Mochi → 设置** 中调整。
+页面文案、常用展示项与组件顺序可在 **Halo 后台 → 外观 → 主题 → Nuonuo → 设置** 中调整。
 
 <details>
 <summary>📋 点击展开配置分类</summary>
@@ -148,10 +148,10 @@
 | 插件 / 数据源 | 用途 | 说明 |
 | --- | --- | --- |
 | [搜索组件](https://www.halo.run/store/apps/app-DlacW) | 右上角站内搜索（该功能必需） | 调用 Halo 官方搜索弹窗，输入关键词后按回车查看结果。搜索组件 **1.8.0** 需要 **Halo ≥ 2.26.0**。 |
-| [评论组件](https://www.halo.run/store/apps/app-YXyaD) / [评论组件Next](https://www.halo.run/store/apps/app-p8xona4f)（下载其一即可） | 文章评论、留言评论 `/guestbook`（必需） | 使用 Halo 评论组件；最新评论头像读取评论数据，缺失或失效时使用名字首字兜底。 |
+| [评论组件](https://www.halo.run/store/apps/app-YXyaD) / [评论组件Next](https://www.halo.run/store/apps/app-p8xona4f)（下载其一即可） | 文章评论、留言评论 `/guestbook`（必需） | 使用 Halo 评论组件；主题评论列表优先遵循插件头像配置或评论数据中的头像地址，候选图片缺失或全部失效后显示名字首字。外部头像服务及关闭方式见下文。 |
 | [瞬间](https://www.halo.run/store/apps/app-SnwWD) | 碎碎念 / 片刻 `/moments`（必需） | 读取文字、标签、图片、视频等瞬间内容。 |
 | [图库管理](https://www.halo.run/store/apps/app-BmQJW) | 相册 / 图库集 `/photos`（必需） | 读取图库分组与照片数据。 |
-| [拾光藏馆](https://pan.baidu.com/s/16dX8-IoCE_Uc3jRRe5jB0A?pwd=1234) | 拾光藏馆 `/keepsakes`（必需） | Mochi 主题专属插件，尚未在 Halo 插件市场发布。如有需要，请点击左侧「拾光藏馆」前往百度网盘下载 JAR 安装包，并手动上传至 Halo 安装。 |
+| 拾光藏馆（规划中） | 已预留 `/keepsakes` 页面适配 | 配套插件尚未在 Halo 应用市场发布，目前此功能暂不可用。后续计划在插件通过应用市场审核并发布后提供安装说明。 |
 | [追番插件](https://www.halo.run/store/apps/app-OTFPN) | 番册 `/watchlist`（必需） | 已适配 Roozen 的 **1.4.0** 版本，读取 Bilibili 追番与追剧；每页数量沿用插件设置。 |
 | [日程日历](https://www.halo.run/store/apps/app-1ubowut0) | 日程 `/schedule`（必需） | 提供日历与日程数据，安装并配置插件后使用。 |
 | [链接管理](https://www.halo.run/store/apps/app-hfbQg) | 友链、友链申请 `/links`（必需） | 已适配官方链接管理 **2.5.0** 的申请表单、验证码与提交接口。 |
@@ -164,7 +164,7 @@
 
 > “必需”针对表中列出的页面数据或评论功能；“该组件必需 / 该功能必需”只在启用对应功能时需要，不表示整个首页、生活页或关于页必须安装该插件。评论组件与评论组件Next 下载并启用其一即可。
 
-插件可前往 [Halo 应用市场](https://www.halo.run/store/apps) 搜索安装。
+已发布的插件可前往 [Halo 应用市场](https://www.halo.run/store/apps) 搜索安装；拾光藏馆尚未发布，待后续推出。
 
 
 > 主题基础要求为 **Halo ≥ 2.20.0**。官方链接管理 2.5.0 的友链申请需要 **Halo ≥ 2.26.0**；在线显示 1.0.5 需要 **Halo ≥ 2.23.0**；足迹 2.0.5 声明需要 **Halo ≥ 2.27.0**；追番插件 1.4.0 需要 **Halo ≥ 2.21.0**。建议结合所需插件选择 Halo 版本。
@@ -175,13 +175,13 @@
 
 ## 📦 安装使用
 
-1. 从 [Releases](https://github.com/WXY-333/theme-serenity-mochi/releases) 获取已发布的主题安装包。
+1. 从 [Releases](https://github.com/WXY-333/theme-nuonuo/releases) 获取已发布的主题安装包。
 2. 进入 **Halo 后台 → 外观 → 主题 → 安装主题**，上传 ZIP 文件。
-3. 安装完成后启用 **Serenity-Mochi**。
+3. 安装完成后启用 **Nuonuo**。
 4. 打开主题设置，配置站点文案、导航、背景与所需组件。
 5. 按需安装插件，并参考下方表格创建自定义页面。
 
-主题 ID 为 `theme-serenity-mochi`。选择文件名以 `theme-serenity-mochi-` 开头的主题安装包，压缩包根目录应包含 `theme.yaml`、`settings.yaml` 与 `templates/`。
+主题 ID 为 `theme-nuonuo`。选择文件名以 `theme-nuonuo-` 开头的主题安装包，压缩包根目录应包含 `theme.yaml`、`settings.yaml` 与 `templates/`。
 
 ---
 
@@ -200,7 +200,7 @@
 | 生活 | `daybook.html` | `daybook` | `/daybook` | 基础内容无需；足迹模块需[足迹插件](https://www.halo.run/store/apps/app-XCtAQ)。 |
 | 碎碎念 / 片刻 | `moments.html` | `moments` | `/moments` | [瞬间](https://www.halo.run/store/apps/app-SnwWD)（必需）。 |
 | 相册 / 图库集 | `photos.html` | `photos` | `/photos` | [图库管理](https://www.halo.run/store/apps/app-BmQJW)（必需）。 |
-| 拾光藏馆 | `keepsakes.html` | `keepsakes` | `/keepsakes` | [拾光藏馆插件](https://pan.baidu.com/s/16dX8-IoCE_Uc3jRRe5jB0A?pwd=1234) `/keepsakes`（必需）。 |
+| 拾光藏馆（规划中） | `keepsakes.html` | `keepsakes` | `/keepsakes` | 已预留适配；配套插件尚未在应用市场发布，目前暂不可用。 |
 | 项目集 | `projects.html` | `projects` | `/projects` | 无需额外插件，使用主题后台配置。 |
 | 装备工坊 | `equipments.html` | `equipments` | `/equipments` | [装备管理](https://www.halo.run/store/apps/app-ytygyqml)（必需）。 |
 | 邻星 | `star-gallery.html` | `star-gallery` | `/star-gallery` | [Astra 星链](https://www.halo.run/store/apps/app-xnlsbh19)（必需）。 |
@@ -214,7 +214,7 @@
 - **基础页面已实现**：文章列表、内容索引、生活、项目集、关于我，使用 Halo 内容或主题后台配置；生活足迹、Steam 等附加组件另需扩展数据。
 - **需要对应插件**：日程、碎碎念、相册、装备工坊、邻星、鱼塘、友链和留言。其中日程日历提供日程数据，瞬间、图库管理、装备与链接插件提供内容，AstraHub 提供邻星与鱼塘数据，留言评论需启用评论组件并允许页面评论。
 - **番册**：`/watchlist` 必须安装并配置追番插件 1.4.0；通过插件自带的 `/bangumis` 路由异步读取数据，无需额外创建 `/bangumis` 页面。
-- **拾光藏馆**：已对接 0.1.32 的 `curioFinder.listAll()` 和 `exhibit()`，读取已发布藏品和展陈配置。音乐播放需要可用音频地址；第三方音乐与歌词服务可用性取决于对应服务状态。
+- **拾光藏馆（规划中）**：主题保留 `/keepsakes` 模板及适配代码，依赖配套插件提供数据。该插件尚未在 Halo 应用市场发布，目前此功能暂不可用。后续计划在插件通过应用市场审核并发布后提供安装说明。
 
 > 首页、文章详情、归档 `/archives`、分类 `/categories` 与标签 `/tags` 使用 Halo 内置路由，无需创建同名单页面。使用扩展数据的页面，需要同时配置对应插件。
 
@@ -248,7 +248,7 @@
 <summary>🖼️ 如何上传背景图片、视频和加载动图？</summary>
 
 - **背景**：进入「全站外观 → 背景壁纸」，分别为 PC、手机选择 Halo 附件图片或 MP4 / WebM 视频。
-- **优先级**：上传的背景资源优先于 API 地址；没有上传资源时使用对应端的壁纸地址。
+- **优先级**：上传的背景资源优先于 API 地址；没有上传资源时使用对应端的壁纸地址。两者均为空时，PC 与手机均使用主题内置的 `default-wallpaper.png` 壁纸，不请求第三方壁纸接口。
 - **加载动图**：进入「基础配置 → 图片加载动图」选择附件，留空使用主题内置的猫猫 GIF。
 - **图片显示**：文章、相册和碎碎念使用加载占位，图片成功显示后隐藏动图，失败时可点击重新加载。
 
@@ -297,7 +297,7 @@
 <details>
 <summary>🚀 如何维护项目、关于页和时间线？</summary>
 
-- **项目页面**：在后台添加项目，分别设置 Logo 与封面，并填写源码、详情链接；主题默认保留 Serenity-Mochi 项目。
+- **项目页面**：在后台添加项目，分别设置 Logo 与封面，并填写源码、详情链接；主题默认保留 Nuonuo 项目。
 - **关于页面**：可修改个人信息、创作方向、生活碎片、个人说明及时间线图片和文案。
 - **历程记录**：在「关于页面 → 历程时间线」中维护日期、标题、说明和类型，前端按时间排序并交错展示卡片。
 
@@ -353,21 +353,41 @@
 
 </details>
 
+### 外部服务与隐私说明
+
+以下请求由访客浏览器发起。外部服务可接收访客 IP、浏览器请求头，以及请求 URL 中的数据；图片等资源还可能按浏览器的 Referrer Policy 携带站点来源。邮箱哈希并非邮箱明文，但仍是与用户关联的标识，不应视为匿名数据。主题中嵌入的 Halo 评论组件另受插件自身设置控制。
+
+| 服务 | 用途与启用条件 | 传输的数据类型 | 关闭方式 |
+| --- | --- | --- | --- |
+| 管理员配置的壁纸图片、视频或随机图片接口 | 自定义地址默认为空；PC 与手机默认加载主题内置的 `default-wallpaper.png`。填写地址或选择附件后加载相应资源；附件失败时尝试所填地址或内置壁纸 | 请求地址、查询参数及常规网络信息；主题不额外附加邮箱或邮箱哈希。内置壁纸从主题资源路径加载，不请求第三方壁纸接口 | 在「全站外观 → 背景壁纸」清空 PC / 移动端地址及附件以恢复内置壁纸，或改用本站附件 |
+| 评论数据中的外部头像（如 WeAvatar：`weavatar.com/avatar/`）及评论插件配置的 Gravatar / 自定义头像服务 | 加载评论数据已有的头像 URL，并按管理员在评论插件中启用的头像服务及策略生成候选地址；缺头像时不会自动生成 WeAvatar 地址 | 已有头像 URL（可能包含邮箱哈希）；配置 Gravatar 时发送邮箱哈希；自定义服务可能发送邮箱哈希或显示名称作为 `{hash}` / `{seed}` 或 `_avatar` 参数；Next 的备用头像也会请求其配置地址 | 在评论插件中关闭头像服务或将 Next 服务设为 default，并清空备用头像。已有头像 URL 若指向外站，须在用户资料或评论数据中移除、替换为本站图片；仅关闭插件服务不会移除这些地址。所有候选图片缺失或加载失败后显示名字首字 |
+| 自定义网易云热评接口（如 `api.yanxi520.cn/api/wyyrp.php`） | 「生活页面 → 网易云热评 → 使用在线热评接口」默认关闭；开启且填写 URL 后先直连该接口 | 完整接口 URL 及查询参数；使用上述 Yanxi 接口时会补充 `msg=3778678`（未指定时）与 `type=json`。不附加邮箱哈希；请求省略凭据并不发送 Referrer | 关闭「使用在线热评接口」，改用手动热评；关闭后也不请求代理。直连接口需支持 CORS，所有允许的请求均失败时显示暂无数据 |
+| CORS Proxy（`corsproxy.io`）、AllOrigins（`api.allorigins.win`） | 「生活页面 → 网易云热评 → 允许公共代理重试」默认关闭，缺少该配置也视为关闭。只有在线热评及此开关均开启时，才在直连失败后依次尝试两个代理，任一成功取得有效热评后停止 | 代理会收到访客 IP、浏览器请求头、完整目标接口 URL（含查询参数），并代为读取目标接口的响应；URL 中如有密钥或个人信息也会被转发，请勿填写。浏览器请求省略凭据并不发送 Referrer | 关闭「允许公共代理重试」即可保留直连、停止代理重试；或关闭「使用在线热评接口」以停止整项功能的请求。不要将代理 URL 手动填为热评接口 |
+
+管理员填写外部地址即会让相关页面的访客请求该服务。请在启用前确认服务的隐私条款，不要将密钥、邮箱等敏感信息放进公开 URL；如需避免这些外部请求，应使用本站附件、手动文案及本地头像，并同步检查评论插件设置。
+
 ### 🛠️ 目录与开发说明
 
 ```text
-theme-serenity-mochi/
+theme-nuonuo/
 ├── theme.yaml          # 主题信息、版本与自定义模板声明
 ├── settings.yaml       # Halo 后台设置面板
 ├── README.md           # 安装与使用说明
+├── LICENSE             # 主题 GPL-3.0 许可证全文
+├── THIRD_PARTY_NOTICES.md # 第三方组件与素材声明
+├── licenses/           # 第三方许可证全文
 └── templates/
     ├── error/          # 404 与通用错误页
     ├── modules/        # 页面布局与数据桥接
-    ├── assets/         # 已构建的样式、脚本与图片资源
+    ├── assets/         # 前端样式、脚本、字体与图片资源
     └── *.html          # 页面模板
 ```
 
-当前仓库提供可安装的主题文件与已构建前端资源，尚未包含完整的 React / TypeScript 源工程、`package.json` 或 npm 构建脚本。修改模板与配置后，可将 `theme.yaml`、`settings.yaml`、`README.md` 和 `templates/` 直接打包到 ZIP 根目录。
+本仓库采用 Halo 主题目录结构，模板位于 `templates/`，前端脚本、样式及静态素材位于 `templates/assets/`，主题信息和后台设置分别由 `theme.yaml` 与 `settings.yaml` 定义。当前开发方式为直接编辑这些项目文件，再按下述目录打包安装；安装包生成不需要运行 npm 构建命令。
+
+前端脚本使用 React，并包含第三方运行时代码；相应许可见 `THIRD_PARTY_NOTICES.md` 和 `licenses/`。仓库未配置独立的 React / TypeScript 工程或 npm 构建流程。若开发或再分发时使用其他源文件及生成工具，应一并提供 GPL 所要求的对应源文件和必要脚本。
+
+修改模板与配置后，将 `theme.yaml`、`settings.yaml`、`README.md`、`LICENSE`、`THIRD_PARTY_NOTICES.md`、`licenses/` 和 `templates/` 一并打包到 ZIP 根目录，以保留主题及第三方组件的版权与许可声明。
 
 
 ---
@@ -387,7 +407,7 @@ theme-serenity-mochi/
 - 新增主题风格的 404 页面，并让通用错误页复用独立布局，避免错误处理依赖首页与插件数据。
 - 完成追番插件 1.4.0 对接，修复已启用插件却显示不可用的问题，支持插件配置分页、追番 / 追剧与观看状态筛选。
 
-后续版本记录见 [Releases](https://github.com/WXY-333/theme-serenity-mochi/releases)。反馈问题时，请在 [Issues](https://github.com/WXY-333/theme-serenity-mochi/issues) 中附上 Halo 版本、主题版本、相关插件版本与复现步骤。
+后续版本记录见 [Releases](https://github.com/WXY-333/theme-nuonuo/releases)。反馈问题时，请在 [Issues](https://github.com/WXY-333/theme-nuonuo/issues) 中附上 Halo 版本、主题版本、相关插件版本与复现步骤。
 
 ---
 
@@ -395,7 +415,7 @@ theme-serenity-mochi/
 
 ## 📜 许可证
 
-Serenity-Mochi 采用 [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html) 开源协议。
+Nuonuo 自身代码采用 [GPL-3.0](LICENSE) 开源协议（SPDX：`GPL-3.0-only`）。第三方组件及素材按各自许可证分发，详见 [第三方组件与素材声明](THIRD_PARTY_NOTICES.md) 和 [许可证全文目录](licenses/)。
 
 **作者与署名：**
 
@@ -406,13 +426,13 @@ Serenity-Mochi 采用 [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html) 开�
 
 - 你可以在 GPL-3.0 许可范围内使用、学习、修改与再分发本项目。
 - 分发原版或修改版本时，应保留版权及许可证声明，并说明所作修改；按 GPL-3.0 的要求提供对应源代码，以相应条款许可受其覆盖的衍生代码。
-- 图片、字体、图标等第三方资源仍遵循各自的授权条款，使用与再分发时请保留对应声明。
+- 主题作者原创图片与设计素材随项目以 GPL-3.0-only 提供；Font Awesome 字体、Lucide 图标及其他第三方组件仍遵循各自的授权条款，使用与再分发时请保留对应声明。默认壁纸为主题内置的 `default-wallpaper.png`；自行配置的外部图片应按实际来源确认授权，具体见 [素材声明](THIRD_PARTY_NOTICES.md)。
 
 在法律允许的范围内，本项目按现状提供，不附带担保。以上为许可的简要说明，具体权利与义务以 [GPL-3.0 协议原文](https://www.gnu.org/licenses/gpl-3.0.html) 为准。
 
 <div align="center">
 
 
-<p><strong>如果这颗小麻薯对你有帮助，欢迎点一颗 ⭐ Star，陪它继续长大～</strong></p>
+<p><strong>如果这颗糯米糍对你有帮助，欢迎点一颗 ⭐ Star，陪它继续长大～</strong></p>
 
 </div>

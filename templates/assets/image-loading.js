@@ -1,4 +1,4 @@
-export const DEFAULT_IMAGE_LOADER = '/themes/theme-serenity-mochi/assets/cat-loading.gif';
+export const DEFAULT_IMAGE_LOADER = '/themes/theme-nuonuo/assets/cat-loading.gif';
 const queue = [];
 let active = 0, scheduled = false;
 

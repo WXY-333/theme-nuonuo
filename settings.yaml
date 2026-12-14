@@ -1,7 +1,7 @@
 apiVersion: v1alpha1
 kind: Setting
 metadata:
-  name: theme-serenity-mochi-setting
+  name: theme-nuonuo-setting
 spec:
   forms:
     - group: basic
@@ -61,11 +61,19 @@ spec:
               label: 签名内容
               value: Wangxinyang
               help: 用于首页、文章页、留言页和关于页面的装饰签名。
-        - $formkit: attachment
-          name: imageLoadingUrl
-          label: 图片加载动图
-          value: /themes/theme-serenity-mochi/assets/cat-loading.gif
-          help: 用于文章、图库集和碎碎念图片加载时的占位显示；可从 Halo 附件选择 GIF 或其他图片，留空使用主题内置的猫猫加载.gif。加载成功后自动隐藏，加载失败时显示重试按钮。
+        - $el: fieldset
+          attrs:
+            style: "border: 1px solid #cbd5e1; border-radius: 4px; padding: 16px 20px; margin: 0; min-width: 0;"
+          children:
+            - $el: legend
+              children: 图片加载动图
+              attrs:
+                style: "padding: 0 8px;"
+            - $formkit: attachment
+              name: imageLoadingUrl
+              label: 加载占位图片
+              value: /themes/theme-nuonuo/assets/cat-loading.gif
+              help: 用于文章、图库集和碎碎念图片加载时的占位显示；可从 Halo 附件选择 GIF 或其他图片，留空使用主题内置的猫猫加载.gif。加载成功后自动隐藏，加载失败时显示重试按钮。
     - group: navigation
       label: 菜单图标
       formSchema:
@@ -671,42 +679,53 @@ spec:
           label: 网易云热评
           value:
             apiEnabled: false
+            proxyEnabled: false
             apiUrl: ""
             customText: ""
             topic: ""
           children:
             - $formkit: switch
               id: life_hot_comment_api_enabled
+              key: life_hot_comment_api_enabled
               name: apiEnabled
               label: 使用在线热评接口
               value: false
               classes:
                 wrapper: flex-row-reverse justify-between w-full
-              help: 开启后只显示接口返回的数据；接口异常时显示暂无数据，不会再用手动内容冒充在线结果。
+              help: 开启后访客浏览器会请求所填接口；默认仅直连，只有另行开启公共代理重试才会转发。关闭后不请求热评接口或代理。
+            - $formkit: switch
+              id: life_hot_comment_proxy_enabled
+              key: life_hot_comment_proxy_enabled
+              name: proxyEnabled
+              label: 允许公共代理重试
+              value: false
+              classes:
+                wrapper: flex-row-reverse justify-between w-full
+              help: 默认关闭，仅在“使用在线热评接口”开启时生效。允许后直连失败将依次尝试 corsproxy.io 和 api.allorigins.win；代理会收到访客 IP、完整目标接口 URL 及查询参数。请勿在接口 URL 中填写密钥或个人信息。请求仍由访客浏览器发出。
             - $formkit: text
+              id: life_hot_comment_api_url
+              key: life_hot_comment_api_url
               name: apiUrl
               label: 网易云热评 API 地址
               value: ""
               placeholder: 请输入完整的 API 地址
               validation: url
-              if: "$get(life_hot_comment_api_enabled).value === true"
-              preserve: true
-              help: 支持纯文本和常见 JSON 字段；填写 api.yanxi520.cn/api/wyyrp.php 时会自动补充默认歌单 3778678 与 JSON 格式，也可在地址中通过 msg 指定其他歌单 ID。
+              help: 接口需支持浏览器跨域访问；URL 及查询参数会发送给该服务，请勿填写密钥或个人信息。支持纯文本和常见 JSON 字段；填写 api.yanxi520.cn/api/wyyrp.php 时会自动补充默认歌单 3778678 与 JSON 格式，也可通过 msg 指定其他歌单 ID。
             - $formkit: textarea
+              id: life_hot_comment_custom_text
+              key: life_hot_comment_custom_text
               name: customText
               label: 手动热评内容
               value: ""
               rows: 4
-              if: "$get(life_hot_comment_api_enabled).value === false"
-              preserve: true
-              help: 仅在关闭“使用在线热评接口”时显示。
+              help: 可随时编辑保存；仅在关闭“使用在线热评接口”时展示手动内容，在线请求失败不会使用此内容。
             - $formkit: text
+              id: life_hot_comment_topic
+              key: life_hot_comment_topic
               name: topic
               label: 热评主题
               value: ""
-              if: "$get(life_hot_comment_api_enabled).value === false"
-              preserve: true
-              help: 关闭在线热评接口时，可填写这条手动热评的来源或歌曲名称。
+              help: 可随时编辑保存；仅在关闭在线热评接口时，作为手动热评的来源或歌曲名称展示。
         - $formkit: repeater
           name: habits
           label: 正在坚持
@@ -854,23 +873,26 @@ spec:
           label: 项目列表
           help: 可新增任意数量的项目并拖动调整顺序；项目图片可直接选择 Halo 附件。
           value:
-            - name: Serenity-Mochi
+            - name: Nuonuo
               description: 为 Halo 打造的软萌手帐主题，把文章、生活与创作档案收进一颗柔软又认真的麻薯。
-              image: ""
+              logo: /themes/theme-nuonuo/assets/theme-logo.png
+              image: /themes/theme-nuonuo/assets/default-wallpaper.png
               type: THEME
               status: 持续维护
               tags: React,Halo,TypeScript
-              sourceUrl: https://github.com/WXY-333/theme-serenity-mochi
+              sourceUrl: https://github.com/WXY-333/theme-nuonuo
               detailUrl: ""
           children:
             - $formkit: attachment
               name: logo
               label: 项目 Logo
-              help: 显示在卡片左侧、项目名称旁；与项目图片独立，留空显示默认图标。
+              value: /themes/theme-nuonuo/assets/theme-logo.png
+              help: 显示在卡片左侧、项目名称旁；与项目图片独立。默认 Nuonuo 项目留空使用主题 Logo，其他项目留空显示默认图标。
             - $formkit: attachment
               name: image
               label: 项目图片
-              help: 用于项目卡片和项目详情展示。
+              value: /themes/theme-nuonuo/assets/default-wallpaper.png
+              help: 用于项目卡片和项目详情展示；默认 Nuonuo 项目留空使用主题内置壁纸。
             - $formkit: text
               name: name
               label: 项目名称
@@ -1174,13 +1196,9 @@ spec:
                 title: 第二款插件上架
                 description: 开发动漫展示架插件，把对动漫的热爱带到 Halo 商城。
               - type: journey
-                time: '2026.11'
-                title: 打磨自己的主题风格
-                description: 开始修改 Serenity-Grace，让每处细节更贴近自己。
-              - type: journey
                 time: '2026.12'
-                title: 接手 Serenity-Mochi
-                description: 从原作者手中接手主题，着手优化，计划上架 Halo 商城。
+                title: 开发主题 Nuonuo
+                description: 开发软糯手账风主题 Nuonuo，完善页面与交互，计划上架 Halo 商城。
           children:
             - $formkit: text
               name: title
@@ -1229,13 +1247,9 @@ spec:
                   title: 第二款插件上架
                   description: 开发动漫展示架插件，把对动漫的热爱带到 Halo 商城。
                 - type: journey
-                  time: '2026.11'
-                  title: 打磨自己的主题风格
-                  description: 开始修改 Serenity-Grace，让每处细节更贴近自己。
-                - type: journey
                   time: '2026.12'
-                  title: 接手 Serenity-Mochi
-                  description: 从原作者手中接手主题，着手优化，计划上架 Halo 商城。
+                  title: 开发主题 Nuonuo
+                  description: 开发软糯手账风主题 Nuonuo，完善页面与交互，计划上架 Halo 商城。
               children:
                 - $formkit: select
                   name: type
@@ -1424,29 +1438,29 @@ spec:
           name: wallpaperConfig
           label: 背景壁纸
           value:
-            pcUrl: https://api.elaina.cat/random/pc
-            mobileUrl: https://api.elaina.cat/random/mobile
+            pcUrl: ""
+            mobileUrl: ""
           children:
             - $formkit: url
               name: pcUrl
               label: PC 端壁纸地址
-              value: https://api.elaina.cat/random/pc
-              help: 桌面端与大屏页面共用的背景图片或随机图片接口。
+              value: ""
+              help: 填写后访客浏览器会请求该地址；地址与附件均留空时使用主题内置壁纸。
             - $formkit: url
               name: mobileUrl
               label: 移动端壁纸地址
-              value: https://api.elaina.cat/random/mobile
-              help: 窄屏与移动端页面自动切换到此背景图片或随机图片接口。
+              value: ""
+              help: 填写后窄屏浏览器会请求该地址；地址与附件均留空时使用主题内置壁纸。
             - $formkit: attachment
               name: pcImage
               label: PC 端背景图片 / 视频
               value: ""
-              help: 从 Halo 附件上传或选择图片、MP4/WebM 视频，自动识别类型。上传资源优先；留空使用 PC 端 API 地址，API 地址也留空时使用默认接口。
+              help: 从 Halo 附件上传或选择图片、MP4/WebM 视频，自动识别类型。上传资源优先；留空使用 PC 端地址，两者均为空时使用主题内置壁纸。
             - $formkit: attachment
               name: mobileImage
               label: 移动端背景图片 / 视频
               value: ""
-              help: 支持图片或 MP4/WebM 视频，留空使用移动端 API 地址；API 地址也留空时使用默认接口。视频静音循环播放。
+              help: 支持图片或 MP4/WebM 视频，留空使用移动端地址；两者均为空时使用主题内置壁纸。视频静音循环播放。
         - $formkit: group
           name: typographyConfig
           label: 字体与动效
@@ -1496,7 +1510,7 @@ spec:
             poweredLabel: Powered by
             platformName: Halo
             platformUrl: https://halo.run/
-            themeName: Serenity-Mochi
+            themeName: Nuonuo
             themeUrl: ""
             showIcp: false
             icp: ""
@@ -1574,7 +1588,7 @@ spec:
             - $formkit: text
               name: themeName
               label: 主题名称
-              value: Serenity-Mochi
+              value: Nuonuo
               if: "$value.showPoweredBy === true"
               preserve: true
             - $formkit: url

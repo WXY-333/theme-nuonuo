@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <!--
-  Theme: theme-serenity-mochi
+  Theme: theme-nuonuo
   Author: Serenity
   Build: 2026-08-26 17:57:32
   Fingerprint: 166f8a5fc089e34f
-  Copyright (c) 2026 Serenity. All rights reserved.
+  Copyright (c) 2026 Serenity.
+  Copyright (c) 2026 Wangxinyang.
+  SPDX-License-Identifier: GPL-3.0-only
+  License text: see LICENSE in the repository root.
 -->
 
 <html
@@ -24,18 +27,18 @@
         }
       })();
     </script>
-    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/login.css(v=${theme.spec.version})}" />
-    <script defer th:src="@{/themes/theme-serenity-mochi/assets/auth.js(v=${theme.spec.version})}"></script>
+    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/login.css(v=${theme.spec.version})}" />
+    <script defer th:src="@{/themes/theme-nuonuo/assets/auth.js(v=${theme.spec.version})}"></script>
   </head>
   <th:block th:fragment="body">
     <main
       class="lumen-auth-page"
       data-auth-page="login"
-      th:with="wallpaperPc=${theme.config.appearance != null and theme.config.appearance.wallpaperConfig != null and not #strings.isEmpty(theme.config.appearance.wallpaperConfig.pcUrl) ? theme.config.appearance.wallpaperConfig.pcUrl : 'https://api.elaina.cat/random/pc'}, wallpaperMobile=${theme.config.appearance != null and theme.config.appearance.wallpaperConfig != null and not #strings.isEmpty(theme.config.appearance.wallpaperConfig.mobileUrl) ? theme.config.appearance.wallpaperConfig.mobileUrl : 'https://api.elaina.cat/random/mobile'}"
+      th:with="wallpaperPc=${theme.config.appearance != null and theme.config.appearance.wallpaperConfig != null and not #strings.isEmpty(theme.config.appearance.wallpaperConfig.pcUrl) ? theme.config.appearance.wallpaperConfig.pcUrl : ''}, wallpaperMobile=${theme.config.appearance != null and theme.config.appearance.wallpaperConfig != null and not #strings.isEmpty(theme.config.appearance.wallpaperConfig.mobileUrl) ? theme.config.appearance.wallpaperConfig.mobileUrl : ''}"
     >
       <picture class="lumen-auth-wallpaper" aria-hidden="true">
-        <source media="(max-width: 760px)" th:srcset="${wallpaperMobile}" />
-        <img th:src="${wallpaperPc}" alt="" />
+        <source media="(max-width: 760px)" th:srcset="${#strings.isEmpty(wallpaperMobile) ? '/themes/theme-nuonuo/assets/default-wallpaper.png' : wallpaperMobile}" />
+        <img th:src="${#strings.isEmpty(wallpaperPc) ? '/themes/theme-nuonuo/assets/default-wallpaper.png' : wallpaperPc}" alt="" />
       </picture>
       <div class="lumen-auth-wallpaper-shade" aria-hidden="true"></div>
       <div class="lumen-auth-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>

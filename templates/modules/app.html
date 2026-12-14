@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content="Halo" />
     <meta name="color-scheme" content="light dark" />
-    <title th:text="${title == null or #strings.isEmpty(title) ? site.title : title + ' · ' + site.title}">Serenity-Mochi</title>
+    <title th:text="${title == null or #strings.isEmpty(title) ? site.title : title + ' · ' + site.title}">Nuonuo</title>
     <meta name="description" th:content="${pageDescription}" />
     <meta name="keywords" th:if="${theme.config.seo != null and theme.config.seo.keywords != null and not #strings.isEmpty(theme.config.seo.keywords)}" th:content="${theme.config.seo.keywords}" />
     <meta name="baidu-site-verification" th:if="${theme.config.seo != null and theme.config.seo.baiduSiteVerification != null and not #strings.isEmpty(theme.config.seo.baiduSiteVerification)}" th:content="${theme.config.seo.baiduSiteVerification}" />
@@ -45,18 +45,18 @@
         document.documentElement.style.background = darkMode ? '#121212' : '#f5f7fb';
       } catch (_) {}
     </script>
-    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/index-06ca81a8.css}" />
-    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/links-performance.css}" />
-    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/weather-card.css(v='beeefa9d')}" />
-    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/moments-performance.css(v='33402484')}" />
-    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/image-loading.css(v='43d7e76f')}" />
-    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/footprints.css(v='3440835e')}" />
-    <link rel="stylesheet" th:href="@{/themes/theme-serenity-mochi/assets/bangumi-library.css(v='ddca7261')}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/index-06ca81a8.css(v='project-controls-20261214')}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/links-performance.css}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/weather-card.css(v='beeefa9d')}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/moments-performance.css(v='33402484')}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/image-loading.css(v='43d7e76f')}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/footprints.css(v='3440835e')}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/bangumi-library.css(v='ddca7261')}" />
     <script th:inline="javascript">
       window.__SERENITY_HALO__ = {
         route: /*[[${route}]]*/ 'home',
         site: {
-          title: /*[[${site.title}]]*/ 'Serenity-Mochi',
+          title: /*[[${site.title}]]*/ 'Nuonuo',
           subtitle: /*[[${site.subtitle}]]*/ '',
           url: /*[[${site.url}]]*/ '',
           logo: /*[[${site.logo}]]*/ '',
@@ -78,8 +78,8 @@
           homeSidebarOrder: /*[[${theme.config.home != null && theme.config.home.sidebarComponents != null ? theme.config.home.sidebarComponents : (theme.config.home != null && theme.config.home.sidebarOrder != null ? theme.config.home.sidebarOrder : null)}]]*/ null,
           defaultTheme: /*[[${theme.config.appearance != null && theme.config.appearance.colorConfig != null ? theme.config.appearance.colorConfig.defaultTheme : 'system'}]]*/ 'system',
           wallpaperMedia: /*[[${theme.config.appearance != null && theme.config.appearance.wallpaperConfig != null ? theme.config.appearance.wallpaperConfig : null}]]*/ null,
-          wallpaperPc: /*[[${theme.config.appearance != null && theme.config.appearance.wallpaperConfig != null ? theme.config.appearance.wallpaperConfig.pcUrl : 'https://api.elaina.cat/random/pc'}]]*/ 'https://api.elaina.cat/random/pc',
-          wallpaperMobile: /*[[${theme.config.appearance != null && theme.config.appearance.wallpaperConfig != null ? theme.config.appearance.wallpaperConfig.mobileUrl : 'https://api.elaina.cat/random/mobile'}]]*/ 'https://api.elaina.cat/random/mobile',
+          wallpaperPc: /*[[${theme.config.appearance != null && theme.config.appearance.wallpaperConfig != null ? theme.config.appearance.wallpaperConfig.pcUrl : ''}]]*/ '',
+          wallpaperMobile: /*[[${theme.config.appearance != null && theme.config.appearance.wallpaperConfig != null ? theme.config.appearance.wallpaperConfig.mobileUrl : ''}]]*/ '',
           typographyScale: /*[[${theme.config.appearance != null && theme.config.appearance.typographyConfig != null ? theme.config.appearance.typographyConfig.scale : 'standard'}]]*/ 'standard',
           motionLevel: /*[[${theme.config.appearance != null && theme.config.appearance.typographyConfig != null ? theme.config.appearance.typographyConfig.motion : 'standard'}]]*/ 'standard',
           articlesPage: /*[[${theme.config.pageTitles != null && theme.config.pageTitles.articlesPageConfig != null ? theme.config.pageTitles.articlesPageConfig : null}]]*/ null,
@@ -107,6 +107,7 @@
           lifeTodayImage: /*[[${theme.config.life != null && theme.config.life.todayFrameConfig != null ? theme.config.life.todayFrameConfig.image : ''}]]*/ '',
           lifeTodayImageUrl: /*[[${theme.config.life != null && theme.config.life.todayFrameConfig != null ? theme.config.life.todayFrameConfig.imageUrl : ''}]]*/ '',
           lifeHotCommentApiEnabled: /*[[${theme.config.life != null && theme.config.life.hotCommentConfig != null ? theme.config.life.hotCommentConfig.apiEnabled : false}]]*/ false,
+          lifeHotCommentProxyEnabled: /*[[${theme.config.life != null && theme.config.life.hotCommentConfig != null && theme.config.life.hotCommentConfig.proxyEnabled == true}]]*/ false,
           lifeHotCommentApiUrl: /*[[${theme.config.life != null && theme.config.life.hotCommentConfig != null ? theme.config.life.hotCommentConfig.apiUrl : ''}]]*/ '',
           lifeHotCommentText: /*[[${theme.config.life != null && theme.config.life.hotCommentConfig != null ? theme.config.life.hotCommentConfig.customText : ''}]]*/ '',
           lifeHotCommentTopic: /*[[${theme.config.life != null && theme.config.life.hotCommentConfig != null ? theme.config.life.hotCommentConfig.topic : ''}]]*/ '',
@@ -168,7 +169,7 @@
           footerPoweredLabel: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.poweredLabel : 'Powered by'}]]*/ 'Powered by',
           footerPlatformName: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.platformName : 'Halo'}]]*/ 'Halo',
           footerPlatformUrl: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.platformUrl : 'https://halo.run/'}]]*/ 'https://halo.run/',
-          footerThemeName: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.themeName : 'Serenity-Mochi'}]]*/ 'Serenity-Mochi',
+          footerThemeName: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.themeName : 'Nuonuo'}]]*/ 'Nuonuo',
           footerThemeUrl: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.themeUrl : ''}]]*/ '',
           footerIcpEnabled: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null && theme.config.footer.linkConfig.showIcp != null ? theme.config.footer.linkConfig.showIcp : false}]]*/ false,
           footerIcp: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.icp : ''}]]*/ '',
@@ -217,7 +218,7 @@
         username: /*[[${#authentication.name}]]*/ ''
       };
     </script>
-    <script type="module" crossorigin th:src="@{/themes/theme-serenity-mochi/assets/index-b282870f-provider-icons.js}"></script>
+    <script type="module" crossorigin th:src="@{/themes/theme-nuonuo/assets/index-fa7b38c4-provider-icons.js(v='project-controls-20261214')}"></script>
   </head>
   <body>
     <div id="root"></div>
