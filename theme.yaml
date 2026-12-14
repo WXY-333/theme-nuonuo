@@ -3,7 +3,7 @@ kind: Theme
 metadata:
   name: theme-nuonuo
 spec:
-  displayName: Nuonuo
+  displayName: 糯糯・Nuonuo
   author:
     name: Wangxinyang&Serenity
     website: https://github.com/WXY-333

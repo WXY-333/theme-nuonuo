@@ -2,7 +2,7 @@
 
 <img src="https://wangxinyang.top/upload/Mochi-logo.png" width="100" height="100" alt="Nuonuo Logo" />
 
-<h1>🍡 Nuonuo</h1>
+<h1>🍡 糯糯・Nuonuo</h1>
 
 <p><strong>一款软萌手帐式的 Halo 2.x 个人博客主题</strong></p>
 <p><em>以奶白与莓粉收好文章与生活，让认真记录的小事都有一个柔软的归宿。</em></p>
