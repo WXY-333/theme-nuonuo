@@ -1,0 +1,9 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+@import '@fortawesome/fontawesome-free/css/all.css';
+@import 'tailwindcss' source(none);
+@import './tokens.css';
+@import './tailwind-safelist.css';
+@import './theme.css';
+@source "../**/*.{js,jsx}";
+@source "../../templates/**/*.html";
+@custom-variant dark (&:where(.theme-components-dark, .theme-components-dark *));

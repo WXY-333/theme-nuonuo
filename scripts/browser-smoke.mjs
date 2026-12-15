@@ -1,0 +1,920 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { spawn } from 'node:child_process';
+import assert from 'node:assert/strict';
+const root = process.cwd(),
+  requests = [],
+  errors = [],
+  resourceUrls = [];
+const assetDirectory = path.join(root, 'dist/theme-nuonuo/templates/assets');
+const assetManifest = JSON.parse(
+  fs.readFileSync(path.join(assetDirectory, 'manifest.json'), 'utf8'),
+);
+const mainEntry = assetManifest['src/main.jsx'];
+const baseBootstrap = JSON.parse(
+  fs.readFileSync(path.join(root, 'tests/fixtures/bootstrap.json'), 'utf8'),
+);
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const post = (i) => ({
+  metadata: {
+    name: `post-${i}`,
+  },
+  spec: {
+    title: `Post ${i}`,
+    publishTime: i < 10 ? '2026-12-15T01:00:00Z' : '2025-12-15T01:00:00Z',
+    cover: '',
+    allowComment: false,
+  },
+  status: {
+    excerpt: `Excerpt ${i}`,
+    permalink: `/archives/post-${i}`,
+  },
+  categories: [
+    {
+      metadata: {
+        name: 'category-a',
+      },
+      spec: {
+        displayName: 'Category A',
+      },
+    },
+  ],
+  tags: [],
+  stats: {
+    visit: i,
+  },
+});
+const list = (page = 1, size = 12, total = 1002, mapper = post) => ({
+  page,
+  size,
+  total,
+  totalPages: Math.ceil(total / size),
+  hasNext: page * size < total,
+  hasPrevious: page > 1,
+  items: Array.from(
+    {
+      length: Math.min(size, Math.max(0, total - (page - 1) * size)),
+    },
+    (_, i) => mapper((page - 1) * size + i),
+  ),
+});
+const moment = (i) => ({
+  metadata: {
+    name: `moment-${i}`,
+  },
+  spec: {
+    releaseTime: '2026-12-15T01:00:00Z',
+    content: {
+      html: `Moment ${i}`,
+    },
+    tags: [],
+  },
+});
+const photo = (i) => ({
+  metadata: {
+    name: `photo-${i}`,
+    creationTimestamp: '2026-12-15T01:00:00Z',
+  },
+  spec: {
+    url: '/sample.svg',
+    displayName: `Photo ${i}`,
+    groupName: 'Album A',
+  },
+});
+const routes = {
+  '/': 'home',
+  '/inkstream': 'articles',
+  '/archives': 'archive',
+  '/moments': 'moments',
+  '/photos': 'gallery',
+  '/atlas': 'index',
+  '/daybook': 'life',
+  '/projects': 'tools',
+  '/links': 'links',
+  '/about': 'about',
+};
+let origin = '';
+function htmlFor(url) {
+  const route =
+    (/^\/page\/\d+$/.test(url.pathname)
+      ? 'home'
+      : /^\/archives\/page\/\d+$/.test(url.pathname)
+        ? 'archive'
+        : routes[url.pathname]) || (url.pathname.startsWith('/archives/post-') ? 'post' : null);
+  if (!route) return null;
+  const data = structuredClone(baseBootstrap);
+  data.route = route;
+  const page = Math.max(
+    1,
+    Number(url.searchParams.get('page')) || Number(url.pathname.match(/\/page\/(\d+)$/)?.[1]) || 1,
+  );
+  if (['home', 'articles', 'index'].includes(route)) data.listing = list(page);
+  if (route === 'archive') {
+    const batch = list(page, 10, 36),
+      groups = new Map();
+    for (const post of batch.items) {
+      const year = post.spec.publishTime.slice(0, 4);
+      if (!groups.has(year)) groups.set(year, []);
+      groups.get(year).push(post);
+    }
+    data.listing = {
+      ...batch,
+      items: [...groups].map(([year, posts]) => ({
+        year,
+        months: [
+          {
+            month: '12',
+            posts,
+          },
+        ],
+      })),
+    };
+  }
+  if (route === 'moments') data.moments = list(page, 4, 1002, moment);
+  if (route === 'gallery') data.photoPage = list(page, 12, 1002, photo);
+  if (route === 'post') {
+    const n = Number(url.pathname.split('-').at(-1));
+    data.primary = {
+      ...post(n),
+      content: {
+        content: '<h1>Article detail</h1><p>Only the current article body</p>',
+      },
+    };
+    data.posts = list(1, 7).items;
+  }
+  if (data.categories)
+    data.categories = [
+      {
+        metadata: {
+          name: 'category-a',
+        },
+        spec: {
+          displayName: 'Category A',
+        },
+        status: {
+          permalink: '/categories/category-a',
+        },
+        postCount: 1002,
+      },
+    ];
+  if (data.tags) data.tags = [];
+  if (route === 'about') {
+    data.theme.profileShowSteam = false;
+    data.theme.profileTimelineBanner =
+      url.searchParams.get('banner') === 'custom'
+        ? {
+            bannerImage: '/sample.svg',
+          }
+        : {};
+    data.theme.profileTimelineItems = [
+      {
+        type: 'site',
+        time: '2025.01',
+        title: 'First entry',
+        description: 'Start',
+      },
+      {
+        type: 'journey',
+        time: '2026.12',
+        title: 'Current entry',
+        description: 'Now',
+      },
+    ];
+  }
+  data.site.url = origin;
+  data.theme.homeSidebarOrder = [];
+  data.theme.articlesSidebarOrder = [];
+  data.theme.weatherEnabled = false;
+  if (route === 'tools')
+    data.theme.projectItems = [
+      {
+        name: 'Hover regression',
+        description: 'Local project fixture',
+        type: 'PROJECT',
+        tags: 'React',
+      },
+    ];
+  return `<!doctype html><html><head><title>${route} test</title><meta charset="utf-8"><link rel="stylesheet" href="/themes/theme-nuonuo/assets/${mainEntry.css[0]}"><link rel="stylesheet" href="/themes/theme-nuonuo/assets/${assetManifest['src/styles/image-loading.css'].file}"><link rel="stylesheet" href="/themes/theme-nuonuo/assets/${assetManifest['src/styles/links-performance.css'].file}"><script>window.__SERENITY_HALO__=${JSON.stringify(data).replaceAll('<', '\\u003c')};</script></head><body><div id="root"></div><script type="module" src="/themes/theme-nuonuo/assets/${mainEntry.file}"></script></body></html>`;
+}
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, origin || 'http://127.0.0.1');
+  requests.push(url.pathname + url.search);
+  if (url.pathname.startsWith('/themes/theme-nuonuo/assets/')) {
+    const name = path.basename(url.pathname),
+      file = path.join(assetDirectory, name);
+    if (!fs.existsSync(file)) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    const type = name.endsWith('.js')
+      ? 'text/javascript'
+      : name.endsWith('.css')
+        ? 'text/css'
+        : name.endsWith('.svg')
+          ? 'image/svg+xml'
+          : name.endsWith('.webp')
+            ? 'image/webp'
+            : 'application/octet-stream';
+    res.writeHead(200, {
+      'content-type': type,
+    });
+    fs.createReadStream(file).pipe(res);
+    return;
+  }
+  if (url.pathname === '/apis/api.content.halo.run/v1alpha1/posts') {
+    res.writeHead(200, {
+      'content-type': 'application/json',
+    });
+    res.end(
+      JSON.stringify(
+        list(Number(url.searchParams.get('page')), Number(url.searchParams.get('size'))),
+      ),
+    );
+    return;
+  }
+  if (url.pathname.endsWith('/navigation')) {
+    res.writeHead(200, {
+      'content-type': 'application/json',
+    });
+    res.end(
+      JSON.stringify({
+        current: post(1),
+        previous: post(0),
+        next: post(2),
+      }),
+    );
+    return;
+  }
+  if (url.pathname === '/sample.svg') {
+    res.writeHead(200, {
+      'content-type': 'image/svg+xml',
+    });
+    res.end(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="pink"/></svg>',
+    );
+    return;
+  }
+  const html = htmlFor(url);
+  if (html) {
+    res.writeHead(200, {
+      'content-type': 'text/html; charset=utf-8',
+    });
+    res.end(html);
+    return;
+  }
+  res.writeHead(404, {
+    'content-type': 'application/json',
+  });
+  res.end('{}');
+});
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+origin = `http://127.0.0.1:${server.address().port}`;
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'nuonuo-browser-check-'));
+const candidates = [
+  process.env.CHROME_BIN,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  '/usr/bin/google-chrome',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+];
+const browser = candidates.find((file) => file && fs.existsSync(file));
+if (!browser) throw new Error('Chrome/Chromium unavailable; set CHROME_BIN.');
+console.log('Launching browser check:', browser);
+const chrome = spawn(
+  browser,
+  [
+    '--headless=new',
+    '--disable-gpu',
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--remote-debugging-port=0',
+    `--user-data-dir=${profile}`,
+  ],
+  {
+    windowsHide: true,
+    stdio: 'ignore',
+  },
+);
+let socket,
+  serial = 0;
+const waiting = new Map();
+function send(method, params = {}) {
+  return new Promise((resolve, reject) => {
+    if (socket?.readyState !== 1) {
+      reject(new Error(`CDP disconnected before ${method}`));
+      return;
+    }
+    const id = ++serial;
+    const timer = setTimeout(() => {
+      waiting.delete(id);
+      reject(new Error(`CDP timeout: ${method}`));
+    }, 10000);
+    waiting.set(id, {
+      resolve: (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      reject: (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    });
+    socket.send(JSON.stringify({ id, method, params }));
+  });
+}
+async function evaluate(expression) {
+  const response = await send('Runtime.evaluate', {
+    expression,
+    awaitPromise: true,
+    returnByValue: true,
+  });
+  if (response.exceptionDetails)
+    throw new Error(
+      response.exceptionDetails.exception?.description || response.exceptionDetails.text,
+    );
+  return response.result?.value;
+}
+async function until(expression) {
+  for (let i = 0; i < 80; i++) {
+    if (await evaluate(expression)) return;
+    await pause(100);
+  }
+  throw new Error('Browser timeout: ' + expression + ' errors: ' + errors.join(';'));
+}
+async function navigate(pathname) {
+  await evaluate(
+    `(()=>{const a=document.createElement('a');a.href=${JSON.stringify(pathname)};a.textContent='test navigation';document.body.appendChild(a);a.click();a.remove();})()`,
+  );
+}
+try {
+  let debugPort;
+  for (let i = 0; i < 120; i++) {
+    try {
+      debugPort = Number(
+        fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0],
+      );
+      break;
+    } catch {
+      await pause(100);
+    }
+  }
+  if (!debugPort) throw new Error('Headless Chrome did not expose its debugging port');
+  const tabs = await (
+    await fetch(`http://127.0.0.1:${debugPort}/json/list`, { signal: AbortSignal.timeout(5000) })
+  ).json();
+  const tab = tabs.find((t) => t.type === 'page');
+  socket = new WebSocket(tab.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('CDP connection timeout')), 10000);
+    socket.addEventListener(
+      'close',
+      () => {
+        clearTimeout(timer);
+        reject(new Error('Browser disconnected while connecting'));
+      },
+      { once: true },
+    );
+    socket.addEventListener(
+      'open',
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      {
+        once: true,
+      },
+    );
+    socket.addEventListener('error', reject, {
+      once: true,
+    });
+  });
+  socket.addEventListener('close', () => {
+    for (const pending of waiting.values()) pending.reject(new Error('Browser disconnected'));
+    waiting.clear();
+  });
+  socket.addEventListener('message', (event) => {
+    const message = JSON.parse(String(event.data));
+    if (message.id) {
+      const pending = waiting.get(message.id);
+      waiting.delete(message.id);
+      if (message.error) pending?.reject(new Error(message.error.message));
+      else pending?.resolve(message.result);
+    } else if (message.method === 'Runtime.consoleAPICalled') {
+      const args = message.params.args.map((a) => a.value);
+      if (args[0] === 'FEED' || args[0] === 'SET_PAGE' || message.params.type === 'error')
+        console.log('BROWSER', ...args);
+    } else if (message.method === 'Network.requestWillBeSent') {
+      resourceUrls.push(message.params.request.url);
+    } else if (message.method === 'Runtime.exceptionThrown')
+      errors.push(
+        message.params.exceptionDetails.exception?.description ||
+          message.params.exceptionDetails.text,
+      );
+  });
+  const requested = process.argv[2] || 'all';
+  for (const suite of requested === 'all'
+    ? ['pagination', 'overlay', 'privacy', 'appearance', 'project-close']
+    : [requested]) {
+    console.log('Running browser suite:', suite);
+    errors.length = 0;
+    resourceUrls.length = 0;
+    if (suite === 'pagination') await runPagination();
+    else if (suite === 'overlay') await runOverlay();
+    else if (suite === 'privacy') await runPrivacy();
+    else if (suite === 'appearance') await runAppearance();
+    else if (suite === 'project-close') await runProjectClose();
+    else throw new Error('Unknown browser suite: ' + suite);
+  }
+  console.log('PASS: built-asset browser suites completed.');
+} catch (error) {
+  console.error(error.stack);
+  console.error('Recent requests:', requests.slice(-12));
+  process.exitCode = 1;
+} finally {
+  if (socket?.readyState === 1) {
+    try {
+      await Promise.race([send('Browser.close'), pause(1000)]);
+    } catch {}
+    socket.close();
+  }
+  chrome.kill();
+  server.closeAllConnections();
+  server.close();
+}
+async function runOverlay() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await send('Page.navigate', {
+    url: origin + '/',
+  });
+  await until("!!document.querySelector('.home-auto-feed .page-number')");
+  await pause(700);
+  await evaluate(
+    "[...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='三列').click()",
+  );
+  await until("!!document.querySelector('.standard-post-timeline.layout-triple')");
+  await evaluate(
+    "[...document.querySelectorAll('.home-auto-feed .page-number')].find(button=>button.textContent==='2').click()",
+  );
+  await until(
+    "document.querySelector('.home-auto-feed .page-number.active')?.textContent==='2' && document.querySelector('.home-auto-feed').textContent.includes('Post 12')",
+  );
+  const prepare = async (kind) => {
+    await evaluate(
+      `(()=>{const root=document.querySelector('main.scroll');root.scrollTop=Math.min(850,root.scrollHeight-root.clientHeight);window.__origin={href:location.pathname+location.search+location.hash,title:document.title,root,top:root.scrollTop,viewport:document.querySelector('.page-viewport'),body:document.querySelector(${JSON.stringify(kind === 'home' ? '.home-page' : '.archive-space-page')}),bootstrap:window.__SERENITY_HALO__,transform:getComputedStyle(document.querySelector('.page-viewport')).transform,left:root.getBoundingClientRect().left,width:root.getBoundingClientRect().width};})()`,
+    );
+    assert.ok(await evaluate('window.__origin.top>0'));
+  };
+  const unchanged = async (kind) => {
+    const result = await evaluate(
+      `(()=>{const o=window.__origin,root=document.querySelector('main.scroll');return {sameRoot:root===o.root,sameViewport:document.querySelector('.page-viewport')===o.viewport,sameBody:document.querySelector(${JSON.stringify(kind === 'home' ? '.home-page' : '.archive-space-page')})===o.body,sameBootstrap:window.__SERENITY_HALO__===o.bootstrap,scrollDelta:Math.abs(root.scrollTop-o.top),leftDelta:Math.abs(root.getBoundingClientRect().left-o.left),widthDelta:Math.abs(root.getBoundingClientRect().width-o.width),sameTransform:getComputedStyle(o.viewport).transform===o.transform};})()`,
+    );
+    assert.equal(result.sameRoot, true);
+    assert.equal(result.sameViewport, true);
+    assert.equal(result.sameBody, true);
+    assert.equal(result.sameBootstrap, true);
+    assert.ok(result.scrollDelta < 1, JSON.stringify(result));
+    assert.ok(result.leftDelta < 1, JSON.stringify(result));
+    assert.ok(result.widthDelta < 1, JSON.stringify(result));
+    assert.equal(result.sameTransform, true);
+  };
+  const openCard = async (kind) => {
+    await evaluate(
+      kind === 'home'
+        ? "document.querySelector('.standard-post-timeline .space-reference-article-card > div.cursor-pointer').click()"
+        : "document.querySelector('.archive-space-timeline').firstElementChild.click()",
+    );
+    await until(
+      "document.querySelector('.article-detail-modal')?.textContent.includes('Only the current article body')",
+    );
+    await pause(100);
+    await unchanged(kind);
+  };
+  const closeAndCheck = async (kind, method) => {
+    if (method === 'x') await evaluate("document.querySelector('.article-modal-close').click()");
+    if (method === 'escape')
+      await evaluate(
+        "window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))",
+      );
+    if (method === 'back') await evaluate('history.back()');
+    await until(
+      "!document.querySelector('.article-detail-modal') && location.pathname+location.search+location.hash===window.__origin.href",
+    );
+    await pause(100);
+    await unchanged(kind);
+    assert.equal(await evaluate('document.title===window.__origin.title'), true);
+  };
+  await prepare('home');
+  let mark = requests.length;
+  await openCard('home');
+  await until("!!document.querySelector('.article-related a')");
+  await evaluate("document.querySelector('.article-related a').click()");
+  await until(
+    "document.querySelector('.article-detail-modal')?.getAttribute('aria-label')==='Post 0'",
+  );
+  await unchanged('home');
+  await closeAndCheck('home', 'x');
+  assert.equal(
+    await evaluate("document.querySelector('.home-auto-feed .page-number.active').textContent"),
+    '2',
+  );
+  assert.equal(
+    await evaluate("!!document.querySelector('.standard-post-timeline.layout-triple')"),
+    true,
+  );
+  assert.equal(
+    requests
+      .slice(mark)
+      .filter((url) => url === '/' || url.startsWith('/apis/api.content.halo.run/v1alpha1/posts?'))
+      .length,
+    0,
+  );
+  for (const method of ['escape', 'back']) {
+    await prepare('home');
+    mark = requests.length;
+    await openCard('home');
+    await closeAndCheck('home', method);
+    assert.equal(
+      requests
+        .slice(mark)
+        .filter(
+          (url) => url === '/' || url.startsWith('/apis/api.content.halo.run/v1alpha1/posts?'),
+        ).length,
+      0,
+    );
+  }
+  await evaluate('history.forward()');
+  await until("!!document.querySelector('.article-detail-modal')");
+  await closeAndCheck('home', 'x');
+  await navigate('/archives/page/2');
+  await until(
+    "document.querySelector('.archive-year-pagination [aria-live]')?.textContent==='2 / 4'",
+  );
+  await pause(400);
+  await prepare('archive');
+  mark = requests.length;
+  await openCard('archive');
+  await closeAndCheck('archive', 'x');
+  assert.equal(
+    await evaluate("document.querySelector('.archive-year-pagination [aria-live]').textContent"),
+    '2 / 4',
+  );
+  assert.equal(
+    await evaluate("document.querySelector('.archive-year-badge').textContent.includes('2025')"),
+    true,
+  );
+  assert.equal(requests.slice(mark).filter((url) => url === '/archives/page/2').length, 0);
+  await prepare('archive');
+  await openCard('archive');
+  await closeAndCheck('archive', 'back');
+  await send('Page.navigate', {
+    url: origin + '/archives/post-9',
+  });
+  await until("!!document.querySelector('.article-detail-modal')");
+  await pause(700);
+  await evaluate("document.querySelector('.article-modal-close').click()");
+  await until(
+    "location.pathname==='/inkstream' && !document.querySelector('.article-detail-modal') && !!document.querySelector('.writing-card-grid')",
+  );
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: home page 2/triple layout and archive page 2 keep identical mounted DOM, bootstrap, scroll and background position during article/related-post opening; X/Escape/Back/Forward preserve the origin without a list refetch; direct article entry closes to a real list; no JavaScript exceptions.',
+  );
+}
+async function runPagination() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await send('Page.navigate', {
+    url: origin + '/archives',
+  });
+  await until(
+    "document.querySelector('.archive-year-pagination [aria-live]')?.textContent==='1 / 4'",
+  );
+  await pause(700);
+  assert.equal(
+    await evaluate("document.querySelector('.archive-space-timeline').children.length"),
+    10,
+  );
+  assert.equal(
+    await evaluate(
+      'document.querySelector(\'nav[aria-label="文章分页"] [aria-current="page"]\').textContent',
+    ),
+    '1',
+  );
+  await evaluate(
+    "[...document.querySelector('.archive-year-pagination').querySelectorAll('a')].find(a=>a.textContent==='下一页').click()",
+  );
+  await until(
+    "location.pathname==='/archives/page/2' && document.querySelector('.archive-year-badge')?.textContent.includes('2025') && document.querySelector('.archive-year-pagination [aria-live]')?.textContent==='2 / 4'",
+  );
+  assert.equal(
+    await evaluate(
+      'document.querySelector(\'nav[aria-label="文章分页"] [aria-current="page"]\').textContent',
+    ),
+    '2',
+  );
+  assert.equal(
+    await evaluate("document.querySelector('.archive-space-timeline').children.length"),
+    10,
+  );
+  await evaluate(
+    "[...document.querySelector('nav[aria-label=\"文章分页\"]').querySelectorAll('a.page-number')].find(a=>a.textContent==='4').click()",
+  );
+  await until(
+    "location.pathname==='/archives/page/4' && document.querySelector('.archive-space-page')?.textContent.includes('Post 35') && document.querySelector('.archive-year-pagination [aria-live]')?.textContent==='4 / 4'",
+  );
+  assert.equal(
+    await evaluate("document.querySelector('.archive-space-timeline').children.length"),
+    6,
+  );
+  assert.equal(
+    await evaluate(
+      "[...document.querySelector('.archive-year-pagination').querySelectorAll('button')].find(a=>a.textContent==='下一页').disabled",
+    ),
+    true,
+  );
+  await evaluate(
+    "[...document.querySelector('nav[aria-label=\"文章分页\"]').querySelectorAll('a.page-number')].find(a=>a.textContent==='1').click()",
+  );
+  await until(
+    "location.pathname==='/archives' && document.querySelector('.archive-year-badge')?.textContent.includes('2026') && document.querySelector('.archive-year-pagination [aria-live]')?.textContent==='1 / 4'",
+  );
+  await navigate('/moments');
+  await until(
+    "document.querySelector('.moment-feed-paged [aria-live]')?.textContent==='1 / 251' && document.querySelector('.moments-space-page')?.textContent.includes('Moment 0')",
+  );
+  await evaluate(
+    "[...document.querySelector('.moment-feed-paged .archive-year-pagination').querySelectorAll('a')].find(a=>a.textContent==='下一页').click()",
+  );
+  await until(
+    "document.querySelector('.moment-feed-paged [aria-live]')?.textContent==='2 / 251' && document.querySelector('.moments-space-page')?.textContent.includes('Moment 4')",
+  );
+  assert.equal(
+    await evaluate(
+      "document.querySelector('.moments-space-page').parentElement.querySelector('nav.pagination [aria-current=\"page\"]').textContent",
+    ),
+    '2',
+  );
+  await navigate('/photos');
+  await until("document.querySelector('.gallery-space-page')?.textContent.includes('Photo 0')");
+  assert.deepEqual(
+    await evaluate(
+      "[...document.querySelectorAll('.gallery-pagination strong')].map(node=>node.textContent)",
+    ),
+    ['1 / 84', '1 / 84'],
+  );
+  await evaluate(
+    "[...document.querySelector('.gallery-pagination').querySelectorAll('a')].find(a=>a.textContent==='下一页').click()",
+  );
+  await until(
+    "location.search==='?page=2' && document.querySelector('.gallery-space-page')?.textContent.includes('Photo 12')",
+  );
+  assert.deepEqual(
+    await evaluate(
+      "[...document.querySelectorAll('.gallery-pagination strong')].map(node=>node.textContent)",
+    ),
+    ['2 / 84', '2 / 84'],
+  );
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await navigate('/archives/page/2');
+  await until(
+    "document.querySelector('.archive-year-pagination [aria-live]')?.textContent==='2 / 4' && document.querySelector('.archive-year-badge')?.textContent.includes('2025')",
+  );
+  assert.equal(
+    await evaluate(
+      'document.querySelector(\'nav[aria-label="文章分页"] [aria-current="page"]\').textContent',
+    ),
+    '2',
+  );
+  await evaluate(
+    "[...document.querySelector('.archive-year-pagination').querySelectorAll('a')].find(a=>a.textContent==='下一页').click()",
+  );
+  await until(
+    "location.pathname==='/archives/page/3' && document.querySelector('.archive-year-pagination [aria-live]')?.textContent==='3 / 4'",
+  );
+  assert.equal(
+    await evaluate(
+      'document.querySelector(\'nav[aria-label="文章分页"] [aria-current="page"]\').textContent',
+    ),
+    '3',
+  );
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: browser clicks on top and bottom controls; archive 1/4 -> 2/4 -> 4/4 -> 1/4; 2026 -> 2025 -> 2026; all ten records and final six visible; moments/gallery pager synchronization; mobile archive paging; no JavaScript exceptions.',
+  );
+}
+async function runPrivacy() {
+  await send('Runtime.enable');
+  await send('Network.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await send('Page.navigate', {
+    url: origin + '/about',
+  });
+  await until("!!document.querySelector('.about-milestone-banner img')");
+  await evaluate(
+    "document.querySelector('.about-milestone-banner img').scrollIntoView({block:'center'})",
+  );
+  await until(
+    "document.querySelector('.about-milestone-banner img').complete && document.querySelector('.about-milestone-banner img').naturalWidth>0",
+  );
+  assert.equal(
+    await evaluate("new URL(document.querySelector('.about-milestone-banner img').src).pathname"),
+    '/themes/theme-nuonuo/assets/default-wallpaper.webp',
+  );
+  assert.equal(
+    resourceUrls.some((url) => url.includes('images.unsplash.com')),
+    false,
+  );
+  assert.deepEqual(
+    resourceUrls.filter((url) => /^https?:/.test(url) && new URL(url).origin !== origin),
+    [],
+  );
+  await send('Page.navigate', {
+    url: origin + '/about?banner=custom',
+  });
+  await until("!!document.querySelector('.about-milestone-banner img')");
+  await evaluate(
+    "document.querySelector('.about-milestone-banner img').scrollIntoView({block:'center'})",
+  );
+  await until(
+    "document.querySelector('.about-milestone-banner img').complete && document.querySelector('.about-milestone-banner img').naturalWidth>0",
+  );
+  assert.equal(
+    await evaluate("new URL(document.querySelector('.about-milestone-banner img').src).pathname"),
+    '/sample.svg',
+  );
+  assert.equal(
+    resourceUrls.some((url) => url.includes('images.unsplash.com')),
+    false,
+  );
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: browser about timeline with unset image loads the built-in WebP, custom image still takes precedence, no Unsplash or other third-party request in the local-default fixture, no JavaScript exceptions.',
+  );
+}
+
+async function runAppearance() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Network.enable');
+  for (const [width, expected] of [
+    [390, 'default-wallpaper-960.webp'],
+    [1100, 'default-wallpaper-1280.webp'],
+    [1440, 'default-wallpaper.webp'],
+  ]) {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height: 900,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await send('Page.navigate', { url: origin + '/' });
+    await until("!!document.querySelector('.wallpaper-media')?.naturalWidth");
+    assert.equal(
+      await evaluate(
+        "new URL(document.querySelector('.wallpaper-media').currentSrc).pathname.split('/').pop()",
+      ),
+      expected,
+    );
+  }
+  // Compare the computed styles of the same button classes used by the three dialogs.
+  await evaluate(`(()=>{
+    const fixture=document.createElement('div');fixture.id='close-fixture';
+    fixture.style.cssText='position:fixed;inset:20px;z-index:2147483647;background:white';
+    fixture.innerHTML='<button class="friend-visit-close" style="top:30px;left:30px">x</button><div class="article-modal-actions"><button class="article-modal-close" style="position:absolute;top:30px;left:130px">x</button></div><button class="project-dialog-close absolute right-4 top-4 cursor-pointer rounded-xl border-2 border-slate-800 bg-slate-100 p-1.5 dark:bg-slate-800" style="top:30px;left:230px;width:30px">x</button>';
+    document.body.append(fixture);
+  })()`);
+  for (const dark of [false, true]) {
+    await evaluate(
+      `document.documentElement.classList.toggle('dark',${dark});document.documentElement.dataset.serenityTheme='${dark ? 'dark' : 'light'}'`,
+    );
+    const states = [];
+    for (const selector of [
+      '.friend-visit-close',
+      '.article-modal-close',
+      '.project-dialog-close',
+    ]) {
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 800, y: 800 });
+      await pause(250);
+      const rect = await evaluate(
+        `(()=>{const r=document.querySelector('#close-fixture ${selector}').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`,
+      );
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...rect });
+      await pause(300);
+      states.push(
+        await evaluate(
+          `(()=>{const s=getComputedStyle(document.querySelector('#close-fixture ${selector}'));return {transform:s.transform,background:s.backgroundColor,color:s.color,transition:s.transitionDuration}})()`,
+        ),
+      );
+    }
+    assert.deepEqual(states[1], states[0]);
+    assert.deepEqual(states[2], states[0]);
+    assert.notEqual(states[0].transform, 'none');
+  }
+  await send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+  });
+  assert.equal(
+    await evaluate(
+      "getComputedStyle(document.querySelector('#close-fixture .article-modal-close')).transform",
+    ),
+    'none',
+  );
+  await send('Emulation.setEmulatedMedia', { features: [] });
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: responsive wallpaper currentSrc at mobile/tablet/desktop sizes; matching close hover in light/dark mode and reduced motion.',
+  );
+}
+
+async function runProjectClose() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await send('Page.navigate', { url: origin + '/projects' });
+  await until("!!document.querySelector('.project-card-open')");
+  // Programmatic opening exercises focus-visible, unlike the old isolated button fixture.
+  await evaluate("document.querySelector('.project-card-open').click()");
+  await until("!!document.querySelector('.project-dialog-close')");
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
+  await pause(300);
+  const state = () =>
+    evaluate(
+      "(()=>{const b=document.querySelector('.project-dialog-close'),s=getComputedStyle(b);return {focused:document.activeElement===b,transform:s.transform,background:s.backgroundColor}})()",
+    );
+  const initial = await state();
+  assert.equal(initial.focused, false);
+  assert.equal(initial.transform, 'none');
+  const styles = await evaluate(`(()=>{
+    const project=document.querySelector('.project-dialog-close');
+    const reference=document.createElement('button');reference.className='friend-visit-close';reference.textContent='\u00d7';project.parentNode.append(reference);
+    const read=b=>{const s=getComputedStyle(b);return Object.fromEntries(['width','height','borderWidth','borderRadius','backgroundColor','fontSize','lineHeight','padding','outlineStyle'].map(k=>[k,s[k]]));};
+    const result={project:read(project),reference:read(reference),text:project.textContent};reference.remove();return result;
+  })()`);
+  assert.deepEqual(styles.project, styles.reference);
+  assert.equal(styles.text.trim(), '\u00d7');
+  assert.notEqual(initial.background, 'rgb(255, 40, 98)');
+  const rect = await evaluate(
+    "(()=>{const r=document.querySelector('.project-dialog-close').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()",
+  );
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...rect });
+  await pause(300);
+  const hover = await state();
+  assert.notEqual(hover.transform, 'none');
+  assert.equal(hover.background, 'rgb(255, 40, 98)');
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
+  await pause(300);
+  assert.equal((await state()).transform, 'none');
+  assert.equal((await state()).background, initial.background);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...rect });
+  await send('Input.dispatchMouseEvent', {
+    type: 'mousePressed',
+    ...rect,
+    button: 'left',
+    clickCount: 1,
+  });
+  await send('Input.dispatchMouseEvent', {
+    type: 'mouseReleased',
+    ...rect,
+    button: 'left',
+    clickCount: 1,
+  });
+  await until("!document.querySelector('.project-detail-overlay')");
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: actual project dialog autofocus stays neutral; pointer entry animates, leave resets and X closes.',
+  );
+}

@@ -1,0 +1,49 @@
+{
+  "route": "home",
+  "site": {
+    "title": "Nuonuo test",
+    "subtitle": "Test fixture",
+    "url": "",
+    "logo": "",
+    "favicon": ""
+  },
+  "stats": {
+    "post": 1002,
+    "category": 1,
+    "tag": 0,
+    "visit": 8
+  },
+  "menus": [],
+  "theme": {
+    "defaultTheme": "light",
+    "motionLevel": "standard",
+    "homeHeroEnabled": true,
+    "homeSidebarOrder": [],
+    "articlesSidebarOrder": [],
+    "postSidebarOrder": [],
+    "postContentOrder": [
+      {
+        "component": "related"
+      },
+      {
+        "component": "neighbors"
+      }
+    ],
+    "profileShowSteam": false,
+    "imageLoadingEnabled": false,
+    "weatherEnabled": false
+  },
+  "posts": [],
+  "listing": null,
+  "categories": [],
+  "tags": [],
+  "comments": [],
+  "moments": null,
+  "photoPage": null,
+  "equipmentGroups": [],
+  "curios": [],
+  "curioExhibit": null,
+  "wishes": [],
+  "linkGroups": [],
+  "primary": null
+}

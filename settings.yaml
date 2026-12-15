@@ -37,6 +37,8 @@ spec:
             kicker: 写给时间，也写给后来
             titleLine1: 把走远的日子
             titleLine2: 慢慢写回来
+            quoteEnabled: false
+            quoteUrl: https://uapis.cn/api/v1/saying
           children:
             - $formkit: text
               name: kicker
@@ -50,6 +52,25 @@ spec:
               name: titleLine2
               label: 主标题第二行
               validation: required
+            - $formkit: switch
+              id: hero_title_quote_enabled
+              key: hero_title_quote_enabled
+              name: quoteEnabled
+              label: 使用一言
+              value: false
+              classes:
+                wrapper: flex-row-reverse justify-between w-full
+              help: 欢迎语与三条一言循环显示，每轮重新获取；失败时显示欢迎语。
+            - $formkit: text
+              id: hero_title_quote_url
+              key: hero_title_quote_url
+              name: quoteUrl
+              label: 一言地址
+              value: https://uapis.cn/api/v1/saying
+              validation: url
+              if: "$get(hero_title_quote_enabled).value === true"
+              preserve: true
+              help: 开启后由访客浏览器请求该接口，可自行替换地址。
         - $formkit: group
           name: pageSignatureConfig
           label: 页面签名
@@ -61,19 +82,43 @@ spec:
               label: 签名内容
               value: Wangxinyang
               help: 用于首页、文章页、留言页和关于页面的装饰签名。
+        - $formkit: group
+          name: commentAvatarConfig
+          label: 最新评论头像
+          value:
+            allowWeAvatar: false
+          children:
+            - $formkit: switch
+              name: allowWeAvatar
+              label: 缺少头像时允许请求 WeAvatar
+              aria-label: 缺少头像时允许请求 WeAvatar
+              value: false
+              classes:
+                wrapper: flex-row-reverse justify-between w-full
+              help: 仅适用于评论组件Next的默认头像模式。开启会向 weavatar.com 发送邮箱哈希；默认关闭，详情见 README。
         - $el: fieldset
           attrs:
-            style: "border: 1px solid #cbd5e1; border-radius: 4px; padding: 16px 20px; margin: 0; min-width: 0;"
+            style: "border: 1px solid #cbd5e1 !important; border-radius: 4px; padding: 16px 20px; margin: 0; min-width: 0; width: 100%; max-width: 640px; box-sizing: border-box;"
           children:
             - $el: legend
               children: 图片加载动图
               attrs:
                 style: "padding: 0 8px;"
+            - $formkit: switch
+              name: imageLoadingEnabled
+              id: imageLoadingEnabled
+              label: 启用图片加载动图
+              aria-label: 启用图片加载动图
+              value: false
+              classes:
+                wrapper: flex-row-reverse justify-between w-full
+              help: 默认关闭，不请求加载动图；仍保留图片按需加载、加载提示和失败重试。开启后仅在图片接近可视区域且尚未加载成功时请求动图。
             - $formkit: attachment
               name: imageLoadingUrl
+              if: $get(imageLoadingEnabled).value
               label: 加载占位图片
-              value: /themes/theme-nuonuo/assets/cat-loading.gif
-              help: 用于文章、图库集和碎碎念图片加载时的占位显示；可从 Halo 附件选择 GIF 或其他图片，留空使用主题内置的猫猫加载.gif。加载成功后自动隐藏，加载失败时显示重试按钮。
+              value: /themes/theme-nuonuo/assets/cat-loading.webp
+              help: 开启动图后，用于文章、图库集和碎碎念图片加载时的占位显示；可从 Halo 附件选择 GIF、动态 WebP 或其他图片，留空使用主题内置的猫咪动态 WebP。加载成功后自动隐藏，加载失败时显示重试按钮。
     - group: navigation
       label: 菜单图标
       formSchema:
@@ -875,8 +920,8 @@ spec:
           value:
             - name: Nuonuo
               description: 为 Halo 打造的软萌手帐主题，把文章、生活与创作档案收进一颗柔软又认真的麻薯。
-              logo: /themes/theme-nuonuo/assets/theme-logo.png
-              image: /themes/theme-nuonuo/assets/default-wallpaper.png
+              logo: /themes/theme-nuonuo/assets/theme-logo.webp
+              image: /themes/theme-nuonuo/assets/default-wallpaper.webp
               type: THEME
               status: 持续维护
               tags: React,Halo,TypeScript
@@ -886,12 +931,12 @@ spec:
             - $formkit: attachment
               name: logo
               label: 项目 Logo
-              value: /themes/theme-nuonuo/assets/theme-logo.png
+              value: /themes/theme-nuonuo/assets/theme-logo.webp
               help: 显示在卡片左侧、项目名称旁；与项目图片独立。默认 Nuonuo 项目留空使用主题 Logo，其他项目留空显示默认图标。
             - $formkit: attachment
               name: image
               label: 项目图片
-              value: /themes/theme-nuonuo/assets/default-wallpaper.png
+              value: /themes/theme-nuonuo/assets/default-wallpaper.webp
               help: 用于项目卡片和项目详情展示；默认 Nuonuo 项目留空使用主题内置壁纸。
             - $formkit: text
               name: name
@@ -969,17 +1014,12 @@ spec:
             avatar: ""
             location: Hangzhou
             role: 独立开发者
-            githubUrl: ""
-            qqUrl: ""
-            wechatUrl: ""
-            weiboUrl: ""
-            rssUrl: ""
           children:
             - $formkit: attachment
               name: avatar
               label: 个人头像
               value: ""
-              help: 留空时使用主题内置的 theme-logo.png；选择 Halo 附件后使用设置的头像。
+              help: 留空时使用主题内置的 theme-logo.webp；选择 Halo 附件后使用设置的头像。
             - $formkit: attachment
               name: backgroundImage
               label: 身份卡背景图片
@@ -1008,37 +1048,6 @@ spec:
               label: 身份角色
               value: 独立开发者
               help: 可填写多个角色，使用英文或中文逗号分隔；每个角色会显示为独立标签。
-            - $formkit: text
-              name: githubUrl
-              label: GitHub 地址
-              value: ""
-              validation: url
-              placeholder: https://github.com/username
-            - $formkit: text
-              name: qqUrl
-              label: QQ 地址
-              value: ""
-              validation: url
-              placeholder: https://...
-            - $formkit: text
-              name: wechatUrl
-              label: 微信地址
-              value: ""
-              validation: url
-              placeholder: https://...
-            - $formkit: text
-              name: weiboUrl
-              label: 微博地址
-              value: ""
-              validation: url
-              placeholder: https://weibo.com/...
-            - $formkit: text
-              name: rssUrl
-              label: RSS 地址
-              value: ""
-              validation: url
-              placeholder: https://example.com/rss.xml
-              help: 五个地址均留空时，身份卡不显示社交链接组件。
         - $formkit: group
           name: interestsConfig
           label: 关于页面 · 创作与生活
@@ -1174,6 +1183,7 @@ spec:
           help: 沿途节点和建站年表统一维护；页面仍按时间使用上下交错卡片展示。
           value:
             title: 沿途节点与建站年表
+            bannerImage: /themes/theme-nuonuo/assets/default-wallpaper.webp
             milestones:
               - type: site
                 time: '2026.03'
@@ -1208,7 +1218,8 @@ spec:
             - $formkit: attachment
               name: bannerImage
               label: 时间线图片
-              help: 可从 Halo 附件上传或选择；留空保留默认图片。
+              value: /themes/theme-nuonuo/assets/default-wallpaper.webp
+              help: 可从 Halo 附件上传或选择；留空使用主题内置的 default-wallpaper.webp。
             - $formkit: text
               name: bannerLabel
               label: 图片标记文字
@@ -1280,49 +1291,76 @@ spec:
         - $formkit: repeater
           name: links
           label: 社交链接
-          help: 用于首页个人卡片和关于页面；图标支持 Font Awesome 类名、lucide:图标名或 emoji:字符。
+          help: 首页个人卡片与关于页共用此列表，拖动即可调整两处的显示顺序；图标支持 Font Awesome 类名（https://fontawesome.com/search）、lucide:图标名或 emoji:字符。
           value:
+            - label: 邮箱
+              url: ""
             - label: GitHub
               url: https://github.com/
               iconClass: fa-brands fa-github
-              placement: both
             - label: QQ
               url: https://im.qq.com/
               iconClass: fa-brands fa-qq
-              placement: both
             - label: 微信
               url: https://weixin.qq.com/
               iconClass: fa-brands fa-weixin
-              placement: both
             - label: 微博
               url: https://weibo.com/
               iconClass: fa-brands fa-weibo
-              placement: both
           children:
             - $formkit: text
               name: label
               label: 名称
               validation: required
-              placeholder: 例如：GitHub
-            - $formkit: url
+              placeholder: 例如：GitHub、邮箱、我的主页
+            - $formkit: select
+              name: builtinIcon
+              label: 内置图标
+              value: auto
+              help: 快速选择常见平台图标；自定义图片、SVG 或图标标识优先。
+              options:
+                - label: 按名称自动匹配 / 自定义
+                  value: auto
+                - label: GitHub
+                  value: GitHub
+                - label: QQ
+                  value: QQ
+                - label: 微信
+                  value: 微信
+                - label: 微博
+                  value: 微博
+                - label: 邮箱
+                  value: 邮箱
+                - label: RSS
+                  value: RSS
+                - label: Bilibili
+                  value: Bilibili
+                - label: Telegram
+                  value: Telegram
+                - label: Discord
+                  value: Discord
+                - label: 知乎
+                  value: Zhihu
+                - label: X / Twitter
+                  value: X
+            - $formkit: text
               name: url
-              label: 地址
-              validation: required|url
+              label: 地址 / 邮箱
+              help: 邮箱条目只需填写邮箱号；其他条目填写完整网址。留空不显示。
             - $formkit: text
               name: iconClass
               label: 图标标识
               placeholder: fa-brands fa-github
-            - $formkit: select
-              name: placement
-              label: 显示位置
-              value: both
-              options:
-                - label: 首页和关于页
-                  value: both
-                - label: 仅首页
-                  value: home
-                - label: 仅关于页
-                  value: about
+              help: 支持 Font Awesome 免费类名、lucide:图标名或 emoji:字符，留空使用内置图标。
+            - $formkit: attachment
+              name: iconImage
+              label: 自定义社交图标图片
+              help: 上传或选择图片作为图标，优先于 SVG、图标标识及内置图标。
+            - $formkit: textarea
+              name: iconSvg
+              label: 自定义社交图标 SVG 代码
+              rows: 4
+              help: 粘贴完整 SVG 代码；仅保留静态绘图内容，不支持脚本、事件或外部资源。未选择图标图片时使用。
 
     - group: links
       label: 友链页面
@@ -1638,7 +1676,10 @@ spec:
               name: showUptime
               label: 显示十年之约进度
               value: true
-            - $formkit: text
+            - $formkit: datetime-local
+              id: footer_started_at
+              key: footer_started_at
+              step: 60
               name: startedAt
               label: 建站时间
               value: "2026-01-01T00:00"

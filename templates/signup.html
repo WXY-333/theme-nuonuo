@@ -25,7 +25,7 @@
       })();
     </script>
     <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/login.css(v=${theme.spec.version})}" />
-    <script defer th:src="@{/themes/theme-nuonuo/assets/auth.js(v=${theme.spec.version})}"></script>
+    <script type="module" defer th:src="@{/themes/theme-nuonuo/assets/auth.js(v=${theme.spec.version})}"></script>
   </head>
   <th:block th:fragment="body">
     <main
@@ -33,7 +33,7 @@
       data-auth-page="signup"
       th:with="wallpaperPc=${theme.config.appearance != null and theme.config.appearance.wallpaperConfig != null and not #strings.isEmpty(theme.config.appearance.wallpaperConfig.pcUrl) ? theme.config.appearance.wallpaperConfig.pcUrl : ''}, wallpaperMobile=${theme.config.appearance != null and theme.config.appearance.wallpaperConfig != null and not #strings.isEmpty(theme.config.appearance.wallpaperConfig.mobileUrl) ? theme.config.appearance.wallpaperConfig.mobileUrl : ''}"
     >
-      <picture class="lumen-auth-wallpaper" aria-hidden="true"><source media="(max-width:760px)" th:srcset="${#strings.isEmpty(wallpaperMobile) ? '/themes/theme-nuonuo/assets/default-wallpaper.png' : wallpaperMobile}"/><img th:src="${#strings.isEmpty(wallpaperPc) ? '/themes/theme-nuonuo/assets/default-wallpaper.png' : wallpaperPc}" alt=""/></picture>
+      <picture class="lumen-auth-wallpaper" aria-hidden="true"><source media="(max-width:760px)" th:srcset="${(#strings.isEmpty(wallpaperMobile) or wallpaperMobile == '/themes/theme-nuonuo/assets/default-wallpaper.webp' or #strings.startsWith(wallpaperMobile, '/themes/theme-nuonuo/assets/default-wallpaper.webp?') or wallpaperMobile == '/themes/theme-nuonuo/assets/default-wallpaper.png' or #strings.startsWith(wallpaperMobile, '/themes/theme-nuonuo/assets/default-wallpaper.png?')) ? '/themes/theme-nuonuo/assets/default-wallpaper-960.webp 960w, /themes/theme-nuonuo/assets/default-wallpaper-1280.webp 1280w, /themes/theme-nuonuo/assets/default-wallpaper.webp 1920w' : wallpaperMobile}" sizes="100vw"/><img th:src="${(#strings.isEmpty(wallpaperPc) or wallpaperPc == '/themes/theme-nuonuo/assets/default-wallpaper.webp' or #strings.startsWith(wallpaperPc, '/themes/theme-nuonuo/assets/default-wallpaper.webp?') or wallpaperPc == '/themes/theme-nuonuo/assets/default-wallpaper.png' or #strings.startsWith(wallpaperPc, '/themes/theme-nuonuo/assets/default-wallpaper.png?')) ? '/themes/theme-nuonuo/assets/default-wallpaper.webp' : wallpaperPc}" th:srcset="${(#strings.isEmpty(wallpaperPc) or wallpaperPc == '/themes/theme-nuonuo/assets/default-wallpaper.webp' or #strings.startsWith(wallpaperPc, '/themes/theme-nuonuo/assets/default-wallpaper.webp?') or wallpaperPc == '/themes/theme-nuonuo/assets/default-wallpaper.png' or #strings.startsWith(wallpaperPc, '/themes/theme-nuonuo/assets/default-wallpaper.png?')) ? '/themes/theme-nuonuo/assets/default-wallpaper-960.webp 960w, /themes/theme-nuonuo/assets/default-wallpaper-1280.webp 1280w, /themes/theme-nuonuo/assets/default-wallpaper.webp 1920w' : wallpaperPc}" sizes="100vw" decoding="async" alt=""/></picture>
       <div class="lumen-auth-wallpaper-shade" aria-hidden="true"></div>
       <div class="lumen-auth-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <nav class="lumen-auth-actions" aria-label="注册页操作">

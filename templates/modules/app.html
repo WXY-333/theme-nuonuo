@@ -45,14 +45,23 @@
         document.documentElement.style.background = darkMode ? '#121212' : '#f5f7fb';
       } catch (_) {}
     </script>
-    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/index-06ca81a8.css(v='project-controls-20261214')}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/theme.css}" />
     <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/links-performance.css}" />
-    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/weather-card.css(v='beeefa9d')}" />
-    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/moments-performance.css(v='33402484')}" />
-    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/image-loading.css(v='43d7e76f')}" />
-    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/footprints.css(v='3440835e')}" />
-    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/bangumi-library.css(v='ddca7261')}" />
-    <script th:inline="javascript">
+    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/weather-card.css}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/moments-performance.css}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/image-loading.css}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/footprints.css}" />
+    <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/bangumi-library.css}" />
+    <script th:inline="javascript" th:with="requestedPage=${param.page != null and not #lists.isEmpty(param.page) and param.page[0].matches('[1-9][0-9]{0,5}') ? #conversions.convert(param.page[0], 'java.lang.Integer') : 1},
+      homeSidebar=${theme.config.home != null ? (theme.config.home.sidebarComponents != null ? theme.config.home.sidebarComponents : theme.config.home.sidebarOrder) : null},
+      homeActivity=${route == 'home' and (homeSidebar == null or not #lists.isEmpty(homeSidebar.?[#this['component'] == 'activity' and #this['enabled'] != false]))},
+      homeWishes=${route == 'home' and (homeSidebar == null or not #lists.isEmpty(homeSidebar.?[#this['component'] == 'wishboard' and #this['enabled'] != false]))},
+      articleSidebar=${theme.config.weather != null ? theme.config.weather.articlesSidebarOrder : null},
+      postComponents=${theme.config.weather != null ? theme.config.weather.contentOrder : null},
+      needsRelated=${route == 'post' and (postComponents == null or not #lists.isEmpty(postComponents.?[#this['component'] == 'related' and #this['enabled'] != false]))},
+      needsComments=${(route == 'articles' or route == 'author' or route == 'archive' or route == 'category' or route == 'tag') and (articleSidebar == null or not #lists.isEmpty(articleSidebar.?[#this['component'] == 'comments' and #this['enabled'] != false]))},
+      categoryPage=${route == 'index' or route == 'home' ? categoryFinder.list(route == 'index' ? requestedPage : 1, 64) : null},
+      tagPage=${route == 'index' ? tagFinder.list(requestedPage, 64) : (route == 'home' ? tagFinder.list(1, 24) : null)}">
       window.__SERENITY_HALO__ = {
         route: /*[[${route}]]*/ 'home',
         site: {
@@ -65,7 +74,9 @@
         stats: /*[[${siteStatsFinder.getStats()}]]*/ {},
         menus: /*[[${themeRoamingMenuFinder != null ? themeRoamingMenuFinder.getForTheme(theme.metadata.name).menuItems : menuFinder.getPrimary().menuItems}]]*/ [],
         theme: {
+          imageLoadingEnabled: /*[[${theme.config.basic != null && theme.config.basic.imageLoadingEnabled == true}]]*/ false,
           imageLoadingUrl: /*[[${theme.config.basic != null && theme.config.basic.imageLoadingUrl != null ? theme.config.basic.imageLoadingUrl : ''}]]*/ '',
+          commentAvatarAllowWeAvatar: /*[[${theme.config.basic != null && theme.config.basic.commentAvatarConfig != null && theme.config.basic.commentAvatarConfig.allowWeAvatar == true}]]*/ false,
           headerBrand: /*[[${theme.config.basic != null && theme.config.basic.headerBrand != null ? theme.config.basic.headerBrand : null}]]*/ null,
           siteSignature: /*[[${theme.config.basic != null && theme.config.basic.pageSignatureConfig != null ? theme.config.basic.pageSignatureConfig.signature : ''}]]*/ '',
           homePage: /*[[${theme.config.basic != null && theme.config.basic.heroTitleConfig != null ? theme.config.basic.heroTitleConfig : null}]]*/ null,
@@ -137,12 +148,7 @@
           profileName: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.displayName : ''}]]*/ '',
           profileAvatar: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.avatar : ''}]]*/ '',
           profileLocation: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.location : ''}]]*/ '',
-          profileGithubUrl: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.githubUrl : ''}]]*/ '',
           profileRole: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.role : '独立开发者'}]]*/ '独立开发者',
-          profileQqUrl: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.qqUrl : ''}]]*/ '',
-          profileWechatUrl: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.wechatUrl : ''}]]*/ '',
-          profileWeiboUrl: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.weiboUrl : ''}]]*/ '',
-          profileRssUrl: /*[[${theme.config.about != null && theme.config.about.identityConfig != null ? theme.config.about.identityConfig.rssUrl : ''}]]*/ '',
           profileNoteBackground: /*[[${theme.config.about != null && theme.config.about.manifestoConfig != null ? theme.config.about.manifestoConfig.backgroundImage : ''}]]*/ '',
           profileNoteLabel: /*[[${theme.config.about != null && theme.config.about.manifestoConfig != null ? theme.config.about.manifestoConfig.label : 'PERSONAL NOTE'}]]*/ 'PERSONAL NOTE',
           profileNoteYear: /*[[${theme.config.about != null && theme.config.about.manifestoConfig != null ? theme.config.about.manifestoConfig.year : '2026'}]]*/ '2026',
@@ -193,23 +199,25 @@
           footerAcceleratorIcon: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.acceleratorIcon : ''}]]*/ '',
           footerAcceleratorUrl: /*[[${theme.config.footer != null && theme.config.footer.linkConfig != null ? theme.config.footer.linkConfig.acceleratorUrl : ''}]]*/ ''
         },
-        posts: /*[[${postFinder.list(1, 100).items}]]*/ [],
-        listing: /*[[${route == 'articles' ? postFinder.list(1, 100) : (route == 'home' || route == 'category' || route == 'tag' ? posts : null)}]]*/ null,
-        calendarPosts: /*[[${postFinder.listAll()}]]*/ [],
-        categories: /*[[${categoryFinder.listAll()}]]*/ [],
-        tags: /*[[${tagFinder.listAll()}]]*/ [],
-        comments: /*[[${commentFinder.list(null, 1, 20).items}]]*/ [],
-        moments: /*[[${momentFinder != null ? momentFinder.list(1, 100) : null}]]*/ null,
-        photoGroups: /*[[${photoFinder != null ? photoFinder.groupBy() : null}]]*/ null,
+        // Lists contain only the current page. No listAll() article snapshot is serialized.
+        posts: /*[[${needsRelated ? postFinder.list(1, 7).items : null}]]*/ [],
+        listing: /*[[${route == 'articles' or route == 'index' ? postFinder.list(requestedPage, 12) : (route == 'archive' ? archives : (route == 'home' or route == 'category' or route == 'tag' or route == 'author' ? posts : null))}]]*/ null,
+        categories: /*[[${categoryPage != null ? categoryPage.items : null}]]*/ [],
+        categoryPaging: /*[[${categoryPage != null ? {'page': categoryPage.page, 'size': categoryPage.size, 'total': categoryPage.total} : null}]]*/ null,
+        tags: /*[[${tagPage != null ? tagPage.items : null}]]*/ [],
+        tagPaging: /*[[${tagPage != null ? {'page': tagPage.page, 'size': tagPage.size, 'total': tagPage.total} : null}]]*/ null,
+        comments: /*[[${needsComments ? commentFinder.list(null, 1, 20).items : null}]]*/ [],
+        moments: /*[[${momentFinder != null and (route == 'moments' or route == 'life' or homeActivity) ? momentFinder.list(route == 'moments' ? requestedPage : 1, route == 'moments' ? 4 : (route == 'life' ? 100 : 1)) : null}]]*/ null,
+        photoPage: /*[[${photoFinder != null and (route == 'gallery' or route == 'life') ? photoFinder.list(route == 'gallery' ? requestedPage : 1, route == 'gallery' ? 12 : 100) : null}]]*/ null,
         footprints: [],
-        equipmentGroups: /*[[${equipmentFinder != null ? equipmentFinder.groupBy() : null}]]*/ null,
-        curios: /*[[${curioFinder != null ? curioFinder.listAll() : null}]]*/ null,
-        curioExhibit: /*[[${curioFinder != null ? curioFinder.exhibit() : null}]]*/ null,
-        astraHubStatus: /*[[${astraHubFinder != null ? astraHubFinder.footerStatus() : null}]]*/ null,
+        equipmentGroups: /*[[${route == 'media' and equipmentFinder != null ? equipmentFinder.groupBy() : null}]]*/ null,
+        curios: /*[[${route == 'collection' and curioFinder != null ? curioFinder.listAll() : null}]]*/ null,
+        curioExhibit: /*[[${route == 'collection' and curioFinder != null ? curioFinder.exhibit() : null}]]*/ null,
+        astraHubStatus: /*[[${route == 'friends' and astraHubFinder != null ? astraHubFinder.footerStatus() : null}]]*/ null,
         bangumis: null,
-        wishes: /*[[${wishFinder != null ? wishFinder.listApproved() : null}]]*/ [],
-        linkGroups: /*[[${route == 'links' && linkFinder != null ? linkFinder.groupBy() : null}]]*/ [],
-        primary: /*[[${route == 'post' && primary != null ? postFinder.getByName(primary.metadata.name) : primary}]]*/ null
+        wishes: /*[[${homeWishes and wishFinder != null ? wishFinder.listApproved() : null}]]*/ [],
+        linkGroups: /*[[${route == 'links' and linkFinder != null ? linkFinder.groupBy() : null}]]*/ [],
+        primary: /*[[${primary}]]*/ null
       };
     </script>
     <script sec:authorize="isAuthenticated()" th:inline="javascript">
@@ -218,11 +226,11 @@
         username: /*[[${#authentication.name}]]*/ ''
       };
     </script>
-    <script type="module" crossorigin th:src="@{/themes/theme-nuonuo/assets/index-fa7b38c4-provider-icons.js(v='project-controls-20261214')}"></script>
+    <script type="module" crossorigin th:src="@{/themes/theme-nuonuo/assets/main.js}"></script>
   </head>
   <body>
     <div id="root"></div>
-    <div id="halo-guestbook-comment-source" hidden th:if="${route == 'guestbook' and primary != null and primary.spec.allowComment}">
+    <div id="halo-guestbook-comment-source" hidden th:if="${route == 'guestbook' and primary != null and primary.spec.allowComment}" th:attr="data-subject-name=${primary.metadata.name}">
       <halo:comment group="content.halo.run" kind="SinglePage" th:attr="name=${primary.metadata.name}" colorScheme="auto" />
     </div>
     <div id="halo-post-comment-source" hidden
