@@ -19,7 +19,7 @@ function getWorker() {
   if (unavailable) return null;
   if (worker) return worker;
   try {
-    worker = new Worker(new URL('./gallery-thumbnail-worker.js?v=bb12d96a', import.meta.url), {
+    worker = new Worker(new URL('./gallery-thumbnail-worker.js', import.meta.url), {
       type: 'module',
     });
     worker.onmessage = ({ data }) => {

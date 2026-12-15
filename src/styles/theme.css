@@ -28782,3 +28782,62 @@ html[data-serenity-theme='dark'] .article-edge-jump {
   align-items: center;
   justify-content: center;
 }
+
+/* Gallery preview close: use the same pointer motion as other dialog closes. */
+.gallery-lightbox-panel > header > button {
+  transition: background-color 0.18s ease, color 0.18s ease,
+    transform 0.18s ease, box-shadow 0.18s ease;
+}
+.gallery-lightbox-panel > header > button:hover,
+html[data-serenity-theme='dark'] .gallery-lightbox-panel > header > button:hover {
+  background: #ff2862;
+  color: #fff;
+  box-shadow: 2px 2px 0 #1e293b;
+  transform: translateY(-2px) rotate(90deg);
+}
+.gallery-lightbox-panel > header > button:active {
+  transform: scale(0.95) rotate(90deg);
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-lightbox-panel > header > button {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+/* Keep the original comment icon; only animate its pointer feedback. */
+.moment-comment-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #475569;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dark .moment-comment-toggle {
+  color: #cbd5e1;
+}
+.moment-comment-toggle > svg {
+  transition: transform 0.18s ease, filter 0.18s ease, color 0.18s ease;
+}
+.moment-comment-toggle[aria-expanded='true'] > svg,
+.dark .moment-comment-toggle[aria-expanded='true'] > svg {
+  color: #f43f5e;
+}
+.moment-comment-toggle:hover > svg,
+.moment-comment-toggle:focus-visible > svg {
+  color: #f43f5e;
+  transform: translateY(-2px);
+  filter: drop-shadow(1px 2px 1px rgb(244 114 182 / 55%));
+}
+.moment-comment-toggle:active > svg {
+  transform: translateY(0) scale(0.95);
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .moment-comment-toggle > svg {
+    transition: none;
+    transform: none !important;
+  }
+}

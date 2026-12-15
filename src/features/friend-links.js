@@ -75,7 +75,7 @@ export function friendAvatarProps(link, { decorative = false } = {}) {
     'aria-hidden': decorative ? true : undefined,
     'data-friend-avatar': '',
     'data-friend-avatar-name': clean(link?.name),
-    loading: 'lazy',
+    loading: 'eager',
     decoding: 'async',
     fetchPriority: decorative ? 'low' : 'auto',
     onError: avatarError,

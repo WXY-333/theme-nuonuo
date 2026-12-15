@@ -52,7 +52,7 @@
     <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/image-loading.css}" />
     <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/footprints.css}" />
     <link rel="stylesheet" th:href="@{/themes/theme-nuonuo/assets/bangumi-library.css}" />
-    <script th:inline="javascript" th:with="requestedPage=${param.page != null and not #lists.isEmpty(param.page) and param.page[0].matches('[1-9][0-9]{0,5}') ? #conversions.convert(param.page[0], 'java.lang.Integer') : 1},
+    <script th:inline="javascript" th:with="requestedPhotoGroup=${param.photoGroup != null and not #lists.isEmpty(param.photoGroup) and param.photoGroup[0].matches('[a-zA-Z0-9_-]{1,253}') ? param.photoGroup[0] : null}, requestedPage=${param.page != null and not #lists.isEmpty(param.page) and param.page[0].matches('[1-9][0-9]{0,5}') ? #conversions.convert(param.page[0], 'java.lang.Integer') : 1},
       homeSidebar=${theme.config.home != null ? (theme.config.home.sidebarComponents != null ? theme.config.home.sidebarComponents : theme.config.home.sidebarOrder) : null},
       homeActivity=${route == 'home' and (homeSidebar == null or not #lists.isEmpty(homeSidebar.?[#this['component'] == 'activity' and #this['enabled'] != false]))},
       homeWishes=${route == 'home' and (homeSidebar == null or not #lists.isEmpty(homeSidebar.?[#this['component'] == 'wishboard' and #this['enabled'] != false]))},
@@ -208,7 +208,8 @@
         tagPaging: /*[[${tagPage != null ? {'page': tagPage.page, 'size': tagPage.size, 'total': tagPage.total} : null}]]*/ null,
         comments: /*[[${needsComments ? commentFinder.list(null, 1, 20).items : null}]]*/ [],
         moments: /*[[${momentFinder != null and (route == 'moments' or route == 'life' or homeActivity) ? momentFinder.list(route == 'moments' ? requestedPage : 1, route == 'moments' ? 4 : (route == 'life' ? 100 : 1)) : null}]]*/ null,
-        photoPage: /*[[${photoFinder != null and (route == 'gallery' or route == 'life') ? photoFinder.list(route == 'gallery' ? requestedPage : 1, route == 'gallery' ? 12 : 100) : null}]]*/ null,
+        selectedPhotoGroup: /*[[${route == 'gallery' ? requestedPhotoGroup : null}]]*/ null,
+        photoPage: /*[[${photoFinder != null and (route == 'gallery' or route == 'life') ? (route == 'gallery' and requestedPhotoGroup != null ? photoFinder.list(requestedPage, 12, requestedPhotoGroup) : photoFinder.list(route == 'gallery' ? requestedPage : 1, route == 'gallery' ? 12 : 100)) : null}]]*/ null,
         footprints: [],
         equipmentGroups: /*[[${route == 'media' and equipmentFinder != null ? equipmentFinder.groupBy() : null}]]*/ null,
         curios: /*[[${route == 'collection' and curioFinder != null ? curioFinder.listAll() : null}]]*/ null,

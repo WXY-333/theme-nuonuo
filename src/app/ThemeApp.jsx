@@ -1,3 +1,8 @@
+import {
+  createUsePhotoDirectory,
+  createUseGroupedPhotos,
+  galleryGroupUrl,
+} from '../features/gallery-groups.js';
 import { fetchHaloPage, mountPageCommentSources } from '../runtime/navigation.js';
 import { normalizeCollections } from '../runtime/collections.js';
 import { plainText, normalizePost, readPostPaging, mapPagePosts } from '../runtime/posts.js';
@@ -1824,7 +1829,7 @@ function CommentAvatar({ author: author, avatar: avatar }) {
         <img
           src={d}
           alt={''}
-          loading={'lazy'}
+          loading={'eager'}
           decoding={'async'}
           referrerPolicy={'no-referrer'}
           onError={() => c((previous) => [...previous, d])}
@@ -2303,10 +2308,10 @@ function ArticlesPage({ runtime: runtime }) {
                         }
                       >
                         {M.cover ? (
-                          <img
+                          <SerenityGalleryThumbnail
                             src={M.cover}
                             alt={M.title}
-                            loading={'lazy'}
+                            loading={'eager'}
                             decoding={'async'}
                             className={
                               'h-full w-full object-cover transition-transform duration-700 ease-out group-hover/img:scale-110'
@@ -2609,7 +2614,12 @@ function ArticlesPage({ runtime: runtime }) {
                     onClick={() => openPost(M)}
                   >
                     {M.cover ? (
-                      <img src={M.cover} alt={''} loading={'lazy'} decoding={'async'} />
+                      <SerenityGalleryThumbnail
+                        src={M.cover}
+                        alt={''}
+                        loading={'eager'}
+                        decoding={'async'}
+                      />
                     ) : (
                       <span>{'暂无封面'}</span>
                     )}
@@ -3687,7 +3697,7 @@ function BangumiPage({ runtime: runtime }) {
                         <img
                           src={C.spec.cover}
                           alt={C.spec?.title}
-                          loading={'lazy'}
+                          loading={'eager'}
                           decoding={'async'}
                           referrerPolicy={'no-referrer'}
                           className={
@@ -4322,7 +4332,7 @@ function ContentIndexPage({ runtime: runtime }) {
                     <img
                       src={A.cover}
                       alt={''}
-                      loading={'lazy'}
+                      loading={'eager'}
                       decoding={'async'}
                       className={'h-full w-full object-cover'}
                     />
@@ -5552,6 +5562,7 @@ const $v = (n) => {
 function Yv({ moment: moment }) {
   const [r, u] = React.useState(!1);
   const c = React.useRef(null);
+  const commentPanelId = React.useId();
   React.useEffect(() => {
     if (!r || !isHalo || !c.current) return;
     return mountMomentComments(c.current, moment);
@@ -5566,10 +5577,13 @@ function Yv({ moment: moment }) {
         <button
           type={'button'}
           onClick={() => u((f) => !f)}
-          className={`flex cursor-pointer items-center gap-1.5 font-bold ${r ? 'text-rose-500' : 'text-slate-600 hover:text-rose-500 dark:text-slate-300'}`}
+          className={'moment-comment-toggle'}
+          aria-expanded={r}
+          aria-controls={commentPanelId}
+          aria-label={r ? '收起评论' : '展开评论'}
         >
           <MessageCircleIcon className={'h-4 w-4'} />
-          {moment.commentCount}
+          <span>{moment.commentCount}</span>
         </button>
         {moment.author ? (
           <span className={'flex items-center gap-2'}>
@@ -5588,6 +5602,7 @@ function Yv({ moment: moment }) {
       </footer>
       <div
         ref={c}
+        id={commentPanelId}
         className={
           r
             ? 'mt-4 rounded-2xl border border-slate-800 bg-pink-50/60 p-3 dark:bg-slate-800/50'
@@ -5796,10 +5811,10 @@ function MomentsPage({ runtime: runtime }) {
                             'moment-photo-button group/image relative aspect-[4/3] cursor-zoom-in overflow-hidden rounded-lg border-2 border-slate-800 shadow-[2px_2px_0px_#000]'
                           }
                         >
-                          <SerenityContentImage
+                          <SerenityGalleryThumbnail
                             src={S.url}
                             alt={'片刻图片'}
-                            loading={'lazy'}
+                            loading={'eager'}
                             decoding={'async'}
                             width={800}
                             height={600}
@@ -6028,7 +6043,7 @@ const SerenityGalleryCard = React.memo(function SerenityGalleryCard({
         <SerenityGalleryThumbnail
           src={photo.url}
           alt={photo.title}
-          loading={'lazy'}
+          loading={'eager'}
           decoding={'async'}
           fetchPriority={'low'}
           width={800}
@@ -6083,28 +6098,48 @@ const SerenityGalleryCard = React.memo(function SerenityGalleryCard({
   );
 });
 const SerenityGalleryGrid = createGalleryGrid(React, jsxRuntime);
+const usePhotoDirectory = createUsePhotoDirectory(React);
+const useGroupedPhotos = createUseGroupedPhotos(React);
 function GalleryPage({ runtime: runtime }) {
   const u = themeConfig?.galleryPage;
+  const directory = usePhotoDirectory(isHalo && !!haloBootstrap?.photoPage);
   const c = isHalo ? photoGroups : Km;
-  const d = isHalo ? photos : Km.flatMap((v) => v.photos);
-  const photoTotal = isHalo ? Number(haloBootstrap?.photoPage?.total ?? d.length) : d.length;
-  const [f, x] = React.useState('all');
-  const h = React.useMemo(() => (f === 'all' ? d : d.filter((v) => v.groupId === f)), [d, f]);
-  const N = React.useMemo(
-    () => [
-      {
-        id: 'all',
-        name: '全部',
-        count: photoTotal,
-      },
-      ...c.map((v) => ({
-        id: v.id,
-        name: v.name,
-        count: v.photos.length,
-      })),
-    ],
-    [c, d.length],
+  const selectedGroup = isHalo ? haloBootstrap?.selectedPhotoGroup || 'all' : 'all';
+  const grouped = useGroupedPhotos(
+    directory,
+    haloBootstrap?.photoPage,
+    isHalo && selectedGroup === 'all',
   );
+  const orderedPage = grouped.data || haloBootstrap?.photoPage;
+  const sourcePhotos = React.useMemo(
+    () =>
+      isHalo
+        ? grouped.data
+          ? normalizeCollections({ photoPage: grouped.data }).photos
+          : photos
+        : Km.flatMap((v) => v.photos),
+    [grouped.data, photos],
+  );
+  const d = React.useMemo(
+    () =>
+      sourcePhotos.map((photo) => {
+        const group = directory?.find((group) => group.id === photo.groupId);
+        return group ? { ...photo, groupName: group.name } : photo;
+      }),
+    [sourcePhotos, directory],
+  );
+  const photoTotal = isHalo
+    ? directory
+      ? directory.reduce((sum, group) => sum + group.count, 0)
+      : Number(haloBootstrap?.photoPage?.total ?? d.length)
+    : d.length;
+  const [localGroup, x] = React.useState('all');
+  const f = isHalo ? haloBootstrap?.selectedPhotoGroup || 'all' : localGroup;
+  const h = isHalo || f === 'all' ? d : d.filter((v) => v.groupId === f);
+  const N = [
+    { id: 'all', name: '全部', count: photoTotal },
+    ...(directory || c.map((v) => ({ id: v.id, name: v.name, count: v.photos.length }))),
+  ];
   return (
     <section className={'writing-center-page gallery-space-page space-y-8 pb-12'}>
       <header
@@ -6210,30 +6245,47 @@ function GalleryPage({ runtime: runtime }) {
                   >
                     <Jt className={'h-3.5 w-3.5'} />
                   </span>
-                  <button
-                    type={'button'}
-                    onClick={() => x(v.id)}
+                  <a
+                    href={isHalo ? galleryGroupUrl(v.id) : '#'}
+                    aria-current={_ ? 'true' : undefined}
+                    onClick={
+                      isHalo
+                        ? undefined
+                        : (event) => {
+                            event.preventDefault();
+                            x(v.id);
+                          }
+                    }
                     className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-xs transition-all ${_ ? 'border-slate-800 bg-rose-500 font-black text-white shadow-[2.5px_2.5px_0px_#000]' : 'border-pink-200 bg-pink-50/80 font-bold text-slate-800 hover:translate-x-0.5 hover:bg-pink-100 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200'}`}
                   >
-                    <span className={'truncate font-serif'}>{v.name}</span>
+                    <span className={'min-w-0 break-words font-serif'}>{v.name}</span>
                     <small
-                      className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold ${_ ? 'border-white/40 bg-white/20 text-white' : 'border-pink-200 bg-pink-100 text-rose-600 dark:border-slate-600 dark:bg-slate-700 dark:text-pink-300'}`}
+                      className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold ${_ ? 'border-white/40 bg-white/20 text-white' : 'border-pink-200 bg-pink-100 text-rose-600 dark:border-slate-600 dark:bg-slate-700 dark:text-pink-300'}`}
                     >
                       {'('}
                       {v.count}
                       {')'}
                     </small>
-                  </button>
+                  </a>
                 </div>
               );
             })}
           </div>
         </aside>
-        {h.length ? (
+        {isHalo && f === 'all' && directory && grouped.error ? (
+          <div role={'alert'}>
+            <p>照片加载失败，请重试。</p>
+            <button type={'button'} onClick={() => window.location.reload()}>
+              重新加载
+            </button>
+          </div>
+        ) : isHalo && f === 'all' && directory && !grouped.data ? (
+          <p role={'status'}>正在按分组加载照片…</p>
+        ) : h.length ? (
           <SerenityGalleryGrid
             key={f}
             photos={h}
-            listing={isHalo ? haloBootstrap?.photoPage : null}
+            listing={isHalo ? orderedPage : null}
             Card={SerenityGalleryCard}
           />
         ) : (
@@ -7836,7 +7888,7 @@ function ProjectsPage({ runtime: runtime }) {
                         <img
                           src={j.logo}
                           alt={`${j.name} Logo`}
-                          loading={'lazy'}
+                          loading={'eager'}
                           decoding={'async'}
                           onError={(event) => {
                             event.currentTarget.hidden = true;
@@ -8611,7 +8663,7 @@ function _DynamicElement5({ sectors: sectors }) {
                             <img
                               src={k.avatar}
                               alt={''}
-                              loading={'lazy'}
+                              loading={'eager'}
                               referrerPolicy={'no-referrer'}
                             />
                           ) : (
@@ -9033,7 +9085,7 @@ function NeighborsPage({ runtime: runtime }) {
                             <img
                               src={S.avatar}
                               alt={''}
-                              loading={'lazy'}
+                              loading={'eager'}
                               referrerPolicy={'no-referrer'}
                             />
                           ) : (
@@ -9480,7 +9532,7 @@ function FriendNewsPage({ runtime: runtime }) {
                             <img
                               src={ne.blogLogo}
                               alt={''}
-                              loading={'lazy'}
+                              loading={'eager'}
                               referrerPolicy={'no-referrer'}
                               className={'h-full w-full object-cover'}
                             />
@@ -9957,7 +10009,7 @@ function _DynamicElement6({ messages: messages }) {
                 <img
                   src={h.avatar}
                   alt={''}
-                  loading={'lazy'}
+                  loading={'eager'}
                   decoding={'async'}
                   referrerPolicy={'no-referrer'}
                   onError={(v) => {
@@ -10440,7 +10492,7 @@ function MilestoneTimeline({ entries: entries, range: range, title: title }) {
           src={banner.bannerImage?.trim() || '/themes/theme-nuonuo/assets/default-wallpaper.webp'}
           alt={''}
           className={'absolute inset-0 h-full w-full object-cover'}
-          loading={'lazy'}
+          loading={'eager'}
           decoding={'async'}
         />
         <span
@@ -10747,7 +10799,7 @@ function AboutPage({ runtime: runtime }) {
               alt={''}
               className={'identity-card-background'}
               decoding={'async'}
-              loading={'lazy'}
+              loading={'eager'}
               onError={(event) => {
                 event.currentTarget.hidden = true;
               }}
@@ -11192,7 +11244,7 @@ function AboutPage({ runtime: runtime }) {
                             <img
                               src={ae.cover}
                               alt={ae.name}
-                              loading={'lazy'}
+                              loading={'eager'}
                               decoding={'async'}
                               referrerPolicy={'no-referrer'}
                               onError={(D) => {
@@ -11326,6 +11378,8 @@ const PostCard = ({
               <img
                 src={post.coverImage}
                 alt={post.title}
+                loading={'eager'}
+                decoding={'async'}
                 referrerPolicy={'no-referrer'}
                 className={
                   'w-full h-full object-cover transform group-hover/img:scale-110 transition-transform duration-700 ease-out'
@@ -12264,7 +12318,7 @@ function HomePage({ runtime: runtime }) {
           quoteConfig={heroConfig ?? {}}
           subtitle={heroKicker}
           quotes={[`${titleLine1}，${titleLine2}`]}
-          themeConfig={Xd}
+          themeConfig={themeConfig}
           onScrollDown={scrollToPosts}
         />
       ) : null}
@@ -13724,7 +13778,7 @@ function SiteFooter() {
                     alt={''}
                     width={16}
                     height={16}
-                    loading={'lazy'}
+                    loading={'eager'}
                     decoding={'async'}
                     style={{
                       width: 16,
@@ -13756,7 +13810,7 @@ function SiteFooter() {
                     alt={''}
                     width={16}
                     height={16}
-                    loading={'lazy'}
+                    loading={'eager'}
                     decoding={'async'}
                     style={{
                       width: 16,
@@ -13787,7 +13841,7 @@ function SiteFooter() {
                         alt={''}
                         width={16}
                         height={16}
-                        loading={'lazy'}
+                        loading={'eager'}
                         decoding={'async'}
                         style={{
                           width: 16,
@@ -13814,7 +13868,7 @@ function SiteFooter() {
                         alt={''}
                         width={16}
                         height={16}
-                        loading={'lazy'}
+                        loading={'eager'}
                         decoding={'async'}
                         style={{
                           width: 16,

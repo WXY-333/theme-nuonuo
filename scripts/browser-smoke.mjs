@@ -24,7 +24,7 @@ const post = (i) => ({
   spec: {
     title: `Post ${i}`,
     publishTime: i < 10 ? '2026-12-15T01:00:00Z' : '2025-12-15T01:00:00Z',
-    cover: '',
+    cover: '/sample.svg',
     allowComment: false,
   },
   status: {
@@ -80,7 +80,7 @@ const photo = (i) => ({
   spec: {
     url: '/sample.svg',
     displayName: `Photo ${i}`,
-    groupName: 'Album A',
+    groupName: i < 25 ? 'album-b' : 'album-a',
   },
 });
 const routes = {
@@ -133,7 +133,25 @@ function htmlFor(url) {
     };
   }
   if (route === 'moments') data.moments = list(page, 4, 1002, moment);
-  if (route === 'gallery') data.photoPage = list(page, 12, 1002, photo);
+  if (route === 'gallery') {
+    data.selectedPhotoGroup = url.searchParams.get('photoGroup');
+    const selected = data.selectedPhotoGroup;
+    data.photoPage = list(
+      page,
+      12,
+      selected === 'album-b' ? 25 : selected === 'album-a' ? 977 : selected === 'empty' ? 0 : 1002,
+      (i) => {
+        const item = photo(i);
+        if (selected) item.spec.groupName = selected;
+        return item;
+      },
+    );
+  }
+  if (route === 'gallery' && url.searchParams.has('imageTest')) {
+    data.photoPage.items.forEach((item, i) => {
+      item.spec.url = '/sample.svg?imageTest=' + i;
+    });
+  }
   if (route === 'post') {
     const n = Number(url.pathname.split('-').at(-1));
     data.primary = {
@@ -187,6 +205,13 @@ function htmlFor(url) {
   data.theme.homeSidebarOrder = [];
   data.theme.articlesSidebarOrder = [];
   data.theme.weatherEnabled = false;
+  if (route === 'home' && url.searchParams.has('polaroid'))
+    data.theme.heroPolaroid = {
+      realNode: {
+        image: url.searchParams.get('polaroid') === 'custom' ? '/sample.svg' : '',
+        caption: 'Configured photo',
+      },
+    };
   if (route === 'tools')
     data.theme.projectItems = [
       {
@@ -224,6 +249,48 @@ const server = http.createServer((req, res) => {
     fs.createReadStream(file).pipe(res);
     return;
   }
+  if (url.pathname === '/apis/api.photo.halo.run/v1alpha1/photos') {
+    if (url.searchParams.has('sort')) {
+      res.writeHead(500);
+      res.end('Unsupported sort');
+      return;
+    }
+    const group = url.searchParams.get('group');
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(
+      JSON.stringify(
+        list(Number(url.searchParams.get('page')), 12, group === 'album-a' ? 977 : 25, (i) => {
+          const item = photo(i);
+          item.spec.groupName = group;
+          return item;
+        }),
+      ),
+    );
+    return;
+  }
+  if (url.pathname === '/apis/api.photo.halo.run/v1alpha1/photogroups') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(
+      JSON.stringify([
+        {
+          metadata: { name: 'album-a' },
+          spec: { displayName: '风景', priority: 4 },
+          status: { photoCount: 977 },
+        },
+        {
+          metadata: { name: 'album-b' },
+          spec: { displayName: '生活里的小片段', priority: 2 },
+          status: { photoCount: 25 },
+        },
+        {
+          metadata: { name: 'empty' },
+          spec: { displayName: '待记录', priority: 0 },
+          status: { photoCount: 0 },
+        },
+      ]),
+    );
+    return;
+  }
   if (url.pathname === '/apis/api.content.halo.run/v1alpha1/posts') {
     res.writeHead(200, {
       'content-type': 'application/json',
@@ -249,12 +316,25 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (url.pathname === '/sample.svg') {
+    if (url.searchParams.has('imageTest')) {
+      res.writeHead(200, { 'content-type': 'image/webp' });
+      setTimeout(
+        () => res.end(fs.readFileSync(path.join(assetDirectory, 'default-wallpaper.webp'))),
+        url.searchParams.get('imageTest') === '0' ? 1800 : 40,
+      );
+      return;
+    }
+
     res.writeHead(200, {
       'content-type': 'image/svg+xml',
     });
-    res.end(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="pink"/></svg>',
-    );
+    const finish = () =>
+      res.end(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="pink"/></svg>',
+      );
+    if (url.searchParams.has('imageTest'))
+      setTimeout(finish, url.searchParams.get('imageTest') === '0' ? 1800 : 40);
+    else finish();
     return;
   }
   const html = htmlFor(url);
@@ -418,7 +498,19 @@ try {
   });
   const requested = process.argv[2] || 'all';
   for (const suite of requested === 'all'
-    ? ['pagination', 'overlay', 'privacy', 'appearance', 'project-close']
+    ? [
+        'pagination',
+        'overlay',
+        'privacy',
+        'appearance',
+        'project-close',
+        'gallery-close',
+        'polaroid',
+        'gallery-groups',
+        'moment-comment',
+        'page-images',
+        'home-covers',
+      ]
     : [requested]) {
     console.log('Running browser suite:', suite);
     errors.length = 0;
@@ -428,6 +520,12 @@ try {
     else if (suite === 'privacy') await runPrivacy();
     else if (suite === 'appearance') await runAppearance();
     else if (suite === 'project-close') await runProjectClose();
+    else if (suite === 'gallery-close') await runGalleryClose();
+    else if (suite === 'polaroid') await runPolaroid();
+    else if (suite === 'gallery-groups') await runGalleryGroups();
+    else if (suite === 'moment-comment') await runMomentComment();
+    else if (suite === 'page-images') await runPageImages();
+    else if (suite === 'home-covers') await runHomeCovers();
     else throw new Error('Unknown browser suite: ' + suite);
   }
   console.log('PASS: built-asset browser suites completed.');
@@ -673,7 +771,9 @@ async function runPagination() {
     '2',
   );
   await navigate('/photos');
-  await until("document.querySelector('.gallery-space-page')?.textContent.includes('Photo 0')");
+  await until(
+    "document.querySelector('.gallery-photo-card figcaption small')?.textContent==='风景' && !!document.querySelector('.gallery-pagination')",
+  );
   assert.deepEqual(
     await evaluate(
       "[...document.querySelectorAll('.gallery-pagination strong')].map(node=>node.textContent)",
@@ -916,5 +1016,289 @@ async function runProjectClose() {
   assert.deepEqual(errors, []);
   console.log(
     'PASS: actual project dialog autofocus stays neutral; pointer entry animates, leave resets and X closes.',
+  );
+}
+
+async function runGalleryClose() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await send('Page.navigate', { url: origin + '/photos' });
+  await until("!!document.querySelector('.gallery-page-grid')");
+  for (const dark of [false, true]) {
+    await evaluate(
+      `document.documentElement.classList.toggle('dark',${dark});document.documentElement.dataset.serenityTheme='${dark ? 'dark' : 'light'}'`,
+    );
+    await evaluate("document.querySelector('.gallery-photo-card').click()");
+    await until("!!document.querySelector('.gallery-lightbox-panel button')");
+    const style = () =>
+      evaluate(
+        "(()=>{const b=document.querySelector('.gallery-lightbox-panel button'),s=getComputedStyle(b);return {transform:s.transform,background:s.backgroundColor,color:s.color}})()",
+      );
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
+    await pause(250);
+    const initial = await style();
+    assert.equal(initial.transform, 'none');
+    const rect = await evaluate(
+      "(()=>{const r=document.querySelector('.gallery-lightbox-panel button').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()",
+    );
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...rect });
+    await pause(300);
+    const hovered = await style();
+    assert.notEqual(hovered.transform, 'none');
+    assert.equal(hovered.background, 'rgb(255, 40, 98)');
+    assert.equal(hovered.color, 'rgb(255, 255, 255)');
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
+    await pause(300);
+    assert.deepEqual(await style(), initial);
+    await evaluate("document.querySelector('.gallery-lightbox-panel button').click()");
+    await until("!document.querySelector('.gallery-lightbox')");
+  }
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: actual gallery preview close animates on hover in light/dark mode, resets on leave and closes successfully.',
+  );
+}
+
+async function runPolaroid() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await send('Page.navigate', { url: origin + '/?polaroid=custom' });
+  await until("document.querySelector('.hero-polaroid-picture img')?.naturalWidth > 0");
+  assert.equal(
+    await evaluate("new URL(document.querySelector('.hero-polaroid-picture img').src).pathname"),
+    '/sample.svg',
+  );
+  assert.equal(
+    await evaluate("document.querySelector('.hero-polaroid-caption').textContent"),
+    'Configured photo',
+  );
+  await send('Page.navigate', { url: origin + '/?polaroid=empty' });
+  await until("!!document.querySelector('.hero-polaroid-picture svg')");
+  assert.equal(
+    await evaluate("document.querySelector('.hero-polaroid-caption').textContent"),
+    'Configured photo',
+  );
+  assert.equal(await evaluate("document.querySelector('.hero-polaroid-picture img')"), null);
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: homepage renders configured Halo polaroid image and caption; empty image retains placeholder.',
+  );
+}
+
+async function runGalleryGroups() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await send('Page.navigate', { url: origin + '/photos?page=2' });
+  await until(
+    "document.querySelector('.gallery-photo-card figcaption small')?.textContent==='风景'",
+  );
+  const groups = await evaluate(
+    "[...document.querySelectorAll('.links-filter-panel a')].map(a=>a.textContent.replace(/\\s/g,''))",
+  );
+  assert.deepEqual(groups, ['全部(1002)', '风景(977)', '生活里的小片段(25)', '待记录(0)']);
+  assert.equal(
+    await evaluate("document.querySelector('.gallery-photo-card figcaption small').textContent"),
+    '风景',
+  );
+  await evaluate("document.querySelector('.links-filter-panel a[href*=album-b]').click()");
+  await until(
+    "location.search==='?photoGroup=album-b' && document.querySelector('.gallery-pagination [aria-live]')?.textContent==='1 / 3'",
+  );
+  assert.equal(await evaluate("document.querySelectorAll('.gallery-photo-card').length"), 12);
+  assert.equal(
+    await evaluate(
+      "document.querySelector('.links-filter-panel a[aria-current]').textContent.replace(/\\s/g,'')",
+    ),
+    '生活里的小片段(25)',
+  );
+  await evaluate(
+    "[...document.querySelector('.gallery-pagination').querySelectorAll('a')].at(-1).click()",
+  );
+  await until(
+    "location.search.includes('page=2') && document.querySelector('.gallery-pagination [aria-live]')?.textContent==='2 / 3'",
+  );
+  assert.equal(await evaluate("new URL(location.href).searchParams.get('photoGroup')"), 'album-b');
+  await evaluate(
+    "[...document.querySelector('.gallery-pagination').querySelectorAll('a')].at(-1).click()",
+  );
+  await until("document.querySelector('.gallery-pagination [aria-live]')?.textContent==='3 / 3'");
+  assert.equal(await evaluate("document.querySelectorAll('.gallery-photo-card').length"), 1);
+  await evaluate("document.querySelector('.links-filter-panel a[href*=empty]').click()");
+  await until(
+    "location.search==='?photoGroup=empty' && !document.querySelector('.gallery-photo-card')",
+  );
+  await evaluate("document.querySelector('.links-filter-panel a').click()");
+  await until(
+    "location.search==='' && document.querySelector('.gallery-pagination [aria-live]')?.textContent==='1 / 84'",
+  );
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: full photo group names, backend order/counts, empty groups, group change resets page, group paging retains filter and final single photo; return to all works.',
+  );
+}
+
+async function runMomentComment() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await send('Page.navigate', { url: origin + '/moments' });
+  await until("!!document.querySelector('.moment-comment-toggle')");
+  await evaluate(
+    "document.querySelector('.moment-comment-toggle').scrollIntoView({block:'center'})",
+  );
+  await pause(400);
+  for (const dark of [false, true]) {
+    await evaluate(
+      `document.documentElement.classList.toggle('dark',${dark});document.documentElement.dataset.serenityTheme='${dark ? 'dark' : 'light'}'`,
+    );
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
+    await pause(250);
+    const state = () =>
+      evaluate(
+        "(()=>{const b=document.querySelector('.moment-comment-toggle'),s=getComputedStyle(b.querySelector('svg'));return {transform:s.transform,color:s.color,shadow:s.filter,expanded:b.getAttribute('aria-expanded')}})()",
+      );
+    const initial = await state();
+    assert.equal(initial.transform, 'none');
+    assert.equal(initial.expanded, 'false');
+    assert.equal(initial.shadow, 'none');
+    const rect = await evaluate(
+      "(()=>{const r=document.querySelector('.moment-comment-toggle').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()",
+    );
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...rect });
+    await pause(300);
+    assert.notEqual((await state()).transform, 'none');
+    assert.equal((await state()).color, 'rgb(244, 63, 94)');
+    assert.notEqual((await state()).shadow, 'none');
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
+    await pause(300);
+    assert.deepEqual(await state(), initial);
+  }
+  await evaluate("document.querySelector('.moment-comment-toggle').click()");
+  await until(
+    "document.querySelector('.moment-comment-toggle').getAttribute('aria-expanded')==='true'",
+  );
+  assert.equal(
+    await evaluate(
+      "(()=>{const b=document.querySelector('.moment-comment-toggle');return document.getElementById(b.getAttribute('aria-controls')).classList.contains('hidden')})()",
+    ),
+    false,
+  );
+  await evaluate(
+    "document.querySelector('.moment-comment-toggle').click();document.activeElement.blur()",
+  );
+  await until(
+    "document.querySelector('.moment-comment-toggle').getAttribute('aria-expanded')==='false'",
+  );
+  await send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+  });
+  assert.equal(
+    await evaluate(
+      "getComputedStyle(document.querySelector('.moment-comment-toggle > svg')).transform",
+    ),
+    'none',
+  );
+  await send('Emulation.setEmulatedMedia', { features: [] });
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: actual moment comment button has theme styling and hover motion in light/dark mode; expand/collapse and reduced motion work.',
+  );
+}
+
+async function runPageImages() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 800,
+    height: 600,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  const start = requests.length;
+  await send('Page.navigate', { url: origin + '/photos?photoGroup=album-b&imageTest=1' });
+  await until(
+    "document.querySelectorAll('.gallery-photo-card .serenity-image-frame')[1]?.dataset.imageState==='ready'",
+  );
+  assert.equal(
+    await evaluate(
+      "document.querySelectorAll('.gallery-photo-card .serenity-image-frame')[0].dataset.imageState",
+    ),
+    'loading',
+  );
+  await until(
+    "[...document.querySelectorAll('.gallery-photo-card .serenity-image-frame')].every(f=>f.dataset.imageState==='ready')",
+  );
+  const requested = requests.slice(start).filter((url) => url.startsWith('/sample.svg?imageTest='));
+  assert.equal(new Set(requested).size, 12);
+  assert.equal(
+    requests.slice(start).some((url) => url.includes('gallery-thumbnail-worker')),
+    true,
+  );
+  assert.equal(
+    await evaluate(
+      "document.querySelectorAll('.gallery-photo-card .serenity-image-frame')[11].getBoundingClientRect().top>innerHeight",
+    ),
+    true,
+  );
+  assert.ok(
+    await evaluate(
+      "[...document.querySelectorAll('.gallery-photo-card img[data-serenity-image]')].every(i=>i.src.startsWith('blob:') && i.naturalWidth<=960)",
+    ),
+  );
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: every current-page image loads before scrolling; fast images display while the first is still loading; reduced previews generated outside the main thread.',
+  );
+}
+
+async function runHomeCovers() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  const start = requests.length;
+  await send('Page.navigate', { url: origin + '/' });
+  await until(`!!document.querySelector('.home-auto-feed img[src="/sample.svg"]')?.naturalWidth`);
+  const covers = await evaluate(
+    `[...document.querySelectorAll('.home-auto-feed img[src="/sample.svg"]')].map(i=>({src:i.getAttribute('src'),loading:i.loading,placeholder:!!i.closest('.serenity-image-frame')}))`,
+  );
+  assert.ok(covers.length > 0);
+  assert.ok(
+    covers.every((i) => i.src === '/sample.svg' && i.loading === 'eager' && !i.placeholder),
+  );
+  assert.equal(
+    requests.slice(start).some((url) => url.includes('gallery-thumbnail-worker')),
+    false,
+  );
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: homepage article covers load original URLs immediately without thumbnail worker or loading placeholder.',
   );
 }

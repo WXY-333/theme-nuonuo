@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const queue = [];
-let current = null;
+const active = new Map();
 async function pump() {
-  if (current || !queue.length) return;
+  if (active.size >= 2 || !queue.length) return;
   const job = queue.shift();
   job.controller = new AbortController();
-  current = job;
+  active.set(job.id, job);
+  pump();
   let bitmap;
   try {
     const response = await fetch(job.url, {
       credentials: 'same-origin',
+      referrerPolicy: 'no-referrer',
       signal: job.controller.signal,
     });
     if (!response.ok) throw new Error('Image unavailable');
@@ -39,7 +41,7 @@ async function pump() {
       });
   } finally {
     bitmap?.close();
-    current = null;
+    active.delete(job.id);
     pump();
   }
 }
@@ -47,7 +49,7 @@ self.onmessage = ({ data }) => {
   if (data.cancel) {
     const index = queue.findIndex((job) => job.id === data.id);
     if (index >= 0) queue.splice(index, 1);
-    if (current?.id === data.id) current.controller.abort();
+    active.get(data.id)?.controller.abort();
   } else {
     queue.push({
       id: data.id,

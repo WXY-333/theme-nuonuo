@@ -8,7 +8,7 @@ function pump() {
   queue.sort((a, b) =>
     a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
   );
-  while (active < 2 && queue.length) {
+  while (active < 6 && queue.length) {
     const job = queue.shift();
     if (job.finished || !job.node.isConnected) {
       job.finished = true;
@@ -113,7 +113,11 @@ export function createImagePlaceholder(container) {
     },
   };
 }
-export function mountLoadingImage(frame, image, { src, srcSet, sources = [], resolve } = {}) {
+export function mountLoadingImage(
+  frame,
+  image,
+  { src, srcSet, sources = [], resolve, eager = true } = {},
+) {
   if (!frame || !image || !src) return () => {};
   const placeholder =
     frame.querySelector(':scope > .serenity-image-placeholder') ||
@@ -205,7 +209,7 @@ export function mountLoadingImage(frame, image, { src, srcSet, sources = [], res
   ui.retry.addEventListener('click', retry);
   show('loading');
   const observer =
-    typeof IntersectionObserver === 'undefined'
+    eager || typeof IntersectionObserver === 'undefined'
       ? null
       : new IntersectionObserver(
           (entries) => {
