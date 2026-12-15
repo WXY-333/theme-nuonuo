@@ -129,6 +129,7 @@ export function mountLoadingImage(
     releaseSource = null,
     timeout = null,
     detach = null;
+  let responsiveFailed = false;
   let state = 'loading',
     assigned = '';
   const show = (value) => {
@@ -157,6 +158,13 @@ export function mountLoadingImage(
     };
     const error = () => {
       if (disposed) return;
+      if (!responsiveFailed && (srcSet || sources.length)) {
+        responsiveFailed = true;
+        image.removeAttribute('srcset');
+        for (const source of sources) source.node.removeAttribute('srcset');
+        assign(src);
+        return;
+      }
       if (assigned && assigned !== src) {
         assign(src);
         return;
@@ -168,7 +176,7 @@ export function mountLoadingImage(
     const assign = (value) => {
       if (disposed) return;
       assigned = value || src;
-      if (assigned === src) {
+      if (assigned === src && !responsiveFailed) {
         for (const source of sources) source.node.setAttribute('srcset', source.srcset);
         if (srcSet) image.setAttribute('srcset', srcSet);
       }
@@ -203,6 +211,7 @@ export function mountLoadingImage(
     image.removeAttribute('src');
     image.removeAttribute('srcset');
     for (const source of sources) source.node.removeAttribute('srcset');
+    responsiveFailed = false;
     show('loading');
     begin();
   };

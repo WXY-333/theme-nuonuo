@@ -1,3 +1,4 @@
+import { responsiveImageProps, fallbackOriginalImage } from '../features/responsive-images.js';
 import {
   createUsePhotoDirectory,
   createUseGroupedPhotos,
@@ -11376,7 +11377,11 @@ const PostCard = ({
               }
             >
               <img
-                src={post.coverImage}
+                {...responsiveImageProps(
+                  post.coverImage,
+                  '(max-width: 640px) 100vw, (max-width: 1280px) 40vw, 25vw',
+                )}
+                onError={fallbackOriginalImage}
                 alt={post.title}
                 loading={'eager'}
                 decoding={'async'}

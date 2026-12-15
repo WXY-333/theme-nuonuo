@@ -1,3 +1,4 @@
+import { responsiveImageProps } from './responsive-images.js';
 // SPDX-License-Identifier: GPL-3.0-only
 import { openGalleryImage } from './gallery-viewer.js';
 import { mountLoadingImage } from './image-loading.js';
@@ -12,7 +13,17 @@ export function prepareArticleImages(markup) {
     if (!source) continue;
     // Keep the publisher's real URL and responsive sources intact.
     if (!image.getAttribute('src')) image.setAttribute('src', source);
-    image.loading = 'lazy';
+    if (
+      !image.hasAttribute('srcset') &&
+      !image.closest('picture')?.querySelector('source[srcset]')
+    ) {
+      const responsive = responsiveImageProps(source, '(max-width: 768px) 100vw, 900px');
+      if (responsive.srcSet) {
+        image.setAttribute('srcset', responsive.srcSet);
+        if (!image.hasAttribute('sizes')) image.setAttribute('sizes', responsive.sizes);
+      }
+    }
+    image.loading = 'eager';
     image.decoding = 'async';
     image.classList.remove('article-deferred-image');
     try {

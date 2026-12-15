@@ -24,7 +24,7 @@ const post = (i) => ({
   spec: {
     title: `Post ${i}`,
     publishTime: i < 10 ? '2026-12-15T01:00:00Z' : '2025-12-15T01:00:00Z',
-    cover: '/sample.svg',
+    cover: '/upload/sample.webp',
     allowComment: false,
   },
   status: {
@@ -149,7 +149,7 @@ function htmlFor(url) {
   }
   if (route === 'gallery' && url.searchParams.has('imageTest')) {
     data.photoPage.items.forEach((item, i) => {
-      item.spec.url = '/sample.svg?imageTest=' + i;
+      item.spec.url = '/upload/image-test-' + i + '.webp';
     });
   }
   if (route === 'post') {
@@ -313,6 +313,25 @@ const server = http.createServer((req, res) => {
         next: post(2),
       }),
     );
+    return;
+  }
+  if (url.pathname === '/apis/api.storage.halo.run/v1alpha1/thumbnails/-/via-uri') {
+    const uri = url.searchParams.get('uri');
+    if (uri === '/upload/failure.webp') {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    const finish = () => {
+      res.writeHead(200, { 'content-type': 'image/webp' });
+      res.end(fs.readFileSync(path.join(assetDirectory, 'default-wallpaper-960.webp')));
+    };
+    setTimeout(finish, uri?.includes('image-test-0.') ? 1800 : 40);
+    return;
+  }
+  if (url.pathname.startsWith('/upload/') && url.pathname.endsWith('.webp')) {
+    res.writeHead(200, { 'content-type': 'image/webp' });
+    res.end(fs.readFileSync(path.join(assetDirectory, 'default-wallpaper.webp')));
     return;
   }
   if (url.pathname === '/sample.svg') {
@@ -1251,11 +1270,13 @@ async function runPageImages() {
   await until(
     "[...document.querySelectorAll('.gallery-photo-card .serenity-image-frame')].every(f=>f.dataset.imageState==='ready')",
   );
-  const requested = requests.slice(start).filter((url) => url.startsWith('/sample.svg?imageTest='));
+  const requested = requests
+    .slice(start)
+    .filter((url) => url.includes('/thumbnails/-/via-uri') && url.includes('image-test-'));
   assert.equal(new Set(requested).size, 12);
   assert.equal(
     requests.slice(start).some((url) => url.includes('gallery-thumbnail-worker')),
-    true,
+    false,
   );
   assert.equal(
     await evaluate(
@@ -1265,12 +1286,12 @@ async function runPageImages() {
   );
   assert.ok(
     await evaluate(
-      "[...document.querySelectorAll('.gallery-photo-card img[data-serenity-image]')].every(i=>i.src.startsWith('blob:') && i.naturalWidth<=960)",
+      "[...document.querySelectorAll('.gallery-photo-card img[data-serenity-image]')].every(i=>i.currentSrc.includes('/thumbnails/-/via-uri') && i.naturalWidth<=960)",
     ),
   );
   assert.deepEqual(errors, []);
   console.log(
-    'PASS: every current-page image loads before scrolling; fast images display while the first is still loading; reduced previews generated outside the main thread.',
+    'PASS: every current-page image loads before scrolling; fast images display while the first is still loading; official responsive thumbnails downloaded directly, without a worker.',
   );
 }
 
@@ -1285,20 +1306,33 @@ async function runHomeCovers() {
   });
   const start = requests.length;
   await send('Page.navigate', { url: origin + '/' });
-  await until(`!!document.querySelector('.home-auto-feed img[src="/sample.svg"]')?.naturalWidth`);
+  await until(
+    `!!document.querySelector('.home-auto-feed img[src="/upload/sample.webp"]')?.naturalWidth`,
+  );
   const covers = await evaluate(
-    `[...document.querySelectorAll('.home-auto-feed img[src="/sample.svg"]')].map(i=>({src:i.getAttribute('src'),loading:i.loading,placeholder:!!i.closest('.serenity-image-frame')}))`,
+    `[...document.querySelectorAll('.home-auto-feed img[src="/upload/sample.webp"]')].map(i=>({src:i.getAttribute('src'),loading:i.loading,placeholder:!!i.closest('.serenity-image-frame')}))`,
   );
   assert.ok(covers.length > 0);
   assert.ok(
-    covers.every((i) => i.src === '/sample.svg' && i.loading === 'eager' && !i.placeholder),
+    covers.every((i) => i.src === '/upload/sample.webp' && i.loading === 'eager' && !i.placeholder),
   );
   assert.equal(
     requests.slice(start).some((url) => url.includes('gallery-thumbnail-worker')),
     false,
   );
+  assert.ok(
+    await evaluate(
+      `document.querySelector('.home-auto-feed img[src="/upload/sample.webp"]').currentSrc.includes('/thumbnails/-/via-uri')`,
+    ),
+  );
+  await evaluate(
+    `(()=>{const image=document.querySelector('.home-auto-feed img[src="/upload/sample.webp"]');image.src='/upload/failure.webp';image.srcset='/apis/api.storage.halo.run/v1alpha1/thumbnails/-/via-uri?uri=%2Fupload%2Ffailure.webp&size=m 800w';})()`,
+  );
+  await until(
+    `(()=>{const i=document.querySelector('.home-auto-feed img[src="/upload/failure.webp"]');return i?.naturalWidth>0&&!i.hasAttribute('srcset')})()`,
+  );
   assert.deepEqual(errors, []);
   console.log(
-    'PASS: homepage article covers load original URLs immediately without thumbnail worker or loading placeholder.',
+    'PASS: homepage article covers select official responsive thumbnails without a worker or loading placeholder; failed thumbnail falls back to original.',
   );
 }
