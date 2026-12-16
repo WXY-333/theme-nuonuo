@@ -43,7 +43,7 @@
 
 <table>
   <tr>
-    <td width="50%"><a href="https://wangxinyang.top/upload/task-mxlkfeplpszts.webp"><img src="https://wangxinyang.top/upload/task-mxlkfeplpszts.webp" width="100%" alt="Nuonuo preview 1" /></a></td>
+    <td width="50%"><a href="https://wangxinyang.top/upload/them.webp"><img src="https://wangxinyang.top/upload/them.webp" width="100%" alt="Nuonuo preview 1" /></a></td>
     <td width="50%"><a href="https://wangxinyang.top/upload/yulan.webp"><img src="https://wangxinyang.top/upload/yulan.webp" width="100%" alt="Nuonuo preview 2" /></a></td>
   </tr>
   <tr>
@@ -157,6 +157,7 @@
 | [日程日历](https://www.halo.run/store/apps/app-1ubowut0) | 日程 `/schedule`（必需） | 提供日历与日程数据，安装并配置插件后使用。 |
 | [链接管理](https://www.halo.run/store/apps/app-hfbQg) | 友链、友链申请 `/links`（必需） | 已适配官方链接管理 **2.5.0** 的申请表单、验证码与提交接口。 |
 | [Steam 信息展示](https://www.halo.run/store/apps/app-0ojqyzfh) | 关于页游戏库 `/about`（该组件必需） | 已适配 Tim0x0 的 **1.0.0** 版本，展示资料、游戏、统计、徽章与成就。 |
+| [RSS](https://www.halo.run/store/apps/app-KhIVw) | 页脚 RSS 订阅（该功能必需） | 为站点生成 RSS 订阅链接，支持全站、分类、标签与作者订阅。页脚默认地址为 `/rss.xml`，也可使用 `/feed.xml`；RSS 插件 **1.5.0** 需要 **Halo ≥ 2.21.0**。 |
 | [在线显示](https://www.halo.run/store/apps/app-ion2qhko) | 页脚实时在线数据（该功能必需） | 已适配 **1.0.5**，显示在线人数与活跃页面数。 |
 | [装备管理](https://www.halo.run/store/apps/app-ytygyqml) | 装备工坊 `/equipments`（必需） | 提供装备分组与设备资料，安装并添加装备后展示。 |
 | [足迹插件](https://www.halo.run/store/apps/app-XCtAQ) | 生活足迹 `/daybook`（该组件必需） | 对接 2.0.5 的公开足迹页；生活页异步读取，失败时仅足迹模块降级。 |
@@ -484,6 +485,13 @@ npm run verify:release
 - 🐛 **发现问题**：欢迎到 [Issues](https://github.com/WXY-333/theme-nuonuo/issues) 反馈，附上版本信息、复现步骤及截图，方便排查。
 - 🛠️ **一起修补**：欢迎提交 [PR](https://github.com/WXY-333/theme-nuonuo/pulls)，修复 Bug、优化体验或完善文档。较大的改动建议先开 Issue 讨论。
 - 🧪 **帮忙体验**：不同设备、Halo 版本和插件组合下的使用反馈，都能帮助主题变得更稳。
+- 💬 **加入群聊**：欢迎加入 QQ 群「Astra 星链」，一起交流主题使用心得、分享建议：[点击链接加入群聊【Astra 星链】](https://qm.qq.com/q/35HrZrJapG)。
+
+<p align="center" style="text-align: center;">
+<a href="https://qm.qq.com/q/35HrZrJapG">
+  <img style="display: inline-block; max-width: 100%;" src="https://wangxinyang.top/upload/%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-12-16%20230919.png" width="280" alt="Astra 星链 QQ 群二维码，点击加入群聊" />
+</a>
+</p>
 
 提交代码前，请按[构建说明](docs/BUILDING.md)运行相关检查，并说明改动内容与验证方式。每一次反馈、修复与建议，都是这颗糯米糍成长的一点养分。🍡
 
