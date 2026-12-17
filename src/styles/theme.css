@@ -4102,6 +4102,7 @@ body,
   }
 }
 .frame-wallpaper:after {
+  opacity: var(--wallpaper-shade, 1);
   content: '';
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -4116,21 +4117,21 @@ body,
   background: linear-gradient(#12121285, #121212a3 48%, #12121294);
 }
 .frame-wallpaper-inner {
-  filter: none;
+  filter: blur(var(--wallpaper-blur, 0px));
   transform: none;
 }
 .frame-wallpaper-inner:after {
   background: linear-gradient(#fafaf940, #fafaf957 48%, #fafaf947);
 }
 .theme.page-background-dark .frame-wallpaper-inner {
-  filter: none;
+  filter: blur(var(--wallpaper-blur, 0px));
 }
 .theme.page-background-dark .frame-wallpaper-inner:after {
   background: linear-gradient(#12121261, #12121280 48%, #12121270);
 }
 .theme > .frame-wallpaper {
-  opacity: 0.88;
-  filter: blur(17px) saturate(0.88);
+  opacity: var(--wallpaper-outer-opacity, 0.88);
+  filter: blur(var(--wallpaper-outer-blur, 17px)) saturate(0.88);
   contain: paint;
   display: block;
   inset: -24px;
@@ -4140,8 +4141,8 @@ body,
   background: #fafaf933;
 }
 .theme.page-background-dark > .frame-wallpaper {
-  opacity: 0.78;
-  filter: blur(18px) saturate(0.82) brightness(0.72);
+  opacity: var(--wallpaper-outer-dark-opacity, 0.78);
+  filter: blur(var(--wallpaper-outer-dark-blur, 18px)) saturate(0.82) brightness(0.72);
 }
 .theme.page-background-dark > .frame-wallpaper:after {
   background: #0c0e1247;
@@ -7491,6 +7492,59 @@ body,
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 3px 3px #f472b6;
+}
+.article-rendered-content .article-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  margin: 24px 0;
+  padding-bottom: 6px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: auto;
+  scrollbar-color: #db2777 #fce7f3;
+}
+.article-rendered-content .article-table-scroll::-webkit-scrollbar {
+  display: block;
+  height: 12px;
+}
+.article-rendered-content .article-table-scroll::-webkit-scrollbar-track {
+  background: #fce7f3;
+  border-radius: 6px;
+}
+.article-rendered-content .article-table-scroll::-webkit-scrollbar-thumb {
+  background: #db2777;
+  border: 2px solid #fce7f3;
+  border-radius: 6px;
+}
+.article-rendered-content .article-table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #be185d;
+}
+.article-rendered-content .article-table-scroll > table {
+  max-width: none;
+  margin: 0;
+}
+.article-rendered-content .article-table-scroll th {
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.article-detail-modal .article-rendered-content .article-table-scroll :is(th, td) p {
+  margin: 0;
+  text-align: inherit;
+  text-wrap: wrap;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.article-rendered-content .article-table-scroll :is(th, td) strong {
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .article-rendered-content .article-table-scroll > table {
+    min-width: 640px;
+  }
 }
 .article-detail-modal .article-rendered-content hr {
   background: repeating-linear-gradient(90deg, #f9a8d4 0 6px, #0000 6px 12px);
@@ -27908,10 +27962,9 @@ body:has(.gallery-lightbox) .quick-scroll-controls,
 body:has(.links-application-overlay) .quick-scroll-controls {
   display: none;
 }
-@media (max-width: 620px) {
+@media (max-width: 767px) {
   .quick-scroll-controls {
-    right: 12px;
-    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    display: none;
   }
   .quick-scroll-controls button {
     width: 36px;
@@ -28579,7 +28632,7 @@ html[data-serenity-theme='dark'] .article-edge-jump {
   font-size: 11px;
 }
 .article-detail-modal .article-endmatter .article-copyright-row {
-  grid-template-columns: 22px 58px minmax(0, 1fr);
+  grid-template-columns: 22px minmax(0, 1fr);
   gap: 8px;
   margin-top: 10px;
   padding: 10px 12px;
@@ -28590,6 +28643,14 @@ html[data-serenity-theme='dark'] .article-edge-jump {
   font-size: 12px;
   transition: none;
   transform: none;
+}
+.article-detail-modal .article-endmatter .article-copyright-row > span:nth-child(2) {
+  display: none;
+}
+.article-detail-modal .article-endmatter .article-copyright-row > a,
+.article-detail-modal .article-endmatter .article-copyright-row p {
+  grid-column: 2 / -1;
+  min-width: 0;
 }
 .article-detail-modal .article-endmatter .article-copyright-row:hover {
   border-color: var(--copyright-accent);

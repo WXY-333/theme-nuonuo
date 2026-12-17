@@ -14,7 +14,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/WXY-333/theme-nuonuo/releases"><img src="https://img.shields.io/badge/Version-1.0.0-f472b6?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Version 1.0.0" /></a>
+  <a href="https://github.com/WXY-333/theme-nuonuo/releases"><img src="https://img.shields.io/badge/Version-1.0.1-f472b6?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Version 1.0.1" /></a>
   <a href="#license"><img src="https://img.shields.io/badge/License-GPL--3.0-22b8cf?style=for-the-badge&amp;logo=gnu&amp;logoColor=white" alt="GPL-3.0 License" /></a>
   <a href="https://github.com/WXY-333/theme-nuonuo/issues"><img src="https://img.shields.io/github/issues/WXY-333/theme-nuonuo?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;label=Issues&amp;color=10b981" alt="GitHub Issues" /></a>
   <a href="https://github.com/WXY-333/theme-nuonuo/commits"><img src="https://img.shields.io/github/last-commit/WXY-333/theme-nuonuo?style=for-the-badge&amp;logo=git&amp;logoColor=white&amp;label=Last%20commit&amp;color=64748b" alt="Last commit" /></a>
@@ -30,7 +30,7 @@
   <a href="#usage">📖 使用说明</a> ·
   <a href="#privacy">🔐 外部服务与隐私</a> ·
   <a href="#development">🛠️ 开发说明</a> ·
-  <a href="#changelog">📝 更新日志</a>
+  <a href="CHANGELOG.md">📝 更新日志</a>
 </p>
 
 </div>
@@ -182,7 +182,7 @@
 4. 打开主题设置，配置站点文案、导航、背景与所需组件。
 5. 按需安装插件，并参考下方表格创建自定义页面。
 
-> 📦 请下载 `theme-nuonuo-1.0.0.zip` 安装包，不要直接上传 GitHub 的 **Source code** 源码压缩包。自行下载源码后，需要先[构建](#development)。
+> 📦 请下载 `theme-nuonuo-1.0.1.zip` 安装包，不要直接上传 GitHub 的 **Source code** 源码压缩包。自行下载源码后，需要先[构建](#development)。
 
 主题 ID 为 `theme-nuonuo`。安装包根目录应包含 `theme.yaml`、`settings.yaml` 与 `templates/`。
 
@@ -449,28 +449,9 @@ npm run build
 npm run verify:release
 ```
 
-构建后，项目根目录会生成或覆盖 `theme-nuonuo-1.0.0.zip`，可直接上传 Halo 安装。包内包含模板、编译资源、配置、许可声明及构建信息 `BUILD_INFO.json`。
+构建后，项目根目录会生成或覆盖 `theme-nuonuo-1.0.1.zip`，可直接上传 Halo 安装。包内包含模板、编译资源、配置、许可声明及构建信息 `BUILD_INFO.json`。
 
 💡 `node_modules/` 是本地依赖，`dist/` 是构建结果，均不提交到 Git；开发时修改源码，再重新构建安装包。更多命令见[构建文档](docs/BUILDING.md)。
-
----
-
-<a id="changelog"></a>
-
-## 📝 更新日志
-
-### 1.0.0
-
-- 🍡 首发手帐风主题，包含文章、归档、生活、项目、关于、友链、留言及扩展页面。
-- 🌗 支持明暗模式、手机适配、图片 / 视频背景及后台配置。
-- 🧩 对接评论、瞬间、图库、链接管理、Steam、在线显示等插件，适配追番插件 1.4.0。
-- 📚 内容按页加载，插件数据按需读取；文章弹窗关闭后保留浏览位置。
-- 🖼️ 压缩内置图片，提供响应式壁纸、可选加载动图、失败重试与大图预览。
-- 🔗 支持友链申请、最新评论头像、历程时间线、备案与页脚信息。
-- 🚧 提供独立 404 / 错误页，足迹读取异常仅影响对应模块。
-- 🔐 补全外部服务与隐私说明，提供完整 React JSX 源码、依赖锁文件及构建脚本。
-
-后续版本记录见 [Releases](https://github.com/WXY-333/theme-nuonuo/releases)。反馈问题时，请在 [Issues](https://github.com/WXY-333/theme-nuonuo/issues) 中附上 Halo 版本、主题版本、相关插件版本与复现步骤。
 
 ---
 

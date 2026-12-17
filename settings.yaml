@@ -1499,6 +1499,102 @@ spec:
               label: 移动端背景图片 / 视频
               value: ""
               help: 支持图片或 MP4/WebM 视频，留空使用移动端地址；两者均为空时使用主题内置壁纸。视频静音循环播放。
+            - $el: style
+              children: >-
+                input[type="range"][id^="nuonuo-wallpaper-"] {
+                  appearance: none; -webkit-appearance: none; width: 100%; height: 10px;
+                  padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+                }
+                input[type="range"][id^="nuonuo-wallpaper-"]::-webkit-slider-runnable-track {
+                  height: 10px; border-radius: 999px; background: transparent;
+                }
+                input[type="range"][id^="nuonuo-wallpaper-"]::-webkit-slider-thumb {
+                  appearance: none; -webkit-appearance: none; width: 20px; height: 20px;
+                  margin-top: -5px; border: 0; border-radius: 50%; background: #4077ff;
+                }
+                input[type="range"][id^="nuonuo-wallpaper-"]::-moz-range-track {
+                  height: 10px; border-radius: 999px; background: transparent;
+                }
+                input[type="range"][id^="nuonuo-wallpaper-"]::-moz-range-thumb {
+                  width: 20px; height: 20px; border: 0; border-radius: 50%; background: #4077ff;
+                }
+                input[type="range"][id^="nuonuo-wallpaper-"]:focus-visible {
+                  outline: 2px solid #4077ff; outline-offset: 5px;
+                }
+            - $formkit: range
+              name: opacity
+              id: nuonuo-wallpaper-opacity
+              style:
+                background: "$: 'linear-gradient(to right, #4077ff 0%, #4077ff ' + ($get('nuonuo-wallpaper-opacity').value / 100 * 100) + '%, #e5e7eb ' + ($get('nuonuo-wallpaper-opacity').value / 100 * 100) + '%, #e5e7eb 100%)'"
+              label: "$: '主壁纸不透明度（0–100%） · ' + $get('nuonuo-wallpaper-opacity').value + '%'"
+              value: 100
+              min: 0
+              max: 100
+              step: 1
+              help: 默认 100%。向左更透明，向右更清晰；同时作用于图片和视频。
+            - $formkit: range
+              name: blur
+              id: nuonuo-wallpaper-blur
+              style:
+                background: "$: 'linear-gradient(to right, #4077ff 0%, #4077ff ' + ($get('nuonuo-wallpaper-blur').value / 20 * 100) + '%, #e5e7eb ' + ($get('nuonuo-wallpaper-blur').value / 20 * 100) + '%, #e5e7eb 100%)'"
+              label: "$: '主壁纸模糊度（0–20px） · ' + $get('nuonuo-wallpaper-blur').value + 'px'"
+              value: 0
+              min: 0
+              max: 20
+              step: 1
+              help: 默认 0px，向右增加模糊。
+            - $formkit: range
+              name: shade
+              id: nuonuo-wallpaper-shade
+              style:
+                background: "$: 'linear-gradient(to right, #4077ff 0%, #4077ff ' + ($get('nuonuo-wallpaper-shade').value / 100 * 100) + '%, #e5e7eb ' + ($get('nuonuo-wallpaper-shade').value / 100 * 100) + '%, #e5e7eb 100%)'"
+              label: "$: '壁纸遮罩强度（0–100%） · ' + $get('nuonuo-wallpaper-shade').value + '%'"
+              value: 100
+              min: 0
+              max: 100
+              step: 1
+              help: 默认 100%，保持主题原有渐变遮罩；0% 移除遮罩。浅色模式为白色遮罩，深色模式为深色遮罩。
+            - $formkit: range
+              name: outerOpacity
+              id: nuonuo-wallpaper-outer-opacity
+              style:
+                background: "$: 'linear-gradient(to right, #4077ff 0%, #4077ff ' + ($get('nuonuo-wallpaper-outer-opacity').value / 100 * 100) + '%, #e5e7eb ' + ($get('nuonuo-wallpaper-outer-opacity').value / 100 * 100) + '%, #e5e7eb 100%)'"
+              label: "$: '外围背景不透明度（0–100%） · ' + $get('nuonuo-wallpaper-outer-opacity').value + '%'"
+              value: 88
+              min: 0
+              max: 100
+              step: 1
+              help: 调节前台圆角框外、屏幕边缘的壁纸。越高越明显，越低越淡；不影响框内主壁纸。默认 88%。
+            - $formkit: range
+              name: outerBlur
+              id: nuonuo-wallpaper-outer-blur
+              style:
+                background: "$: 'linear-gradient(to right, #4077ff 0%, #4077ff ' + ($get('nuonuo-wallpaper-outer-blur').value / 30 * 100) + '%, #e5e7eb ' + ($get('nuonuo-wallpaper-outer-blur').value / 30 * 100) + '%, #e5e7eb 100%)'"
+              label: "$: '外围背景模糊度（0–30px） · ' + $get('nuonuo-wallpaper-outer-blur').value + 'px'"
+              value: 17
+              min: 0
+              max: 30
+              step: 1
+              help: 调节前台圆角框外、屏幕边缘壁纸的模糊程度。越高越模糊，0 为清晰；不影响框内主壁纸。默认 17px。
+            - $el: button
+              attrs:
+                type: button
+                class: "rounded bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200"
+                onclick: >-
+                  const defaults = {opacity:100,blur:0,shade:100,'outer-opacity':88,'outer-blur':17};
+                  for (const [name, value] of Object.entries(defaults)) {
+                    const input = document.getElementById('nuonuo-wallpaper-' + name);
+                    if (input) {
+                      input.value = value;
+                      input.dispatchEvent(new Event('input', {bubbles:true}));
+                      input.dispatchEvent(new Event('change', {bubbles:true}));
+                    }
+                  }
+              children: 恢复壁纸调节默认值
+            - $el: p
+              attrs:
+                class: "mt-2 text-sm text-gray-500"
+              children: 仅恢复以上五项调节，不清空壁纸地址或附件。恢复后请保存设置。
         - $formkit: group
           name: typographyConfig
           label: 字体与动效

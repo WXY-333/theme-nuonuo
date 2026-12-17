@@ -14,7 +14,7 @@ spec:
   description: 一款为 Halo 2 打造的软萌手帐式个人主题，以奶白与莓粉收好文章、日程、照片、收藏和友邻，让认真写下的每件小事都有一个软乎乎的归宿。
   settingName: theme-nuonuo-setting
   configMapName: theme-nuonuo-configmap
-  version: 1.0.0
+  version: 1.0.1
   requires: ">=2.20.0"
   license:
     - name: GPL-3.0

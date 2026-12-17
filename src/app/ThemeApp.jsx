@@ -3787,17 +3787,16 @@ function BangumiPage({ runtime: runtime }) {
                           {C.spec?.view || '—'}
                         </i>
                       </span>
-                      <a
-                        href={C.spec?.url || '#'}
-                        target={'_blank'}
-                        rel={'noreferrer'}
+                      <button
+                        type={'button'}
+                        onClick={() => O(C)}
                         className={
                           'flex items-center justify-center gap-1 rounded-xl border border-slate-800 bg-rose-500 py-1.5 text-[11px] font-black text-white shadow-[1px_1px_0px_#000]'
                         }
                       >
                         {'查看作品'}
                         <ExternalLinkIcon className={'h-3 w-3'} />
-                      </a>
+                      </button>
                     </footer>
                   </div>
                 </article>
@@ -3834,11 +3833,10 @@ function BangumiPage({ runtime: runtime }) {
             <button
               type={'button'}
               onClick={() => O(null)}
-              className={
-                'absolute right-4 top-4 z-10 cursor-pointer rounded-xl border-2 border-slate-800 bg-white p-1.5 shadow-[1px_1px_0px_#000] hover:bg-rose-100 dark:bg-slate-800'
-              }
+              aria-label={'关闭番剧详情'}
+              className={'project-dialog-close'}
             >
-              <XIcon className={'h-4 w-4'} />
+              {'\u00d7'}
             </button>
             <div className={'grid gap-6 sm:grid-cols-[220px_1fr]'}>
               {_.spec?.cover ? (
@@ -12736,7 +12734,43 @@ function Vj(n = '') {
   Array.from(r.body.querySelectorAll('h1'))
     .flatMap((d) => (d.nextElementSibling?.tagName === 'P' ? [d.nextElementSibling] : []))
     .forEach((d) => d.classList.add('article-lead'));
-  r.body.querySelectorAll('strong').forEach((d) => d.classList.add('article-inline-emphasis'));
+  r.body.querySelectorAll('strong').forEach((d) => {
+    if (d.closest('table')) d.classList.remove('article-inline-emphasis');
+    else d.classList.add('article-inline-emphasis');
+  });
+  r.body.querySelectorAll('table').forEach((table) => {
+    // Halo exports percentage columns and an inline 100% minimum, which would
+    // override the responsive stylesheet and squeeze the table into the viewport.
+    const editorWidth = Math.max(
+      0,
+      ...Array.from(table.rows, (row) =>
+        Array.from(row.cells).reduce(
+          (sum, cell) =>
+            sum +
+            (cell.getAttribute('colwidth') || '')
+              .split(',')
+              .reduce((width, value) => width + (Number(value) || 0), 0),
+          0,
+        ),
+      ),
+    );
+    const explicitWidth = [table.style.width, table.style.minWidth, table.getAttribute('width')]
+      .map((value) => (/^\d+(?:\.\d+)?(?:px)?$/.test(value || '') ? parseFloat(value) : 0));
+    table.style.minWidth = `${Math.max(640, editorWidth, ...explicitWidth)}px`;
+    table.style.tableLayout = 'auto';
+    const parent = table.parentElement;
+    const wrapper = parent?.matches('.halo-table-wrapper, .article-table-scroll')
+      ? parent
+      : r.createElement('div');
+    wrapper.classList.add('article-table-scroll');
+    wrapper.tabIndex = 0;
+    wrapper.setAttribute('role', 'region');
+    wrapper.setAttribute('aria-label', '文章表格，可横向滚动');
+    if (wrapper !== parent) {
+      table.before(wrapper);
+      wrapper.append(table);
+    }
+  });
   return r.body.innerHTML;
 }
 function kd(n, r) {

@@ -11,6 +11,15 @@ const bytes = await fs.readFile(path.join(root, `theme-nuonuo-${pkg.version}.zip
 const zip = unzipSync(bytes);
 const info = JSON.parse(Buffer.from(zip['BUILD_INFO.json']).toString('utf8'));
 assert.equal(info.sourceSha256, await sourceFingerprint(root));
+for (const [alias, target] of Object.entries(info.compatibilityEntries || {})) {
+  assert.ok(zip['templates/assets/' + alias], `Missing cached-template entry ${alias}`);
+  assert.ok(zip['templates/assets/' + target], `Missing current entry ${target}`);
+  if (alias.endsWith('.js') && alias !== target)
+    assert.equal(
+      Buffer.from(zip['templates/assets/' + alias]).toString('utf8'),
+      `import './${target}';\n`,
+    );
+}
 for (const item of info.files) {
   assert.ok(zip[item.path], `Missing ${item.path}`);
   assert.equal(

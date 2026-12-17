@@ -1,5 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { themeAssetUrl } from './theme-assets.js';
+export function wallpaperAppearance(config = {}, inner = false) {
+  const number = (key, fallback, max) => {
+    const raw = config[key];
+    if (raw === null || raw === undefined || raw === '') return fallback;
+    const value = Number(raw);
+    return Number.isFinite(value) ? Math.min(max, Math.max(0, value)) : fallback;
+  };
+  return {
+    '--wallpaper-opacity': number('opacity', 100, 100) / 100,
+    '--wallpaper-blur': `${number('blur', 0, 20)}px`,
+    '--wallpaper-shade': number('shade', 100, 100) / 100,
+    '--wallpaper-outer-opacity': number('outerOpacity', 88, 100) / 100,
+    '--wallpaper-outer-dark-opacity': (number('outerOpacity', 88, 100) / 88) * 0.78,
+    '--wallpaper-outer-blur': `${number('outerBlur', 17, 30)}px`,
+    '--wallpaper-outer-dark-blur': `${number('outerBlur', 17, 30) + 1}px`,
+    ...(inner ? { opacity: number('opacity', 100, 100) / 100 } : {}),
+  };
+}
 // Only built-in images receive responsive candidates; custom URLs remain untouched.
 export function wallpaperImageProps(value) {
   const src = themeAssetUrl(value);
@@ -82,6 +100,7 @@ export function createWallpaper(React, jsx) {
       className: `frame-wallpaper${inner ? ' frame-wallpaper-inner' : ''}`,
       'aria-hidden': true,
       style: {
+        ...wallpaperAppearance(config, inner),
         backgroundImage: 'none',
       },
       children: video

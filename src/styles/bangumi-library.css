@@ -397,7 +397,9 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.series-space-page .mochi-series-copy > footer > a {
+.series-space-page .mochi-series-copy > footer > button {
+  width: 100%;
+  cursor: pointer;
   gap: 7px;
   min-height: 42px;
   margin-top: 12px;
@@ -412,19 +414,19 @@
   line-height: 1.5;
   text-decoration: none;
 }
-.series-space-page .mochi-series-copy > footer > a:hover {
+.series-space-page .mochi-series-copy > footer > button:hover {
   background: #e11d48;
 }
-.dark .series-space-page .mochi-series-copy > footer > a {
+.dark .series-space-page .mochi-series-copy > footer > button {
   border-color: #f9a8d4;
   background: #be185d;
   box-shadow: 2px 2px #9d174d;
 }
-.dark .series-space-page .mochi-series-copy > footer > a:hover {
+.dark .series-space-page .mochi-series-copy > footer > button:hover {
   background: #9d174d;
 }
 .series-space-page .mochi-series-cover:focus-visible,
-.series-space-page .mochi-series-copy > footer > a:focus-visible {
+.series-space-page .mochi-series-copy > footer > button:focus-visible {
   outline: 3px solid var(--series-shadow);
   outline-offset: -4px;
 }
@@ -546,7 +548,7 @@
     font-size: 17px;
     line-height: 1.6;
   }
-  .series-space-page .mochi-series-copy > footer > a {
+  .series-space-page .mochi-series-copy > footer > button {
     min-height: 44px;
     font-size: 13px;
   }
@@ -725,7 +727,7 @@
   .series-space-page[data-columns='8'] .mochi-series-copy > footer {
     padding-top: 8px;
   }
-  .series-space-page[data-columns='8'] .mochi-series-copy > footer > a {
+  .series-space-page[data-columns='8'] .mochi-series-copy > footer > button {
     min-height: 34px;
     margin-top: 8px;
     padding-block: 5px;

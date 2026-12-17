@@ -62,6 +62,22 @@ for (const [source, entry] of Object.entries(manifest)) {
   if (source.startsWith('src/features/')) mappings.set(path.basename(source), entry.file);
   if (source.startsWith('src/styles/')) mappings.set(path.basename(source), entry.file);
 }
+// A cached Halo template can outlive an in-place theme update. Keep the
+// entry URLs observed in the previous 1.0.1 template working after replacement.
+const compatibilityEntries = {
+  'main-DnN_t4n6.js': main.file,
+  'main-B2C3uQhA.css': main.css[0],
+  'main-DnleaGo8.js': main.file,
+  'main-DCKMpztn.css': main.css[0],
+  'main-B7_yTL-H.js': main.file,
+  'main-CejkzfDZ.css': main.css[0],
+};
+for (const [alias, target] of Object.entries(compatibilityEntries)) {
+  if (alias === target) continue;
+  if (alias.endsWith('.js'))
+    await fs.writeFile(path.join(assets, alias), `import './${target}';\n`);
+  else await fs.copyFile(path.join(assets, target), path.join(assets, alias));
+}
 for (const file of await walk(path.join(distribution, 'templates'))) {
   if (!file.endsWith('.html')) continue;
   let html = await fs.readFile(file, 'utf8');
@@ -96,6 +112,7 @@ await fs.writeFile(
       packageManager: packageJson.packageManager,
       dependencies: packageJson.dependencies,
       entries: Object.fromEntries(mappings),
+      compatibilityEntries,
       files: outputFiles,
     },
     null,

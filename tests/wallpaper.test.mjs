@@ -1,6 +1,24 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wallpaperImageProps, selectWallpaper } from '../src/features/wallpaper.js';
+import { wallpaperImageProps, selectWallpaper, wallpaperAppearance } from '../src/features/wallpaper.js';
+
+test('wallpaper controls preserve defaults and accept zero and numeric strings', () => {
+  const defaults = wallpaperAppearance();
+  assert.equal(defaults['--wallpaper-opacity'], 1);
+  assert.equal(defaults['--wallpaper-blur'], '0px');
+  assert.equal(defaults['--wallpaper-shade'], 1);
+  assert.equal(defaults['--wallpaper-outer-opacity'], 0.88);
+  assert.equal(defaults['--wallpaper-outer-dark-opacity'], 0.78);
+  assert.equal(defaults['--wallpaper-outer-blur'], '17px');
+  const custom = wallpaperAppearance({ opacity: '0', blur: '8', shade: 0, outerOpacity: '50', outerBlur: 0 }, true);
+  assert.equal(custom.opacity, 0);
+  assert.equal(custom['--wallpaper-shade'], 0);
+  assert.equal(custom['--wallpaper-blur'], '8px');
+  assert.equal(custom['--wallpaper-outer-opacity'], 0.5);
+  assert.equal(custom['--wallpaper-outer-blur'], '0px');
+  assert.equal(wallpaperAppearance({ opacity: 999 })['--wallpaper-opacity'], 1);
+  assert.equal(wallpaperAppearance({ blur: 'invalid' })['--wallpaper-blur'], '0px');
+});
 globalThis.location = { origin: 'https://blog.test' };
 test('built-in wallpaper and legacy aliases receive responsive candidates', () => {
   for (const src of [

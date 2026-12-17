@@ -94,6 +94,7 @@ const routes = {
   '/projects': 'tools',
   '/links': 'links',
   '/about': 'about',
+  '/watchlist': 'series',
 };
 let origin = '';
 function htmlFor(url) {
@@ -105,6 +106,8 @@ function htmlFor(url) {
         : routes[url.pathname]) || (url.pathname.startsWith('/archives/post-') ? 'post' : null);
   if (!route) return null;
   const data = structuredClone(baseBootstrap);
+  if (url.searchParams.has('wallpaperControls'))
+    data.theme.wallpaperMedia = { realNode: { opacity: 60, blur: 4, shade: 40, outerOpacity: 50, outerBlur: 9 } };
   data.route = route;
   const page = Math.max(
     1,
@@ -161,6 +164,16 @@ function htmlFor(url) {
       },
     };
     data.posts = list(1, 7).items;
+    if (url.searchParams.has('tableTest')) {
+      data.primary.spec.title = '用 XIAO ESP32-S3 Sense + 3D打印，从零手搓一个智能自行车尾灯（阶段性总结）';
+      data.theme.postContentOrder = [{ component: 'copyright' }];
+      data.theme.postLicenseName = 'CC BY-NC-SA 4.0';
+      data.theme.postCopyrightStatement = '转载请注明出处。';
+      data.primary.content.content += fs.readFileSync(
+        path.join(root, 'tests/fixtures/article-table.html'),
+        'utf8',
+      );
+    }
   }
   if (data.categories)
     data.categories = [
@@ -221,11 +234,25 @@ function htmlFor(url) {
         tags: 'React',
       },
     ];
-  return `<!doctype html><html><head><title>${route} test</title><meta charset="utf-8"><link rel="stylesheet" href="/themes/theme-nuonuo/assets/${mainEntry.css[0]}"><link rel="stylesheet" href="/themes/theme-nuonuo/assets/${assetManifest['src/styles/image-loading.css'].file}"><link rel="stylesheet" href="/themes/theme-nuonuo/assets/${assetManifest['src/styles/links-performance.css'].file}"><script>window.__SERENITY_HALO__=${JSON.stringify(data).replaceAll('<', '\\u003c')};</script></head><body><div id="root"></div><script type="module" src="/themes/theme-nuonuo/assets/${mainEntry.file}"></script></body></html>`;
+  const pageEntry = url.searchParams.has('staleEntry')
+    ? { file: 'main-DnN_t4n6.js', css: ['main-B2C3uQhA.css'] }
+    : mainEntry;
+  return `<!doctype html><html><head><title>${route} test</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/themes/theme-nuonuo/assets/${pageEntry.css[0]}"><link rel="stylesheet" href="/themes/theme-nuonuo/assets/${assetManifest['src/styles/image-loading.css'].file}"><link rel="stylesheet" href="/themes/theme-nuonuo/assets/${assetManifest['src/styles/links-performance.css'].file}"><script>window.__SERENITY_HALO__=${JSON.stringify(data).replaceAll('<', '\\u003c')};</script></head><body><div id="root"></div><script type="module" src="/themes/theme-nuonuo/assets/${pageEntry.file}"></script></body></html>`;
 }
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, origin || 'http://127.0.0.1');
   requests.push(url.pathname + url.search);
+  if (url.pathname === '/bangumis' && url.searchParams.has('mochi-data')) {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end('<script id="serenity-bangumi-data" type="application/json">' + JSON.stringify({
+      page: 1, size: 8, total: 1, status: 0, typeNum: 1,
+      items: [{ metadata: { name: 'anime-test' }, spec: {
+        title: 'Anime detail', des: 'Anime description', area: 'Japan', type: 'Anime',
+        url: 'https://www.bilibili.com/bangumi/media/md123', score: '9.7',
+      } }],
+    }) + '</script>');
+    return;
+  }
   if (url.pathname.startsWith('/themes/theme-nuonuo/assets/')) {
     const name = path.basename(url.pathname),
       file = path.join(assetDirectory, name);
@@ -519,10 +546,14 @@ try {
   for (const suite of requested === 'all'
     ? [
         'pagination',
+        'release-entry',
+        'wallpaper-controls',
         'overlay',
+        'mobile-article',
         'privacy',
         'appearance',
         'project-close',
+        'bangumi-close',
         'gallery-close',
         'polaroid',
         'gallery-groups',
@@ -535,10 +566,14 @@ try {
     errors.length = 0;
     resourceUrls.length = 0;
     if (suite === 'pagination') await runPagination();
+    else if (suite === 'release-entry') await runReleaseEntry();
+    else if (suite === 'wallpaper-controls') await runWallpaperControls();
     else if (suite === 'overlay') await runOverlay();
+    else if (suite === 'mobile-article') await runMobileArticle();
     else if (suite === 'privacy') await runPrivacy();
     else if (suite === 'appearance') await runAppearance();
     else if (suite === 'project-close') await runProjectClose();
+    else if (suite === 'bangumi-close') await runBangumiClose();
     else if (suite === 'gallery-close') await runGalleryClose();
     else if (suite === 'polaroid') await runPolaroid();
     else if (suite === 'gallery-groups') await runGalleryGroups();
@@ -562,6 +597,155 @@ try {
   chrome.kill();
   server.closeAllConnections();
   server.close();
+}
+async function runWallpaperControls() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  for (const width of [390, 1440]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 768 });
+    await send('Page.navigate', { url: origin + '/?wallpaperControls=1' });
+    await until("!!document.querySelector('.frame-wallpaper-inner .wallpaper-media')");
+    for (const dark of [false, true]) {
+      await evaluate(`document.querySelector('.theme').classList.toggle('page-background-dark', ${dark});document.querySelector('.theme').classList.toggle('page-background-light', ${!dark});`);
+      const value = await evaluate(`(() => {
+        const inner = document.querySelector('.frame-wallpaper-inner');
+        const outer = document.querySelector('.theme > .frame-wallpaper');
+        return {opacity:getComputedStyle(inner).opacity,blur:getComputedStyle(inner).filter,shade:getComputedStyle(inner,'::after').opacity,outerOpacity:Number(getComputedStyle(outer).opacity),outerBlur:getComputedStyle(outer).filter};
+      })()`);
+      assert.equal(value.opacity, '0.6');
+      assert.equal(value.blur, 'blur(4px)');
+      assert.equal(value.shade, '0.4');
+      assert.ok(Math.abs(value.outerOpacity - (dark ? 0.5 / 0.88 * 0.78 : 0.5)) < 0.001);
+      assert.ok(value.outerBlur.includes(dark ? 'blur(10px)' : 'blur(9px)'));
+    }
+  }
+  assert.deepEqual(errors, []);
+  console.log('PASS: saved wallpaper controls apply on desktop/mobile in light/dark modes.');
+}
+async function runReleaseEntry() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Network.enable');
+  for (const width of [390, 1440]) {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height: 1000,
+      deviceScaleFactor: 1,
+      mobile: width < 768,
+    });
+    for (const stale of [false, true]) {
+      for (const pathname of ['/', '/archives/post-1']) {
+        await send('Page.navigate', {
+          url: origin + pathname + (stale ? '?staleEntry=1' : ''),
+        });
+        await until(
+          pathname === '/'
+            ? "!!document.querySelector('.home-page .home-auto-feed')"
+            : "document.querySelector('.article-detail-modal')?.textContent.includes('Only the current article body')",
+        );
+        assert.equal(await evaluate(`(() => {
+          const panel = document.querySelector(${JSON.stringify(pathname === '/' ? '.home-page' : '.article-detail-modal')});
+          return panel.getBoundingClientRect().width > 100 && document.styleSheets.length > 0;
+        })()`), true);
+      }
+    }
+  }
+  assert.deepEqual(errors, []);
+  console.log('PASS: desktop and mobile home/article pages render with current and cached-template asset URLs.');
+}
+async function runMobileArticle() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  for (const width of [390, 480, 600, 620, 767, 1024, 1440, 1920, 2560]) {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height: 844,
+      deviceScaleFactor: 1,
+      mobile: width < 768,
+    });
+    await send('Page.navigate', { url: origin + '/archives/post-1?tableTest=1' });
+    await send('Emulation.setTouchEmulationEnabled', { enabled: width < 768 });
+    await until("!!document.querySelector('.article-table-scroll table')");
+    await evaluate("document.querySelector('.article-table-scroll').scrollIntoView({block:'start'})");
+    await pause(350);
+    if (width >= 768) {
+      const point = await evaluate(`(() => {
+        const wrapper = document.querySelector('.article-table-scroll');
+        wrapper.scrollLeft = 0;
+        const rect = wrapper.getBoundingClientRect();
+        return {x: Math.round(rect.left + 35), y: Math.round(rect.bottom - 12)};
+      })()`);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
+      await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...point, button: 'left', clickCount: 1 });
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x + 150, y: point.y, button: 'left', buttons: 1 });
+      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x + 150, y: point.y, button: 'left', clickCount: 1 });
+      await until("document.querySelector('.article-table-scroll').scrollLeft > 0");
+    }
+    if (width < 768) {
+      await evaluate("document.querySelector('.article-table-scroll').scrollIntoView({block:'start'})");
+      await pause(350);
+      const point = await evaluate(`(() => {
+        const wrapper = document.querySelector('.article-table-scroll');
+        wrapper.scrollLeft = 0;
+        const rect = wrapper.getBoundingClientRect();
+        return {x: Math.round(rect.right - 30), y: Math.round(Math.max(rect.top, 100) + 60)};
+      })()`);
+      await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+      for (let step = 1; step <= 12; step++) {
+        await send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [{ x: point.x - step * 18, y: point.y }],
+        });
+        await pause(20);
+      }
+      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await until("document.querySelector('.article-table-scroll').scrollLeft > 0");
+    }
+    const result = await evaluate(`(() => {
+      const wrapper = document.querySelector('.article-table-scroll');
+      const content = wrapper.closest('.article-rendered-content');
+      wrapper.scrollLeft = wrapper.scrollWidth;
+      const lastCell = wrapper.querySelector('tbody td:last-child');
+      return {
+        scrollable: wrapper.scrollWidth > wrapper.clientWidth,
+        scrollbarVisible: getComputedStyle(wrapper).scrollbarWidth !== 'none' && getComputedStyle(wrapper, '::-webkit-scrollbar').display !== 'none',
+        insideArticle: wrapper.getBoundingClientRect().right <= wrapper.closest('.article-body').getBoundingClientRect().right + 1,
+        moved: wrapper.scrollLeft > 0,
+        contained: wrapper.getBoundingClientRect().right <= content.getBoundingClientRect().right + 1,
+        lastColumnVisible: lastCell.getBoundingClientRect().right <= wrapper.getBoundingClientRect().right + 1,
+        quickScrollHidden: getComputedStyle(document.querySelector('.quick-scroll-controls')).display === 'none',
+        plainHeaders: [...wrapper.querySelectorAll('th strong')].every(el => !el.classList.contains('article-inline-emphasis') && getComputedStyle(el).borderTopWidth === '0px'),
+        singleLineHeaders: [...wrapper.querySelectorAll('th')].every(el => getComputedStyle(el).whiteSpace === 'nowrap'),
+        singleLineLabels: [...wrapper.querySelectorAll('th strong, td strong')].every(el => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const rects = [...range.getClientRects()];
+          return rects.every(rect => Math.abs(rect.top - rects[0].top) < 1);
+        }),
+        preservesEditorWidth: wrapper.querySelector('table').offsetWidth >= 988,
+        copyrightRowsWide: [...document.querySelectorAll('.article-copyright-row')].every(row => {
+          const text = row.querySelector(':scope > a, :scope > p');
+          return text.getBoundingClientRect().width > row.clientWidth * 0.7;
+        }),
+        copyrightRowCount: document.querySelectorAll('.article-copyright-row').length,
+      };
+    })()`);
+    assert.equal(result.scrollable, true, JSON.stringify({ width, result }));
+    assert.equal(result.scrollbarVisible, true);
+    assert.equal(result.insideArticle, true);
+    assert.equal(result.moved, true);
+    assert.equal(result.contained, true);
+    assert.equal(result.lastColumnVisible, true);
+    assert.equal(result.quickScrollHidden, width < 768);
+    assert.equal(result.plainHeaders, true);
+    assert.equal(result.singleLineHeaders, true);
+    assert.equal(result.singleLineLabels, true);
+    assert.equal(result.preservesEditorWidth, true);
+    assert.equal(result.copyrightRowCount, 2);
+    assert.equal(result.copyrightRowsWide, true, JSON.stringify({ width, result }));
+  }
+  assert.deepEqual(errors, []);
+  console.log('PASS: article tables scroll to the last column at mobile and desktop widths; mobile global scroll controls are hidden.');
 }
 async function runOverlay() {
   await send('Runtime.enable');
@@ -974,6 +1158,27 @@ async function runAppearance() {
   );
 }
 
+async function runBangumiClose() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url: origin + '/watchlist' });
+  await until("!!document.querySelector('.mochi-series-copy footer button')");
+  await evaluate("document.querySelector('.mochi-series-copy footer button').click()");
+  await until("!!document.querySelector('.project-detail-overlay .project-dialog-close')");
+  const rect = await evaluate("(() => {const r = document.querySelector('.project-dialog-close').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2};})()");
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...rect });
+  await pause(250);
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.project-dialog-close')).backgroundColor"), 'rgb(255, 40, 98)');
+  assert.notEqual(await evaluate("getComputedStyle(document.querySelector('.project-dialog-close')).transform"), 'none');
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
+  await pause(250);
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.project-dialog-close')).transform"), 'none');
+  await evaluate("document.querySelector('.project-dialog-close').click()");
+  await until("!document.querySelector('.project-detail-overlay')");
+  assert.deepEqual(errors, []);
+  console.log('PASS: anime details reuse the project close hover animation, reset on leave, and dismiss on click.');
+}
 async function runProjectClose() {
   await send('Runtime.enable');
   await send('Page.enable');
