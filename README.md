@@ -14,7 +14,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/WXY-333/theme-nuonuo/releases"><img src="https://img.shields.io/badge/Version-1.0.4-f472b6?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Version 1.0.4" /></a>
+  <a href="https://github.com/WXY-333/theme-nuonuo/releases"><img src="https://img.shields.io/badge/Version-1.0.5-f472b6?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Version 1.0.5" /></a>
   <a href="#license"><img src="https://img.shields.io/badge/License-GPL--3.0-22b8cf?style=for-the-badge&amp;logo=gnu&amp;logoColor=white" alt="GPL-3.0 License" /></a>
   <a href="https://github.com/WXY-333/theme-nuonuo/issues"><img src="https://img.shields.io/github/issues/WXY-333/theme-nuonuo?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;label=Issues&amp;color=10b981" alt="GitHub Issues" /></a>
   <a href="https://github.com/WXY-333/theme-nuonuo/commits"><img src="https://img.shields.io/github/last-commit/WXY-333/theme-nuonuo?style=for-the-badge&amp;logo=git&amp;logoColor=white&amp;label=Last%20commit&amp;color=64748b" alt="Last commit" /></a>
@@ -174,7 +174,7 @@
 
 右上角可显示「文 / A」翻译图标语言按钮，可选简体中文、English、繁體中文、日本語和한국어，原始内容为简体中文。此按钮使用 [translate.js](https://github.com/xnx3/translate) 的微软 Edge 在线翻译通道，无需安装 Halo 翻译插件或填写 API Key。翻译失败或超时会自动恢复简体中文，不保留部分译文，也不会反复自动重试；访客仍可手动重试。文章原文与 Halo 数据不变，代码块、表单和输入内容不参与翻译。译文准确性和服务可用性取决于服务方与网络，不替代人工翻译和多语言 SEO。
 
-「基础配置 → 顶部胶囊 → 显示语言切换按钮」默认关闭，关闭时不加载翻译服务，也不恢复访客保存的译文语言。开启后可设置「前端默认语言」，默认简体中文；没有保存过选择的访客使用该语言，访客自己的选择优先。默认语言或访客保存的语言为其他语种时，会自动请求在线翻译；仅打开语言菜单不会触发翻译。选择简体中文会刷新页面恢复原始内容。机器翻译与 Halo 的内容语言参数分别处理。切换任意在线翻译语言后，普通站内切页保持 `/moments`、`/photos` 这样的干净地址，不自动追加 `language` 参数；语言选择保存在浏览器中。Halo 内容请求仍携带当前内容语言，手动指定的语言参数、分页、锚点和主题预览参数继续保留。
+「基础配置 → 顶部胶囊 → 显示语言切换按钮」默认关闭，关闭时不加载翻译服务，也不恢复访客保存的译文语言。开启后可设置「前端默认语言」，默认简体中文；没有保存过选择的访客使用该语言，访客自己的选择优先。默认语言或访客保存的语言为其他语种时，会自动请求在线翻译；仅打开语言菜单不会触发翻译。选择简体中文会直接还原页面保留的原文，不调用在线服务反向翻译，也不刷新页面；保留当前页面、分页和阅读位置，重复点击不会刷新。尚未完成的旧翻译请求会取消或忽略，避免译文再次覆盖中文。机器翻译与 Halo 的内容语言参数分别处理。切换任意在线翻译语言后，普通站内切页保持 `/moments`、`/photos` 这样的干净地址，不自动追加 `language` 参数；语言选择保存在浏览器中。Halo 内容请求仍携带当前内容语言，手动指定的语言参数、分页、锚点和主题预览参数继续保留。
 
 同一位置还提供「隐藏前台登录按钮」，默认关闭；开启后隐藏顶部胶囊右侧的登录按钮。
 
@@ -406,7 +406,7 @@
 
 | 服务 | 用途与启用条件 | 传输的数据类型 | 关闭方式 |
 | --- | --- | --- | --- |
-| 微软 Edge 翻译（`edge.microsoft.com/translate/translatetext`） | 语言按钮默认关闭。开启后，当前使用的默认语言或访客选择为非简体中文时请求翻译；选择保存在访客浏览器。翻译库本地打包、按需加载，不从外部 CDN 加载脚本 | 目标语言、待翻译的页面文字、IP 等常规网络信息；代码块、表单、输入框及标记不翻译的区域排除。语言选择和译文缓存保存在访客浏览器，不修改文章原文 | 菜单选择「简体中文」并刷新即可停止；关闭「顶部胶囊 → 显示语言切换按钮」停止加载服务和恢复译文。服务失败或超时会自动恢复简体中文 |
+| 微软 Edge 翻译（`edge.microsoft.com/translate/translatetext`） | 语言按钮默认关闭。开启后，当前使用的默认语言或访客选择为非简体中文时请求翻译；选择保存在访客浏览器。翻译库本地打包、按需加载，不从外部 CDN 加载脚本 | 目标语言、待翻译的页面文字、IP 等常规网络信息；代码块、表单、输入框及标记不翻译的区域排除。语言选择和译文缓存保存在访客浏览器，不修改文章原文 | 菜单选择「简体中文」即可原地恢复原文并停止翻译；关闭「顶部胶囊 → 显示语言切换按钮」停止加载服务和恢复译文。服务失败或超时会自动恢复简体中文 |
 | 管理员配置的壁纸图片、视频或随机图片接口 | 自定义地址默认为空；PC 与手机默认加载主题内置的 `default-wallpaper.webp`。填写地址或选择附件后加载相应资源；附件失败时尝试所填地址或内置壁纸 | 请求地址、查询参数及常规网络信息；主题不额外附加邮箱或邮箱哈希。内置壁纸从本站主题资源路径加载 | 在「全站外观 → 背景壁纸」清空 PC / 移动端地址及附件以恢复内置壁纸，或改用本站附件 |
 | 心知天气（`api.seniverse.com/v3/weather/now.json`） | 文章列表、归档等页面加载了已启用的天气组件且 API Key 非空时，请求当前天气；进入组件时获取，此后每 10 分钟刷新。密钥默认留空，未配置时不请求 | URL 中包含天气 API Key、管理员填写的城市或位置字符串、语言 `zh-Hans`、温度单位 `c`，以及常规网络信息。主题不调用浏览器定位。天气 Key 随前端配置及请求 URL 公开，应使用服务方允许用于浏览器端的查询 Key | 在「文章设置 → 文章列表侧栏管理」移除「实时天气」组件，或清空其 API Key |
 | 一言：UApi（`uapis.cn/api/v1/saying`）或管理员填写的接口 | 首屏标题和首页侧栏「此刻」分别通过「使用一言」开关启用，两处默认关闭。首屏每轮请求三条一言；侧栏在启用并加载组件时请求 | 接口 URL、查询参数及常规网络信息；不附加邮箱或邮箱哈希；请求省略凭据并不发送 Referrer | 分别关闭「基础配置 → 首屏标题」及首页「此刻」组件中的「使用一言」，或清空接口地址 |
@@ -460,7 +460,7 @@ npm run build
 npm run verify:release
 ```
 
-构建后，项目根目录会生成或覆盖 `theme-nuonuo-1.0.4.zip`，可直接上传 Halo 安装。包内包含模板、编译资源、配置、许可声明及构建信息 `BUILD_INFO.json`。
+构建后，项目根目录会生成或覆盖 `theme-nuonuo-1.0.5.zip`，可直接上传 Halo 安装。包内包含模板、编译资源、配置、许可声明及构建信息 `BUILD_INFO.json`。
 
 💡 `node_modules/` 是本地依赖，`dist/` 是构建结果，均不提交到 Git；开发时修改源码，再重新构建安装包。更多命令见[构建文档](docs/BUILDING.md)。
 

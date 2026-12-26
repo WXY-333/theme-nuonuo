@@ -808,11 +808,88 @@ async function runTranslation() {
   await until("!!document.querySelector('.article-detail-modal')");
   await evaluate("document.querySelector('.language-trigger').click()");
   await until("!!document.querySelector('.language-panel')");
-  await evaluate("document.querySelector('.language-options button').click()");
-  await until(
-    "!document.querySelector('.article-detail-modal') || !document.querySelector('.language-panel')",
+  await evaluate(
+    "window.__sourceResetMarker = document.querySelector('.article-detail-modal');document.querySelector('.language-options button').click()",
   );
+  await until(
+    "document.documentElement.lang === 'zh-CN' && localStorage.getItem('nuonuo.translation.language') === 'original'",
+  );
+  await pause(200);
+  assert.equal(
+    await evaluate(
+      "document.querySelector('.article-detail-modal') === window.__sourceResetMarker",
+    ),
+    true,
+    'Restoring original keeps the mounted article dialog',
+  );
+  assert.equal(
+    await evaluate("document.getElementById('translation-fixture')?.textContent"),
+    '你好，世界',
+  );
+  assert.equal(
+    await evaluate("document.getElementById('dynamic-translation')?.textContent"),
+    '后来加载的新文字',
+  );
+
   await until("!!document.querySelector('.language-trigger')");
+  for (const width of [1440, 390]) {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height: 1000,
+      deviceScaleFactor: 1,
+      mobile: width < 768,
+    });
+    await send('Page.navigate', { url: origin + '/?translationTest=1' });
+    await until("!!document.querySelector('.language-trigger')");
+    await evaluate(
+      "if (!document.querySelector('.language-panel')) document.querySelector('.language-trigger').click()",
+    );
+    await until("!!document.querySelector('.language-options button[lang=en]')");
+    await evaluate("document.querySelector('.language-options button[lang=en]').click()");
+    await until(
+      "!document.querySelector('.language-spinner') && localStorage.getItem('nuonuo.translation.language') === 'english'",
+    );
+    await pause(500);
+    const top = await evaluate(
+      "(()=>{const e=document.querySelector('.theme main.scroll');e.scrollTop=600;window.__positionReloadMarker=true;return e.scrollTop;})()",
+    );
+    assert.ok(top > 100, 'Test page has reading scroll room');
+    await evaluate(
+      "if (!document.querySelector('.language-panel')) document.querySelector('.language-trigger').click()",
+    );
+    await until("!!document.querySelector('.language-options button[lang=zh-CN]')");
+    await evaluate("document.querySelector('.language-options button[lang=zh-CN]').click()");
+    await until(
+      "localStorage.getItem('nuonuo.translation.language') === 'original' && document.documentElement.lang === 'zh-CN'",
+    );
+    await pause(200);
+    assert.equal(
+      await evaluate('window.__positionReloadMarker'),
+      true,
+      'Restoring source text does not reload',
+    );
+    await until(`Math.abs(document.querySelector('.theme main.scroll').scrollTop - ${top}) < 2`);
+    assert.equal(await evaluate("localStorage.getItem('nuonuo.translation.language')"), 'original');
+    await evaluate(
+      "window.__originalClickMarker=true;if (!document.querySelector('.language-panel')) document.querySelector('.language-trigger').click()",
+    );
+    await until("!!document.querySelector('.language-options button[lang=zh-CN]')");
+    await evaluate("document.querySelector('.language-options button[lang=zh-CN]').click()");
+    await pause(200);
+    assert.equal(
+      await evaluate('window.__originalClickMarker'),
+      true,
+      'Selecting original twice does not reload',
+    );
+    assert.ok(
+      await evaluate(
+        `Math.abs(document.querySelector('.theme main.scroll').scrollTop - ${top}) < 2`,
+      ),
+    );
+    await evaluate(
+      "document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))",
+    );
+  }
   translationMode = 'failure';
   await evaluate("document.querySelector('.language-trigger').click()");
   await until("!!document.querySelector('.language-options button[lang=ja]')");
@@ -850,7 +927,7 @@ async function runTranslation() {
   await evaluate("localStorage.setItem('nuonuo.translation.language', 'original')");
   assert.deepEqual(errors, []);
   console.log(
-    'PASS: desktop/mobile language menu, lazy translation, excluded input/code, dynamic content, React navigation, restore and failure handling.',
+    'PASS: desktop/mobile language menu, lazy translation, excluded input/code, dynamic content, React navigation, source reset without reload, reading position and failure handling.',
   );
 }
 async function runHalo228() {

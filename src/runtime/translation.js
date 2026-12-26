@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import { saveTranslationPosition, restoreTranslationPosition } from './translation-position.js';
 const preferenceKey = 'nuonuo.translation.language';
 const fallbackKey = 'nuonuo.translation.fallback';
 const fallbackParameter = 'nuonuo-translation';
@@ -20,6 +21,18 @@ export function createPageTranslator({
   let loading, engine, timer;
   let failed = false;
   let generation = 0;
+  let active = false;
+  const pendingRequests = new Set();
+  const cancelRequests = () => {
+    for (const request of pendingRequests) {
+      try {
+        request.abort();
+      } catch {
+        /* Late callbacks are also guarded below. */
+      }
+    }
+    pendingRequests.clear();
+  };
   const listeners = new Set();
   const memory = new Map();
   const read = (key) => {
@@ -46,8 +59,11 @@ export function createPageTranslator({
   const fail = () => {
     if (failed || snapshot.language === 'original') return;
     const language = snapshot.language;
+    if (engine) saveTranslationPosition(browser());
     failed = true;
+    active = false;
     generation++;
+    cancelRequests();
     clearTimeout(timer);
     const saved = write(preferenceKey, 'original');
     let sessionSaved = false;
@@ -79,6 +95,48 @@ export function createPageTranslator({
       loading = load()
         .then((instance) => {
           engine = instance;
+          // Guard only this translation engine, leaving the site's other requests untouched.
+          const execute = engine.execute;
+          engine.execute = function (...args) {
+            if (!active) return '';
+            return execute.apply(this, args);
+          };
+          const send = engine.request.send;
+          engine.request.send = function (
+            url,
+            data,
+            extra,
+            success,
+            method,
+            async,
+            headers,
+            failure,
+            log,
+          ) {
+            if (!active) return;
+            const epoch = generation;
+            let request;
+            const guard =
+              (callback) =>
+              (...args) => {
+                pendingRequests.delete(request);
+                if (active && epoch === generation) return callback?.(...args);
+              };
+            request = send.call(
+              this,
+              url,
+              data,
+              extra,
+              guard(success),
+              method,
+              async,
+              headers,
+              guard(failure),
+              log,
+            );
+            if (request && request.readyState !== 4) pendingRequests.add(request);
+            return request;
+          };
           engine.selectLanguageTag.show = false;
           engine.service.use('client.edge');
           // Namespace the library's target and text cache; tolerate blocked localStorage.
@@ -117,21 +175,38 @@ export function createPageTranslator({
       generation++;
       clearTimeout(timer);
       write(preferenceKey, 'original');
-      const needsReload = engine || snapshot.busy || snapshot.language !== 'original';
+      active = false;
+      cancelRequests();
+      const needsRestore = snapshot.busy || snapshot.language !== 'original';
+      if (needsRestore && engine) {
+        // Restore saved source text on the existing nodes; do not recreate React's DOM.
+        saveTranslationPosition(browser());
+        try {
+          if (engine.node && !engine.node.data) engine.node.data = new Map();
+          engine.reset({ selectLanguageRefreshRender: false, notTranslateTip: false });
+          engine.listener.use = false;
+          engine.to = 'chinese_simplified';
+          engine.storage.set('to', 'chinese_simplified');
+          browser().document.documentElement.lang = 'zh-CN';
+          restoreTranslationPosition(browser());
+        } catch {
+          // Keep a full reload only as a recovery path if the library cannot restore its nodes.
+          browser().location.reload();
+          return;
+        }
+      }
       try {
         browser().sessionStorage.removeItem(fallbackKey);
       } catch {
         /* Optional storage. */
       }
       publish({ language: 'original', busy: false, error: '', retryLanguage: '' });
-      if (needsReload) {
-        // A fresh document also cancels in-flight translations and restores React's original text.
-        browser().location.reload();
-      }
       return;
     }
     if (snapshot.busy) return;
     const request = ++generation;
+    cancelRequests();
+    active = true;
     failed = false;
     try {
       browser().sessionStorage.removeItem(fallbackKey);
@@ -170,6 +245,7 @@ export function createPageTranslator({
     },
     select,
     restore: (defaultLanguage = 'original') => {
+      restoreTranslationPosition(browser());
       let fallback;
       try {
         fallback = browser().sessionStorage.getItem(fallbackKey);

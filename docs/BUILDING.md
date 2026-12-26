@@ -40,7 +40,7 @@ dist/theme-nuonuo/                 Halo 安装目录
   BUILD_INFO.json                 源码指纹、依赖与输出文件校验值
   LICENSE、THIRD_PARTY_NOTICES.md
   licenses/
-theme-nuonuo-1.0.4.zip             项目根目录，当前版本安装包
+theme-nuonuo-1.0.5.zip             项目根目录，当前版本安装包
 ```
 
 构建输入为 `src/`、`templates/`、配置文件和锁定依赖。修改源码后重新构建，`dist/` 中的文件会被覆盖。`node_modules/`、构建缓存与 `dist/` 已被 Git 忽略，无需提交；安装包由 `dist/theme-nuonuo/` 的内容生成。

@@ -32,7 +32,15 @@ function fixture({ blocked = false, load, timeout } = {}) {
         storage.set(key, value);
       },
     },
-    document: { querySelector: () => root, documentElement: { lang: 'zh-CN' } },
+    addEventListener() {},
+    removeEventListener() {},
+    setTimeout,
+    clearTimeout,
+    scrollTo() {},
+    document: {
+      querySelector: (selector) => (selector === '.theme' ? root : null),
+      documentElement: { lang: 'zh-CN' },
+    },
     location: {
       href: 'https://example.test/article?language=zh-CN#part',
       reload: () => calls.push('reload'),
@@ -46,6 +54,9 @@ function fixture({ blocked = false, load, timeout } = {}) {
     selectLanguageTag: { show: true },
     service: { use: (name) => calls.push(name) },
     storage: {},
+    execute: () => calls.push('execute'),
+    request: { send: () => ({ abort: () => calls.push('abort'), readyState: 1 }) },
+    reset: () => calls.push('reset'),
     language: { setLocal: (name) => calls.push(name) },
     ignore: { tag: [], class: [] },
     lifecycle: { execute: { translateNetworkAfter: [], renderFinish: [] } },
@@ -97,7 +108,9 @@ test('a visitor choice initializes one scoped engine and remembers it separately
   assert.equal(f.loads(), 1);
   await f.translator.select('original');
   assert.equal(f.storage.get('nuonuo.translation.language'), 'original');
-  assert.ok(f.calls.includes('reload'));
+  assert.ok(f.calls.includes('reset'));
+  assert.ok(!f.calls.includes('reload'));
+  assert.equal(f.browser.document.documentElement.lang, 'zh-CN');
 });
 
 test('translation still works when the visitor blocks browser storage', async () => {
@@ -197,4 +210,51 @@ test('fallback still prevents a reload loop when both browser storage APIs are b
   const previousLoads = f.loads();
   await f.translator.restore('english');
   assert.equal(f.loads(), previousLoads);
+});
+
+test('returning to source cancels pending work and ignores late callbacks even after translating again', async () => {
+  const f = fixture();
+  const callbacks = [];
+  f.engine.request.send = (url, data, extra, success, method, async, headers, failure) => {
+    callbacks.push({ success, failure });
+    return { readyState: 1, abort: () => f.calls.push('abort') };
+  };
+  await f.translator.select('english');
+  const received = [];
+  f.engine.request.send(
+    '/translation',
+    '',
+    {},
+    () => received.push('stale'),
+    'post',
+    true,
+    {},
+    () => received.push('stale error'),
+  );
+  await f.translator.select('original');
+  assert.ok(f.calls.includes('abort'));
+  assert.equal(f.engine.to, 'chinese_simplified');
+  f.engine.execute();
+  assert.ok(!f.calls.includes('execute'));
+  callbacks[0].success();
+  callbacks[0].failure();
+  assert.deepEqual(received, []);
+  await f.translator.select('english');
+  callbacks[0].success();
+  assert.deepEqual(received, []);
+  f.engine.request.send('/translation', '', {}, () => received.push('current'), 'post', true, {});
+  callbacks[1].success();
+  assert.deepEqual(received, ['current']);
+  assert.ok(!f.calls.includes('reload'));
+});
+
+test('an exceptional reset failure keeps the source-text reload recovery', async () => {
+  const f = fixture();
+  await f.translator.select('english');
+  f.engine.reset = () => {
+    throw Error('broken library state');
+  };
+  await f.translator.select('original');
+  assert.ok(f.calls.includes('reload'));
+  assert.equal(f.storage.get('nuonuo.translation.language'), 'original');
 });
