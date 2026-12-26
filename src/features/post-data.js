@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import { contentLanguage, withContentLanguage } from '../runtime/site.js';
 // Bounded public queries, shared only in memory for this browser tab.
 const cache = new Map();
 const pending = new Map();
@@ -7,7 +8,14 @@ const MAX_ENTRIES = 24;
 const endpoint = '/apis/api.content.halo.run/v1alpha1/posts';
 const integer = (value, fallback, maximum) =>
   Math.min(maximum, Math.max(1, Math.floor(Number(value) || fallback)));
-export function postQuery({ page = 1, size = 12, categoryName = '', month, year } = {}) {
+export function postQuery({
+  page = 1,
+  size = 12,
+  categoryName = '',
+  month,
+  year,
+  language = contentLanguage(),
+} = {}) {
   const params = new URLSearchParams({
     page: String(integer(page, 1, 100000)),
     size: String(integer(size, 12, 100)),
@@ -16,7 +24,7 @@ export function postQuery({ page = 1, size = 12, categoryName = '', month, year 
   if (categoryName) fields.push(`spec.categories=${categoryName}`);
   params.set('fieldSelector', fields.join(','));
   params.append('sort', 'spec.pinned,desc');
-  params.append('sort', 'spec.priority,desc');
+  params.append('sort', 'spec.pinnedPriority,desc');
   params.append('sort', 'spec.publishTime,desc');
   params.append('sort', 'metadata.name,asc');
   if (year && month)
@@ -24,7 +32,10 @@ export function postQuery({ page = 1, size = 12, categoryName = '', month, year 
       'labelSelector',
       `content.halo.run/archive-year=${year},content.halo.run/archive-month=${String(month).padStart(2, '0')}`,
     );
-  return `${endpoint}?${params}`;
+  return withContentLanguage(`${endpoint}?${params}`, language);
+}
+export function postNavigationQuery(name, language = contentLanguage()) {
+  return withContentLanguage(`${endpoint}/${encodeURIComponent(name)}/navigation`, language);
 }
 export function normalizePostPage(data, maximum = 100) {
   const size = integer(data?.size, 12, maximum),
@@ -111,6 +122,7 @@ export function fetchPostPage(options = {}, { signal } = {}) {
 export function createUsePostPage(React) {
   return function usePostPage(options, { enabled = true, initial = null } = {}) {
     const key = postQuery(options);
+    const initialKey = React.useRef(key);
     const [retry, setRetry] = React.useState(0);
     const [state, setState] = React.useState(() => ({
       key,
@@ -121,6 +133,7 @@ export function createUsePostPage(React) {
       if (!enabled) return;
       if (
         !retry &&
+        key === initialKey.current &&
         initial &&
         initial.page === options.page &&
         initial.size === options.size &&
@@ -175,15 +188,15 @@ export function createUsePostPage(React) {
 }
 export function createUsePostNavigation(React) {
   return function usePostNavigation(name, enabled = true) {
+    const key = postNavigationQuery(name);
     const [state, setState] = React.useState({
-      name: '',
+      key: '',
       previous: null,
       next: null,
     });
     React.useEffect(() => {
       if (!name || !enabled) return;
       const controller = new AbortController();
-      const key = `${endpoint}/${encodeURIComponent(name)}/navigation`;
       const summary = (post) => {
         if (!post) return null;
         const { content, ...value } = post;
@@ -192,7 +205,7 @@ export function createUsePostNavigation(React) {
       query(
         key,
         (data) => ({
-          name,
+          key,
           previous: summary(data.previous),
           next: summary(data.next),
         }),
@@ -203,8 +216,8 @@ export function createUsePostNavigation(React) {
         })
         .catch(() => {});
       return () => controller.abort();
-    }, [name, enabled]);
-    return state.name === name
+    }, [key, enabled]);
+    return enabled && state.key === key
       ? state
       : {
           previous: null,

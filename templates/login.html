@@ -59,11 +59,7 @@
           <div class="lumen-auth-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="lumen-auth-paw-trail" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="lumen-auth-brand">
-            <span class="lumen-auth-logo">
-              <img th:if="${not #strings.isEmpty(site.logo)}" th:src="${site.logo}" th:alt="${site.title}" />
-              <img th:if="${#strings.isEmpty(site.logo) and not #strings.isEmpty(site.favicon)}" th:src="${site.favicon}" th:alt="${site.title}" />
-              <b th:if="${#strings.isEmpty(site.logo) and #strings.isEmpty(site.favicon)}" th:text="${#strings.substring(site.title, 0, 1)}">S</b>
-            </span>
+            <span class="lumen-auth-logo" th:insert="~{modules/site-logo :: logo}"></span>
             <span><strong th:text="${site.title}">Serenity-Lumen</strong><small>保持好奇，持续记录</small></span>
           </div>
           <div class="lumen-auth-intro-copy">

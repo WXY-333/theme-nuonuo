@@ -6,6 +6,7 @@ import {
 } from '../features/gallery-groups.js';
 import { fetchHaloPage, mountPageCommentSources } from '../runtime/navigation.js';
 import { normalizeCollections } from '../runtime/collections.js';
+import { contentLanguage, siteLogoUrl } from '../runtime/site.js';
 import { plainText, normalizePost, readPostPaging, mapPagePosts } from '../runtime/posts.js';
 /*
  * Nuonuo editable application source.
@@ -134,6 +135,7 @@ import { themeAssetUrl } from '../features/theme-assets.js';
 import { createUseHeroQuotes } from '../features/hero-quotes.js';
 import { socialLinksFor } from '../features/social-email.js';
 import { openHeaderSearch } from '../features/header-search.js';
+import { LanguageSwitcher } from '../features/language-switcher.jsx';
 import { createUseCommentAvatar } from '../features/comment-avatar.js';
 import { createUseBangumis, createBangumiControls } from '../features/bangumi-library.js';
 import { createUseFootprints, createFootprintMap } from '../features/footprints.js';
@@ -200,6 +202,7 @@ function orderedComponents(n, r, u = !0) {
 let haloBootstrap = typeof window > 'u' ? void 0 : window.__SERENITY_HALO__;
 const isHalo = !!haloBootstrap;
 const siteInfo = haloBootstrap?.site;
+const SiteDarkMode = React.createContext(false);
 const authInfo = haloBootstrap?.auth ?? {
   authenticated: !1,
   username: '',
@@ -12271,7 +12274,7 @@ function HomePage({ runtime: runtime }) {
   const titleLine2 = heroConfig?.titleLine2?.trim() || '慢慢写回来';
   const signature = themeConfig?.siteSignature?.trim() || siteInfo?.title?.trim() || '';
   const authorName = siteInfo?.title?.trim() || (isHalo ? '' : 'Wangxinyang');
-  const avatarUrl = siteInfo?.logo?.trim() || '';
+  const avatarUrl = siteLogoUrl(siteInfo, React.useContext(SiteDarkMode));
   const subtitle =
     siteInfo?.subtitle?.trim() || (isHalo ? '' : '收下旧日的光，也认真写此刻的生活。');
   const nowText =
@@ -12754,8 +12757,11 @@ function Vj(n = '') {
         ),
       ),
     );
-    const explicitWidth = [table.style.width, table.style.minWidth, table.getAttribute('width')]
-      .map((value) => (/^\d+(?:\.\d+)?(?:px)?$/.test(value || '') ? parseFloat(value) : 0));
+    const explicitWidth = [
+      table.style.width,
+      table.style.minWidth,
+      table.getAttribute('width'),
+    ].map((value) => (/^\d+(?:\.\d+)?(?:px)?$/.test(value || '') ? parseFloat(value) : 0));
     table.style.minWidth = `${Math.max(640, editorWidth, ...explicitWidth)}px`;
     table.style.tableLayout = 'auto';
     const parent = table.parentElement;
@@ -13571,6 +13577,7 @@ function useMemoryCarousel({
   }, [active, index, interval, itemCount, setIndex]);
 }
 function SiteHeader({
+  hideLoginButton = false,
   avatar: avatar,
   auth: auth,
   dark: dark,
@@ -13589,7 +13596,7 @@ function SiteHeader({
     avatar: '',
   });
   React.useEffect(() => {
-    if (!isHalo) {
+    if (!isHalo || hideLoginButton) {
       h(!1);
       return;
     }
@@ -13632,7 +13639,7 @@ function SiteHeader({
         R.signal.aborted || h(!1);
       });
     return () => R.abort();
-  }, [auth.authenticated, auth.username]);
+  }, [auth.authenticated, auth.username, hideLoginButton]);
   const B = () => {
     b || window.location.assign('/console/dashboard');
   };
@@ -13682,26 +13689,32 @@ function SiteHeader({
             placeholder={'搜索博文 / 标签...'}
           />
         </form>
-        <button
-          className={`round account-entry${_.authenticated ? ' is-authenticated' : ''}${b ? ' is-checking' : ''}`}
-          type={'button'}
-          onClick={B}
-          aria-label={_.authenticated ? '进入管理后台' : '登录'}
-          title={_.authenticated ? _.displayName || _.username : '登录'}
-          disabled={b}
-        >
-          {_.authenticated ? (
-            _.avatar ? (
-              <img src={_.avatar} alt={''} referrerPolicy={'no-referrer'} />
+        <LanguageSwitcher
+          enabled={themeConfig?.headerBrand?.languageSwitcherEnabled === true}
+          defaultLanguage={themeConfig?.headerBrand?.languageSwitcherDefault || 'original'}
+        />
+        {!hideLoginButton ? (
+          <button
+            className={`round account-entry${_.authenticated ? ' is-authenticated' : ''}${b ? ' is-checking' : ''}`}
+            type={'button'}
+            onClick={B}
+            aria-label={_.authenticated ? '进入管理后台' : '登录'}
+            title={_.authenticated ? _.displayName || _.username : '登录'}
+            disabled={b}
+          >
+            {_.authenticated ? (
+              _.avatar ? (
+                <img src={_.avatar} alt={''} referrerPolicy={'no-referrer'} />
+              ) : (
+                <UserRoundIcon size={17} />
+              )
+            ) : b ? (
+              <LoaderCircleIcon size={16} />
             ) : (
-              <UserRoundIcon size={17} />
-            )
-          ) : b ? (
-            <LoaderCircleIcon size={16} />
-          ) : (
-            <LogInIcon size={17} />
-          )}
-        </button>
+              <LogInIcon size={17} />
+            )}
+          </button>
+        ) : null}
         <span
           className={'theme-roaming-anchor'}
           data-theme-roaming-anchor={!0}
@@ -14136,7 +14149,7 @@ function ThemeApp() {
   const G = fe?.title?.trim() || 'Wangxinyang';
   const _e = fe?.subtitle?.trim() || '保持好奇，持续记录';
   const ye = fe?.badge?.trim() || 'PRO · 心语';
-  const Je = siteInfo?.logo?.trim() || '';
+  const Je = siteLogoUrl(siteInfo, darkMode);
   const Qe = {
     compact: 0.94,
     standard: 1,
@@ -14212,6 +14225,11 @@ function ThemeApp() {
         const result = await fetchHaloPage(ce, st.signal);
         if (pageRequestRef.current !== st) return;
         const bootstrap = result.bootstrap;
+        // Site text and settings are initialized together; reload when changing content language.
+        if (bootstrap.site?.language && bootstrap.site.language !== contentLanguage()) {
+          window.location.assign(result.url.href);
+          return;
+        }
         const nextPosts = bootstrap.route === 'post' ? null : mapPagePosts(bootstrap, currentPosts);
         const parsed = routeFromBootstrap(bootstrap, nextPosts ?? currentPosts, result.url);
         const target =
@@ -14507,18 +14525,12 @@ function ThemeApp() {
     momentsActiveMonthRef: momentsActiveMonthRef,
   };
   return (
-    <div className={`theme page-background-${darkMode ? 'dark' : 'light'} motion-${ja}`} style={kt}>
-      <SerenityWallpaper
-        config={
-          (themeConfig?.wallpaperMedia?.realNode ?? themeConfig?.wallpaperMedia) || {
-            pcUrl: themeConfig?.wallpaperPc,
-            mobileUrl: themeConfig?.wallpaperMobile,
-          }
-        }
-      />
-      <div className={'frame'}>
+    <SiteDarkMode.Provider value={darkMode}>
+      <div
+        className={`theme page-background-${darkMode ? 'dark' : 'light'} motion-${ja}`}
+        style={kt}
+      >
         <SerenityWallpaper
-          inner={true}
           config={
             (themeConfig?.wallpaperMedia?.realNode ?? themeConfig?.wallpaperMedia) || {
               pcUrl: themeConfig?.wallpaperPc,
@@ -14526,116 +14538,128 @@ function ThemeApp() {
             }
           }
         />
-        <span className={'corner tl'} />
-        <span className={'corner tr'} />
-        <span className={'corner bl'} />
-        <span className={'corner br'} />
-        <SiteHeader
-          avatar={Je}
-          auth={authInfo}
-          dark={darkMode}
-          siteTitle={G}
-          siteSubtitle={_e}
-          siteBadge={ye}
-          onHome={() => navigate('home')}
-          onToggleTheme={toggleTheme}
-        />
-        <aside className={'rail panel is-visible'} aria-label={'主导航'}>
-          {navigationItems.map(
-            ({
-              id: id,
-              label: label,
-              icon: icon,
-              iconClass: iconClass,
-              target: target,
-              href: href,
-              openTarget: openTarget,
-              children: children,
-            }) => {
-              const oa = !!children?.length;
-              const Ea = $?.id === id;
-              return (
-                <div
-                  key={id}
-                  className={'rail-item'}
-                  onMouseEnter={() => oa && vn(id)}
-                  onMouseLeave={oa ? Lr : void 0}
-                >
-                  {Ea ? (
-                    <div
-                      className={'secondary-rail panel demo-secondary-popover'}
-                      aria-label={`${label}子导航`}
-                      onMouseEnter={() => vn(id)}
-                      onMouseLeave={Lr}
-                    >
-                      {children?.map((Wt) => {
-                        const Ys = Wt.icon;
-                        const $o = F(Wt.href) || Wt.target === De;
-                        const Ur = Wt.label;
-                        const vl = Wt.description;
-                        return (
-                          <button
-                            key={Wt.id}
-                            className={$o ? 'active' : ''}
-                            type={'button'}
-                            onClick={() => {
-                              vn(null);
-                              openNavigationItem(Wt);
-                            }}
-                          >
-                            <ThemeIcon spec={Wt.iconClass} fallback={Ys} size={15} />
-                            <span>{Ur}</span>
-                            {vl ? <small>{vl}</small> : null}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
-                  <button
-                    className={`rail-primary ${oa ? 'has-children' : ''} ${ke.id === id ? 'active' : ''}`}
-                    onClick={() =>
-                      openNavigationItem({
-                        id: id,
-                        label: label,
-                        icon: icon,
-                        iconClass: iconClass,
-                        target: target,
-                        href: href,
-                        openTarget: openTarget,
-                        children: children,
-                      })
-                    }
-                    aria-label={label}
+        <div className={'frame'}>
+          <SerenityWallpaper
+            inner={true}
+            config={
+              (themeConfig?.wallpaperMedia?.realNode ?? themeConfig?.wallpaperMedia) || {
+                pcUrl: themeConfig?.wallpaperPc,
+                mobileUrl: themeConfig?.wallpaperMobile,
+              }
+            }
+          />
+          <span className={'corner tl'} />
+          <span className={'corner tr'} />
+          <span className={'corner bl'} />
+          <span className={'corner br'} />
+          <SiteHeader
+            hideLoginButton={themeConfig?.headerBrand?.hideLoginButton === true}
+            avatar={Je}
+            auth={authInfo}
+            dark={darkMode}
+            siteTitle={G}
+            siteSubtitle={_e}
+            siteBadge={ye}
+            onHome={() => navigate('home')}
+            onToggleTheme={toggleTheme}
+          />
+          <aside className={'rail panel is-visible'} aria-label={'主导航'}>
+            {navigationItems.map(
+              ({
+                id: id,
+                label: label,
+                icon: icon,
+                iconClass: iconClass,
+                target: target,
+                href: href,
+                openTarget: openTarget,
+                children: children,
+              }) => {
+                const oa = !!children?.length;
+                const Ea = $?.id === id;
+                return (
+                  <div
+                    key={id}
+                    className={'rail-item'}
+                    onMouseEnter={() => oa && vn(id)}
+                    onMouseLeave={oa ? Lr : void 0}
                   >
-                    <ThemeIcon spec={iconClass} fallback={icon} size={18} />
-                    <span>{label}</span>
-                    {oa ? (
-                      <ChevronUpIcon
-                        className={`rail-child-indicator ${Ea ? 'is-open' : ''}`}
-                        size={11}
-                      />
+                    {Ea ? (
+                      <div
+                        className={'secondary-rail panel demo-secondary-popover'}
+                        aria-label={`${label}子导航`}
+                        onMouseEnter={() => vn(id)}
+                        onMouseLeave={Lr}
+                      >
+                        {children?.map((Wt) => {
+                          const Ys = Wt.icon;
+                          const $o = F(Wt.href) || Wt.target === De;
+                          const Ur = Wt.label;
+                          const vl = Wt.description;
+                          return (
+                            <button
+                              key={Wt.id}
+                              className={$o ? 'active' : ''}
+                              type={'button'}
+                              onClick={() => {
+                                vn(null);
+                                openNavigationItem(Wt);
+                              }}
+                            >
+                              <ThemeIcon spec={Wt.iconClass} fallback={Ys} size={15} />
+                              <span>{Ur}</span>
+                              {vl ? <small>{vl}</small> : null}
+                            </button>
+                          );
+                        })}
+                      </div>
                     ) : null}
-                  </button>
-                </div>
-              );
-            },
-          )}
-        </aside>
-        <main className={'scroll'} ref={pageScrollRef} onClick={() => setHoveredMenu(null)}>
-          <PageTransition
-            className={'page-viewport'}
-            direction={pageDirection}
-            motionLevel={ja}
-            sliceKey={backgroundViewKey}
-            viewportRef={viewportRef}
-          >
-            <PageView key={backgroundViewKey} runtime={runtime} />
-          </PageTransition>
-          <SiteFooter />
-        </main>
-        {selectedPost ? <ArticleDialog runtime={runtime} /> : null}
+                    <button
+                      className={`rail-primary ${oa ? 'has-children' : ''} ${ke.id === id ? 'active' : ''}`}
+                      onClick={() =>
+                        openNavigationItem({
+                          id: id,
+                          label: label,
+                          icon: icon,
+                          iconClass: iconClass,
+                          target: target,
+                          href: href,
+                          openTarget: openTarget,
+                          children: children,
+                        })
+                      }
+                      aria-label={label}
+                    >
+                      <ThemeIcon spec={iconClass} fallback={icon} size={18} />
+                      <span>{label}</span>
+                      {oa ? (
+                        <ChevronUpIcon
+                          className={`rail-child-indicator ${Ea ? 'is-open' : ''}`}
+                          size={11}
+                        />
+                      ) : null}
+                    </button>
+                  </div>
+                );
+              },
+            )}
+          </aside>
+          <main className={'scroll'} ref={pageScrollRef} onClick={() => setHoveredMenu(null)}>
+            <PageTransition
+              className={'page-viewport'}
+              direction={pageDirection}
+              motionLevel={ja}
+              sliceKey={backgroundViewKey}
+              viewportRef={viewportRef}
+            >
+              <PageView key={backgroundViewKey} runtime={runtime} />
+            </PageTransition>
+            <SiteFooter />
+          </main>
+          {selectedPost ? <ArticleDialog runtime={runtime} /> : null}
+        </div>
       </div>
-    </div>
+    </SiteDarkMode.Provider>
   );
 }
 export default ThemeApp;

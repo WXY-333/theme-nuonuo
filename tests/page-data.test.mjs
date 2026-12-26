@@ -4,7 +4,10 @@ globalThis.DOMParser = testWindow.DOMParser;
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const source = readFileSync(new URL('../src/features/post-data.js', import.meta.url), 'utf8');
+const source = readFileSync(
+  new URL('../src/features/post-data.js', import.meta.url),
+  'utf8',
+).replace('../runtime/site.js', new URL('../src/runtime/site.js', import.meta.url).href);
 let sequence = 0;
 const fresh = () =>
   import(
@@ -47,10 +50,38 @@ test('post requests have hard bounds, stable sorting and a month/category filter
   );
   assert.deepEqual(url.searchParams.getAll('sort'), [
     'spec.pinned,desc',
-    'spec.priority,desc',
+    'spec.pinnedPriority,desc',
     'spec.publishTime,desc',
     'metadata.name,asc',
   ]);
+});
+
+test('translated post pages and pending requests never share a cache entry across languages', async () => {
+  const { fetchPostPage } = await fresh();
+  const calls = [];
+  globalThis.fetch = async (input) => {
+    const language = new URL(input, 'https://example.test').searchParams.get('language');
+    calls.push(language);
+    return response({
+      ...page(),
+      items: [{ metadata: { name: 'same-post' }, spec: { title: language } }],
+    });
+  };
+  const [english, chinese] = await Promise.all([
+    fetchPostPage({ language: 'en' }),
+    fetchPostPage({ language: 'zh-CN' }),
+  ]);
+  assert.equal(english.items[0].spec.title, 'en');
+  assert.equal(chinese.items[0].spec.title, 'zh-CN');
+  assert.equal((await fetchPostPage({ language: 'en' })).items[0].spec.title, 'en');
+  assert.deepEqual(calls, ['en', 'zh-CN']);
+});
+
+test('post navigation includes the selected language and encodes the complete resource name', async () => {
+  const { postNavigationQuery } = await fresh();
+  const url = new URL(postNavigationQuery('post/a?#', 'en'), 'https://example.test');
+  assert.equal(url.pathname, '/apis/api.content.halo.run/v1alpha1/posts/post%2Fa%3F%23/navigation');
+  assert.equal(url.searchParams.get('language'), 'en');
 });
 
 test('1002 articles remain reachable across pages without retaining article bodies', async () => {

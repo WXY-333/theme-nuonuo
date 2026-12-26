@@ -1,0 +1,11 @@
+<!doctype html>
+<html xmlns:th="https://www.thymeleaf.org">
+  <th:block th:fragment="logo" th:with="lightLogo=${not #strings.isEmpty(site.logo) ? site.logo : site.darkLogo}, darkLogo=${not #strings.isEmpty(site.darkLogo) ? site.darkLogo : lightLogo}">
+    <th:block th:if="${not #strings.isEmpty(lightLogo)}">
+      <img class="site-logo-light" th:src="${lightLogo}" th:alt="${site.title}" />
+      <img class="site-logo-dark" th:src="${darkLogo}" th:alt="${site.title}" />
+    </th:block>
+    <img th:if="${#strings.isEmpty(lightLogo) and not #strings.isEmpty(site.favicon)}" th:src="${site.favicon}" th:alt="${site.title}" />
+    <b th:if="${#strings.isEmpty(lightLogo) and #strings.isEmpty(site.favicon)}" th:text="${#strings.isEmpty(site.title) ? 'N' : #strings.substring(site.title, 0, 1)}">N</b>
+  </th:block>
+</html>

@@ -1,6 +1,6 @@
 {
   "name": "theme-nuonuo",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",
@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "7.3.1",
+    "i18n-jsautotranslate": "4.0.0",
     "json5": "2.2.3",
     "lucide-react": "0.577.0",
     "motion": "12.23.24",

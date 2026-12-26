@@ -41,6 +41,7 @@ Copyright (c) 2026 Fonticons, Inc.（https://fontawesome.com），保留字体�
 | Lucide React | 0.577.0 | 图标组件工厂；`src/components/icons.jsx` 保留现有 SVG 节点数据，节点数据历史版本不作推定 | ISC；源自 Feather 的部分保留 Cole Bemis 的 MIT 声明，见 [lucide-LICENSE.txt](licenses/lucide-LICENSE.txt) |
 | Motion / Framer Motion / Motion DOM / Motion Utils | 12.23.24 / 12.43.0 / 12.43.0 / 12.39.0，均由锁文件固定 | 页面动效及按需加载的动画功能 | MIT；见 [Motion](licenses/motion-LICENSE.txt)、[Framer Motion](licenses/framer-motion-LICENSE.txt)、[Motion DOM](licenses/motion-dom-LICENSE.txt)、[Motion Utils](licenses/motion-utils-LICENSE.txt) |
 | JSON5 | 2.2.3 | 解析 Halo 页面内联数据 | MIT；见 [json5-LICENSE.txt](licenses/json5-LICENSE.txt) |
+| i18n-jsautotranslate / translate.js | 4.0.0 | On-demand browser page translation | MIT; [translate-LICENSE.txt](licenses/translate-LICENSE.txt) |
 | Tailwind CSS | 4.1.18 | 从源码中的类名及明确的候选清单生成工具样式 | MIT；见 [tailwind-LICENSE.txt](licenses/tailwind-LICENSE.txt) |
 | Vite | 7.3.1 | 前端构建及生成的模块预加载辅助代码 | MIT；见 [vite-LICENSE.txt](licenses/vite-LICENSE.txt) |
 

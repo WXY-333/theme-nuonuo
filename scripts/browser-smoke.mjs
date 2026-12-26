@@ -8,6 +8,8 @@ const root = process.cwd(),
   requests = [],
   errors = [],
   resourceUrls = [];
+let translationMode = 'success';
+const translationRequests = [];
 const assetDirectory = path.join(root, 'dist/theme-nuonuo/templates/assets');
 const assetManifest = JSON.parse(
   fs.readFileSync(path.join(assetDirectory, 'manifest.json'), 'utf8'),
@@ -107,7 +109,9 @@ function htmlFor(url) {
   if (!route) return null;
   const data = structuredClone(baseBootstrap);
   if (url.searchParams.has('wallpaperControls'))
-    data.theme.wallpaperMedia = { realNode: { opacity: 60, blur: 4, shade: 40, outerOpacity: 50, outerBlur: 9 } };
+    data.theme.wallpaperMedia = {
+      realNode: { opacity: 60, blur: 4, shade: 40, outerOpacity: 50, outerBlur: 9 },
+    };
   data.route = route;
   const page = Math.max(
     1,
@@ -165,7 +169,8 @@ function htmlFor(url) {
     };
     data.posts = list(1, 7).items;
     if (url.searchParams.has('tableTest')) {
-      data.primary.spec.title = '用 XIAO ESP32-S3 Sense + 3D打印，从零手搓一个智能自行车尾灯（阶段性总结）';
+      data.primary.spec.title =
+        '用 XIAO ESP32-S3 Sense + 3D打印，从零手搓一个智能自行车尾灯（阶段性总结）';
       data.theme.postContentOrder = [{ component: 'copyright' }];
       data.theme.postLicenseName = 'CC BY-NC-SA 4.0';
       data.theme.postCopyrightStatement = '转载请注明出处。';
@@ -215,7 +220,25 @@ function htmlFor(url) {
     ];
   }
   data.site.url = origin;
-  data.theme.homeSidebarOrder = [];
+  if (url.searchParams.has('translationTest') || url.searchParams.has('translationDefault')) {
+    data.theme.headerBrand = {
+      languageSwitcherEnabled: true,
+      languageSwitcherDefault: url.searchParams.has('translationDefault') ? 'korean' : 'original',
+    };
+  }
+  if (url.searchParams.has('hideLogin'))
+    data.theme.headerBrand = { ...data.theme.headerBrand, hideLoginButton: true };
+  if (url.searchParams.has('signedIn')) data.auth = { authenticated: true, username: 'test-user' };
+  if (url.searchParams.has('noTranslation'))
+    data.theme.headerBrand = { languageSwitcherEnabled: false };
+  if (url.searchParams.has('halo228')) {
+    data.site.language = url.searchParams.get('language') || 'zh-CN';
+    data.site.logo = '/upload/light-logo.webp';
+    data.site.darkLogo = '/upload/dark-logo.webp';
+  }
+  data.theme.homeSidebarOrder = url.searchParams.has('halo228')
+    ? [{ component: 'profile', enabled: true }]
+    : [];
   data.theme.articlesSidebarOrder = [];
   data.theme.weatherEnabled = false;
   if (route === 'home' && url.searchParams.has('polaroid'))
@@ -244,13 +267,30 @@ const server = http.createServer((req, res) => {
   requests.push(url.pathname + url.search);
   if (url.pathname === '/bangumis' && url.searchParams.has('mochi-data')) {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    res.end('<script id="serenity-bangumi-data" type="application/json">' + JSON.stringify({
-      page: 1, size: 8, total: 1, status: 0, typeNum: 1,
-      items: [{ metadata: { name: 'anime-test' }, spec: {
-        title: 'Anime detail', des: 'Anime description', area: 'Japan', type: 'Anime',
-        url: 'https://www.bilibili.com/bangumi/media/md123', score: '9.7',
-      } }],
-    }) + '</script>');
+    res.end(
+      '<script id="serenity-bangumi-data" type="application/json">' +
+        JSON.stringify({
+          page: 1,
+          size: 8,
+          total: 1,
+          status: 0,
+          typeNum: 1,
+          items: [
+            {
+              metadata: { name: 'anime-test' },
+              spec: {
+                title: 'Anime detail',
+                des: 'Anime description',
+                area: 'Japan',
+                type: 'Anime',
+                url: 'https://www.bilibili.com/bangumi/media/md123',
+                score: '9.7',
+              },
+            },
+          ],
+        }) +
+        '</script>',
+    );
     return;
   }
   if (url.pathname.startsWith('/themes/theme-nuonuo/assets/')) {
@@ -534,6 +574,28 @@ try {
       const args = message.params.args.map((a) => a.value);
       if (args[0] === 'FEED' || args[0] === 'SET_PAGE' || message.params.type === 'error')
         console.log('BROWSER', ...args);
+    } else if (message.method === 'Fetch.requestPaused') {
+      const { requestId, request } = message.params;
+      const isOptions = request.method === 'OPTIONS';
+      if (!isOptions) translationRequests.push(request);
+      const result = isOptions
+        ? ''
+        : JSON.stringify(
+            JSON.parse(request.postData || '[]').map(() => ({
+              translations: [{ text: 'English translation', to: 'en' }],
+            })),
+          );
+      send('Fetch.fulfillRequest', {
+        requestId,
+        responseCode: isOptions ? 204 : translationMode === 'failure' ? 503 : 200,
+        responseHeaders: [
+          { name: 'Content-Type', value: 'application/json' },
+          { name: 'Access-Control-Allow-Origin', value: '*' },
+          { name: 'Access-Control-Allow-Methods', value: 'POST, OPTIONS' },
+          { name: 'Access-Control-Allow-Headers', value: 'content-type' },
+        ],
+        body: Buffer.from(result).toString('base64'),
+      }).catch((error) => errors.push(error.message));
     } else if (message.method === 'Network.requestWillBeSent') {
       resourceUrls.push(message.params.request.url);
     } else if (message.method === 'Runtime.exceptionThrown')
@@ -546,6 +608,9 @@ try {
   for (const suite of requested === 'all'
     ? [
         'pagination',
+        'halo228',
+        'translation',
+        'header-controls',
         'release-entry',
         'wallpaper-controls',
         'overlay',
@@ -566,6 +631,9 @@ try {
     errors.length = 0;
     resourceUrls.length = 0;
     if (suite === 'pagination') await runPagination();
+    else if (suite === 'halo228') await runHalo228();
+    else if (suite === 'translation') await runTranslation();
+    else if (suite === 'header-controls') await runHeaderControls();
     else if (suite === 'release-entry') await runReleaseEntry();
     else if (suite === 'wallpaper-controls') await runWallpaperControls();
     else if (suite === 'overlay') await runOverlay();
@@ -598,15 +666,195 @@ try {
   server.closeAllConnections();
   server.close();
 }
+async function runTranslation() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Network.enable');
+  await send('Fetch.enable', {
+    patterns: [
+      { urlPattern: '*://edge.microsoft.com/translate/translatetext*', requestStage: 'Request' },
+    ],
+  });
+  for (const width of [1440, 390]) {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height: 1000,
+      deviceScaleFactor: 1,
+      mobile: width < 768,
+    });
+    await send('Page.navigate', { url: origin + '/?translationTest=1' });
+    await until("!!document.querySelector('.language-trigger')");
+    await evaluate("document.querySelector('.language-trigger').click()");
+    await until("!!document.querySelector('.language-panel')");
+    const bounds = await evaluate(
+      "(()=>{const r=document.querySelector('.language-panel').getBoundingClientRect();return {left:r.left,right:r.right,width:innerWidth};})()",
+    );
+    assert.ok(
+      bounds.left >= 0 && bounds.right <= bounds.width,
+      'Language dropdown fits the viewport',
+    );
+    await until(
+      "document.querySelector('.header').getAnimations().every(animation => animation.playState === 'finished')",
+    );
+    const screenshot = await send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(
+      path.join(root, '.cache', `language-switcher-${width}.png`),
+      Buffer.from(screenshot.data, 'base64'),
+    );
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape' });
+    await until("!document.querySelector('.language-panel')");
+    assert.equal(
+      await evaluate("document.activeElement.classList.contains('language-trigger')"),
+      true,
+    );
+  }
+  assert.equal(translationRequests.length, 0, 'Opening the menu does not translate');
+  await evaluate(
+    `(()=>{const area=document.createElement('div');area.innerHTML='<p id="translation-fixture">你好，世界</p><pre>DO_NOT_SEND_CODE</pre><form><input value="DO_NOT_SEND_PRIVATE_DRAFT"></form>';document.querySelector('.theme .scroll').append(area);document.querySelector('.language-trigger').click();})()`,
+  );
+  await evaluate("document.querySelector('.language-options button[lang=en]').click()");
+  await until(
+    "document.getElementById('translation-fixture')?.textContent === 'English translation'",
+  );
+  await until("!document.querySelector('.language-spinner')");
+  assert.ok(
+    translationRequests.length > 0,
+    'Translation makes a real provider request through the bundled library',
+  );
+  assert.ok(
+    !translationRequests.some((request) => /DO_NOT_SEND/.test(request.postData)),
+    'Forms, drafts and code are excluded',
+  );
+  assert.equal(
+    await evaluate("document.querySelector('input[value=DO_NOT_SEND_PRIVATE_DRAFT]').value"),
+    'DO_NOT_SEND_PRIVATE_DRAFT',
+  );
+  await evaluate(
+    "(()=>{const p=document.createElement('p');p.id='dynamic-translation';p.textContent='后来加载的新文字';document.querySelector('.theme .scroll').append(p);})()",
+  );
+  await until(
+    "document.getElementById('dynamic-translation')?.textContent === 'English translation'",
+  );
+  await evaluate("document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))");
+  await navigate('/archives/post-1?translationTest=1');
+  await until("!!document.querySelector('.article-detail-modal')");
+  await evaluate("document.querySelector('.language-trigger').click()");
+  await until("!!document.querySelector('.language-panel')");
+  await evaluate("document.querySelector('.language-options button').click()");
+  await until(
+    "!document.querySelector('.article-detail-modal') || !document.querySelector('.language-panel')",
+  );
+  await until("!!document.querySelector('.language-trigger')");
+  translationMode = 'failure';
+  await evaluate("document.querySelector('.language-trigger').click()");
+  await until("!!document.querySelector('.language-options button[lang=ja]')");
+  await evaluate("document.querySelector('.language-options button[lang=ja]').click()");
+  await until("localStorage.getItem('nuonuo.translation.language') === 'original'");
+  await until("!document.querySelector('.language-panel')");
+  await until("!!document.querySelector('.language-trigger')");
+  await evaluate("document.querySelector('.language-trigger').click()");
+  await until("!!document.querySelector('.language-retry')");
+  assert.equal(
+    await evaluate(
+      "document.querySelector('.language-options button[lang=zh-CN]').getAttribute('aria-pressed')",
+    ),
+    'true',
+  );
+  assert.equal(await evaluate('document.documentElement.lang'), 'zh-CN');
+  assert.equal(
+    await evaluate("document.querySelector('.theme').textContent.includes('English translation')"),
+    false,
+  );
+  translationMode = 'success';
+  await evaluate(
+    "localStorage.removeItem('nuonuo.translation.language');sessionStorage.removeItem('nuonuo.translation.fallback')",
+  );
+  await send('Page.navigate', { url: origin + '/?translationDefault=1' });
+  await until("document.documentElement.lang === 'ko'");
+  assert.equal(await evaluate("localStorage.getItem('nuonuo.translation.language')"), 'korean');
+  await evaluate("localStorage.setItem('nuonuo.translation.language', 'english')");
+  const previousRequests = translationRequests.length;
+  await send('Page.navigate', { url: origin + '/' });
+  await until("!!document.querySelector('.theme') && document.readyState === 'complete'");
+  assert.equal(await evaluate("!!document.querySelector('.language-trigger')"), false);
+  assert.equal(translationRequests.length, previousRequests);
+  await send('Fetch.disable');
+  await evaluate("localStorage.setItem('nuonuo.translation.language', 'original')");
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: desktop/mobile language menu, lazy translation, excluded input/code, dynamic content, React navigation, restore and failure handling.',
+  );
+}
+async function runHalo228() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Network.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await send('Page.navigate', { url: origin + '/?halo228=1&language=en' });
+  await until("!!document.querySelector('.profile-avatar')");
+  for (const dark of [false, true, false]) {
+    const desired = dark ? 'dark' : 'light';
+    if (await evaluate(`document.documentElement.dataset.serenityTheme !== '${desired}'`)) {
+      await evaluate(`document.querySelector('button[aria-label="切换主题"]').click()`);
+    }
+    await until(`document.documentElement.dataset.serenityTheme === '${desired}'`);
+    await until(
+      `document.querySelector('.profile-avatar')?.getAttribute('src') === '/upload/${desired}-logo.webp'`,
+    );
+    assert.equal(
+      await evaluate("document.querySelector('.brand-home img')?.getAttribute('src')"),
+      `/upload/${desired}-logo.webp`,
+    );
+  }
+  await navigate('/archives/post-1?halo228=1');
+  await until("!!document.querySelector('.article-detail-modal')");
+  await until("location.search.includes('language=en')");
+  const navRequest = resourceUrls.find((url) => url.includes('/posts/post-1/navigation'));
+  assert.ok(navRequest, 'Navigation should fetch neighboring posts');
+  assert.equal(new URL(navRequest).searchParams.get('language'), 'en');
+  await evaluate(`document.querySelector('button[aria-label="关闭文章"]').click()`);
+  await until("!document.querySelector('.article-detail-modal')");
+  const queries = resourceUrls.filter(
+    (url) => new URL(url).pathname === '/apis/api.content.halo.run/v1alpha1/posts',
+  );
+  assert.ok(queries.length, 'Home feed should request its current page');
+  for (const request of queries) {
+    const url = new URL(request);
+    assert.equal(url.searchParams.get('language'), 'en');
+    assert.ok(url.searchParams.getAll('sort').includes('spec.pinnedPriority,desc'));
+    assert.ok(!url.searchParams.getAll('sort').includes('spec.priority,desc'));
+  }
+  await evaluate('window.__halo228LanguageMarker = true');
+  await navigate('/about?halo228=1&language=ja');
+  await until("window.__SERENITY_HALO__?.site?.language === 'ja'");
+  assert.equal(await evaluate('window.__halo228LanguageMarker === undefined'), true);
+  assert.equal(await evaluate('location.pathname'), '/about');
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: Halo 2.28 logo switching, content-language navigation and current pin ordering.',
+  );
+}
 async function runWallpaperControls() {
   await send('Runtime.enable');
   await send('Page.enable');
   for (const width of [390, 1440]) {
-    await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 768 });
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height: 1000,
+      deviceScaleFactor: 1,
+      mobile: width < 768,
+    });
     await send('Page.navigate', { url: origin + '/?wallpaperControls=1' });
     await until("!!document.querySelector('.frame-wallpaper-inner .wallpaper-media')");
     for (const dark of [false, true]) {
-      await evaluate(`document.querySelector('.theme').classList.toggle('page-background-dark', ${dark});document.querySelector('.theme').classList.toggle('page-background-light', ${!dark});`);
+      await evaluate(
+        `document.querySelector('.theme').classList.toggle('page-background-dark', ${dark});document.querySelector('.theme').classList.toggle('page-background-light', ${!dark});`,
+      );
       const value = await evaluate(`(() => {
         const inner = document.querySelector('.frame-wallpaper-inner');
         const outer = document.querySelector('.theme > .frame-wallpaper');
@@ -615,7 +863,7 @@ async function runWallpaperControls() {
       assert.equal(value.opacity, '0.6');
       assert.equal(value.blur, 'blur(4px)');
       assert.equal(value.shade, '0.4');
-      assert.ok(Math.abs(value.outerOpacity - (dark ? 0.5 / 0.88 * 0.78 : 0.5)) < 0.001);
+      assert.ok(Math.abs(value.outerOpacity - (dark ? (0.5 / 0.88) * 0.78 : 0.5)) < 0.001);
       assert.ok(value.outerBlur.includes(dark ? 'blur(10px)' : 'blur(9px)'));
     }
   }
@@ -643,15 +891,20 @@ async function runReleaseEntry() {
             ? "!!document.querySelector('.home-page .home-auto-feed')"
             : "document.querySelector('.article-detail-modal')?.textContent.includes('Only the current article body')",
         );
-        assert.equal(await evaluate(`(() => {
+        assert.equal(
+          await evaluate(`(() => {
           const panel = document.querySelector(${JSON.stringify(pathname === '/' ? '.home-page' : '.article-detail-modal')});
           return panel.getBoundingClientRect().width > 100 && document.styleSheets.length > 0;
-        })()`), true);
+        })()`),
+          true,
+        );
       }
     }
   }
   assert.deepEqual(errors, []);
-  console.log('PASS: desktop and mobile home/article pages render with current and cached-template asset URLs.');
+  console.log(
+    'PASS: desktop and mobile home/article pages render with current and cached-template asset URLs.',
+  );
 }
 async function runMobileArticle() {
   await send('Runtime.enable');
@@ -666,7 +919,9 @@ async function runMobileArticle() {
     await send('Page.navigate', { url: origin + '/archives/post-1?tableTest=1' });
     await send('Emulation.setTouchEmulationEnabled', { enabled: width < 768 });
     await until("!!document.querySelector('.article-table-scroll table')");
-    await evaluate("document.querySelector('.article-table-scroll').scrollIntoView({block:'start'})");
+    await evaluate(
+      "document.querySelector('.article-table-scroll').scrollIntoView({block:'start'})",
+    );
     await pause(350);
     if (width >= 768) {
       const point = await evaluate(`(() => {
@@ -676,13 +931,32 @@ async function runMobileArticle() {
         return {x: Math.round(rect.left + 35), y: Math.round(rect.bottom - 12)};
       })()`);
       await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
-      await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...point, button: 'left', clickCount: 1 });
-      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x + 150, y: point.y, button: 'left', buttons: 1 });
-      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x + 150, y: point.y, button: 'left', clickCount: 1 });
+      await send('Input.dispatchMouseEvent', {
+        type: 'mousePressed',
+        ...point,
+        button: 'left',
+        clickCount: 1,
+      });
+      await send('Input.dispatchMouseEvent', {
+        type: 'mouseMoved',
+        x: point.x + 150,
+        y: point.y,
+        button: 'left',
+        buttons: 1,
+      });
+      await send('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        x: point.x + 150,
+        y: point.y,
+        button: 'left',
+        clickCount: 1,
+      });
       await until("document.querySelector('.article-table-scroll').scrollLeft > 0");
     }
     if (width < 768) {
-      await evaluate("document.querySelector('.article-table-scroll').scrollIntoView({block:'start'})");
+      await evaluate(
+        "document.querySelector('.article-table-scroll').scrollIntoView({block:'start'})",
+      );
       await pause(350);
       const point = await evaluate(`(() => {
         const wrapper = document.querySelector('.article-table-scroll');
@@ -745,7 +1019,9 @@ async function runMobileArticle() {
     assert.equal(result.copyrightRowsWide, true, JSON.stringify({ width, result }));
   }
   assert.deepEqual(errors, []);
-  console.log('PASS: article tables scroll to the last column at mobile and desktop widths; mobile global scroll controls are hidden.');
+  console.log(
+    'PASS: article tables scroll to the last column at mobile and desktop widths; mobile global scroll controls are hidden.',
+  );
 }
 async function runOverlay() {
   await send('Runtime.enable');
@@ -1161,23 +1437,43 @@ async function runAppearance() {
 async function runBangumiClose() {
   await send('Runtime.enable');
   await send('Page.enable');
-  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
   await send('Page.navigate', { url: origin + '/watchlist' });
   await until("!!document.querySelector('.mochi-series-copy footer button')");
   await evaluate("document.querySelector('.mochi-series-copy footer button').click()");
   await until("!!document.querySelector('.project-detail-overlay .project-dialog-close')");
-  const rect = await evaluate("(() => {const r = document.querySelector('.project-dialog-close').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2};})()");
+  const rect = await evaluate(
+    "(() => {const r = document.querySelector('.project-dialog-close').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2};})()",
+  );
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...rect });
   await pause(250);
-  assert.equal(await evaluate("getComputedStyle(document.querySelector('.project-dialog-close')).backgroundColor"), 'rgb(255, 40, 98)');
-  assert.notEqual(await evaluate("getComputedStyle(document.querySelector('.project-dialog-close')).transform"), 'none');
+  assert.equal(
+    await evaluate(
+      "getComputedStyle(document.querySelector('.project-dialog-close')).backgroundColor",
+    ),
+    'rgb(255, 40, 98)',
+  );
+  assert.notEqual(
+    await evaluate("getComputedStyle(document.querySelector('.project-dialog-close')).transform"),
+    'none',
+  );
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
   await pause(250);
-  assert.equal(await evaluate("getComputedStyle(document.querySelector('.project-dialog-close')).transform"), 'none');
+  assert.equal(
+    await evaluate("getComputedStyle(document.querySelector('.project-dialog-close')).transform"),
+    'none',
+  );
   await evaluate("document.querySelector('.project-dialog-close').click()");
   await until("!document.querySelector('.project-detail-overlay')");
   assert.deepEqual(errors, []);
-  console.log('PASS: anime details reuse the project close hover animation, reset on leave, and dismiss on click.');
+  console.log(
+    'PASS: anime details reuse the project close hover animation, reset on leave, and dismiss on click.',
+  );
 }
 async function runProjectClose() {
   await send('Runtime.enable');
@@ -1539,5 +1835,32 @@ async function runHomeCovers() {
   assert.deepEqual(errors, []);
   console.log(
     'PASS: homepage article covers select official responsive thumbnails without a worker or loading placeholder; failed thumbnail falls back to original.',
+  );
+}
+
+async function runHeaderControls() {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  for (const width of [390, 1440]) {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height: 1000,
+      deviceScaleFactor: 1,
+      mobile: width < 768,
+    });
+    for (const query of ['', '?hideLogin=1', '?hideLogin=1&signedIn=1']) {
+      await send('Page.navigate', { url: origin + '/' + query });
+      await until("!!document.querySelector('.header-actions')");
+      assert.equal(await evaluate("!!document.querySelector('.account-entry')"), query === '');
+      assert.equal(
+        await evaluate("document.querySelectorAll('.header-actions button.round').length"),
+        query === '' ? 2 : 1,
+      );
+      assert.equal(await evaluate("!!document.querySelector('.language-trigger')"), false);
+    }
+  }
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: login entry is visible by default and hidden for guests and signed-in users when configured, on mobile and desktop.',
   );
 }

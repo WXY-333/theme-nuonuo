@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import JSON5 from 'json5';
+import { withContentLanguage } from './site.js';
 import { rememberCommentAssets } from '../features/post-comments.js';
 export function extractBootstrapObject(n) {
   const r = n.indexOf('window.__SERENITY_HALO__');
@@ -25,7 +26,7 @@ export function extractBootstrapObject(n) {
   return '';
 }
 export async function fetchHaloPage(n, r) {
-  const u = new URL(n, window.location.origin);
+  const u = new URL(withContentLanguage(n), window.location.origin);
   if (u.origin !== window.location.origin)
     throw new Error('Only same-origin navigation is supported.');
   const c = await fetch(u, {

@@ -43,7 +43,7 @@
       <section class="lumen-auth-shell">
         <aside class="lumen-auth-intro">
           <div class="lumen-auth-orbit" aria-hidden="true"><span></span><span></span><span></span></div><div class="lumen-auth-paw-trail" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="lumen-auth-brand"><span class="lumen-auth-logo"><img th:if="${not #strings.isEmpty(site.logo)}" th:src="${site.logo}" th:alt="${site.title}"/><img th:if="${#strings.isEmpty(site.logo) and not #strings.isEmpty(site.favicon)}" th:src="${site.favicon}" th:alt="${site.title}"/><b th:if="${#strings.isEmpty(site.logo) and #strings.isEmpty(site.favicon)}" th:text="${#strings.substring(site.title,0,1)}">S</b></span><span><strong th:text="${site.title}">Serenity-Lumen</strong><small>保持好奇，持续记录</small></span></div>
+          <div class="lumen-auth-brand"><span class="lumen-auth-logo" th:insert="~{modules/site-logo :: logo}"></span><span><strong th:text="${site.title}">Serenity-Lumen</strong><small>保持好奇，持续记录</small></span></div>
           <div class="lumen-auth-intro-copy"><p>NEW CHAPTER</p><h1>第一次见面，<br/>请留下你的名字。</h1><small>注册后可以参与评论、管理个人资料，并让每一次来访拥有自己的身份。</small></div>
           <footer><time data-lumen-auth-date>今天</time><i></i><span>新的相遇</span></footer>
         </aside>

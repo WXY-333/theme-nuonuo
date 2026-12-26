@@ -1,0 +1,100 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+.language-switcher {
+  position: relative;
+  flex: none;
+}
+.language-trigger.is-translated {
+  color: var(--language-accent, #be185d);
+  background: var(--language-soft, #fdf2f8);
+}
+.language-panel {
+  position: absolute;
+  z-index: 100;
+  top: calc(100% + 12px);
+  right: 0;
+  width: min(232px, calc(100vw - 32px));
+  padding: 14px;
+  border: 2px solid var(--text, #263044);
+  border-radius: 20px 15px 19px 15px;
+  background: var(--surface, #fffafd);
+  color: var(--text, #263044);
+  box-shadow: 4px 4px var(--language-shadow, #f4a8d3);
+  text-align: left;
+}
+.language-panel > strong {
+  display: block;
+  padding: 0 5px 10px;
+  font-size: 13px;
+}
+.language-panel > strong span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.language-options {
+  display: grid;
+  gap: 4px;
+}
+.language-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 39px;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.language-options button:hover,
+.language-options button[aria-pressed='true'] {
+  background: var(--language-soft, #fdf2f8);
+  color: var(--language-accent, #be185d);
+}
+.language-options button:focus-visible,
+.language-retry:focus-visible,
+.language-trigger:focus-visible {
+  outline: 2px solid var(--language-accent, #be185d);
+  outline-offset: 3px;
+}
+.language-options button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+.language-status {
+  margin: 10px 5px 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+.language-retry {
+  margin: 7px 5px 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--language-accent, #be185d);
+  cursor: pointer;
+  font-size: 11px;
+}
+.language-spinner {
+  animation: language-spin 1s linear infinite;
+}
+@keyframes language-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .language-spinner {
+    animation: none;
+  }
+}
+@media (max-width: 480px) {
+  .language-panel {
+    right: -40px;
+  }
+}

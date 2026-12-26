@@ -14,7 +14,13 @@ for (const name of fs.readdirSync(path.join(projectRoot, 'src/features'))) {
 for (const name of fs.readdirSync(path.join(projectRoot, 'src/styles'))) {
   if (
     name.endsWith('.css') &&
-    !['main.css', 'theme.css', 'tokens.css', 'tailwind-safelist.css'].includes(name)
+    ![
+      'main.css',
+      'theme.css',
+      'tokens.css',
+      'tailwind-safelist.css',
+      'language-switcher.css',
+    ].includes(name)
   )
     input['style-' + name.slice(0, -4)] = path.join(projectRoot, 'src/styles', name);
 }

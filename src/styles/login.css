@@ -394,6 +394,15 @@ html[data-serenity-theme='dark'] .lumen-auth-intro {
   background: rgba(255, 255, 255, 0.1);
   box-shadow: 0 7px 20px rgba(0, 0, 0, 0.14);
 }
+.lumen-auth-logo .site-logo-dark {
+  display: none;
+}
+html[data-serenity-theme='dark'] .lumen-auth-logo .site-logo-light {
+  display: none;
+}
+html[data-serenity-theme='dark'] .lumen-auth-logo .site-logo-dark {
+  display: block;
+}
 .lumen-auth-logo img {
   width: 100%;
   height: 100%;
