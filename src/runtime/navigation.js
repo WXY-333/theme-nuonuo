@@ -26,9 +26,10 @@ export function extractBootstrapObject(n) {
   return '';
 }
 export async function fetchHaloPage(n, r) {
-  const u = new URL(withContentLanguage(n), window.location.origin);
-  if (u.origin !== window.location.origin)
+  const target = new URL(n, window.location.origin);
+  if (target.origin !== window.location.origin)
     throw new Error('Only same-origin navigation is supported.');
+  const u = new URL(withContentLanguage(target.href), window.location.origin);
   const c = await fetch(u, {
     credentials: 'same-origin',
     headers: {
@@ -41,11 +42,22 @@ export async function fetchHaloPage(n, r) {
   const x = Array.from(f.scripts).find((b) => b.textContent?.includes('window.__SERENITY_HALO__'));
   const g = extractBootstrapObject(x?.textContent ?? '');
   if (!g) throw new Error(`Halo page data was not found (${c.status}).`);
+  const url = new URL(c.url || u.toString());
+  // The read request keeps its language context; ordinary links and browser history stay clean.
+  // Preserve explicitly supplied languages and any different language selected by a redirect.
+  if (
+    !target.searchParams.has('language') &&
+    url.origin === target.origin &&
+    url.searchParams.get('language') === u.searchParams.get('language')
+  ) {
+    url.searchParams.delete('language');
+  }
+  if (!url.hash) url.hash = target.hash;
   return {
     bootstrap: JSON5.parse(g),
     document: f,
     title: f.title,
-    url: new URL(c.url || u.toString()),
+    url,
   };
 }
 export function mountPageCommentSources(n) {

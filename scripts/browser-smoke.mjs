@@ -881,7 +881,7 @@ async function runHalo228() {
   }
   await navigate('/archives/post-1?halo228=1');
   await until("!!document.querySelector('.article-detail-modal')");
-  await until("location.search.includes('language=en')");
+  assert.equal(await evaluate("new URL(location.href).searchParams.has('language')"), false);
   const navRequest = resourceUrls.find((url) => url.includes('/posts/post-1/navigation'));
   assert.ok(navRequest, 'Navigation should fetch neighboring posts');
   assert.equal(new URL(navRequest).searchParams.get('language'), 'en');
