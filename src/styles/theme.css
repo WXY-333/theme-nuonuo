@@ -23262,9 +23262,9 @@ body,
 .theme-roaming-anchor {
   display: flex;
   align-items: center;
-  --tr-trigger-size: 36px;
-  --tr-trigger-embedded-size: 36px;
-  --tr-trigger-radius: 12px;
+  --tr-trigger-size: var(--nuonuo-header-control-size, 36px);
+  --tr-trigger-embedded-size: var(--nuonuo-header-control-size, 36px);
+  --tr-trigger-radius: var(--nuonuo-header-control-radius, 12px);
   --tr-trigger-color: #be185d;
   --tr-trigger-background: #fdf2f8;
   --tr-trigger-border: #fbcfe8;
@@ -23273,15 +23273,7 @@ body,
   --tr-trigger-hover-background: #fce7f3;
   --tr-trigger-hover-border: #f472b6;
   --tr-trigger-hover-shadow: 2px 3px 0 #1e293b, 0 7px 16px rgba(190, 24, 93, 0.16);
-  --tr-trigger-icon-size: 17px;
-}
-@media (max-width: 900px) {
-  .theme-roaming-anchor {
-    --tr-trigger-size: 31px;
-    --tr-trigger-embedded-size: 31px;
-    --tr-trigger-radius: 10px;
-    --tr-trigger-icon-size: 16px;
-  }
+  --tr-trigger-icon-size: var(--nuonuo-header-icon-size, 17px);
 }
 .theme.dark .header.panel {
   border-color: #831843b3;
@@ -28900,5 +28892,50 @@ html[data-serenity-theme='dark'] .gallery-lightbox-panel > header > button:hover
   .moment-comment-toggle > svg {
     transition: none;
     transform: none !important;
+  }
+}
+
+/* Header controls and the theme-roaming 1.4.4 Shadow DOM share responsive dimensions. */
+.space-crafted-header .header-actions {
+  --nuonuo-header-control-size: 36px;
+  --nuonuo-header-control-radius: 12px;
+  --nuonuo-header-icon-size: 17px;
+}
+.space-crafted-header .header-actions > button.round,
+.space-crafted-header .header-actions > .language-switcher > button.round {
+  width: var(--nuonuo-header-control-size);
+  height: var(--nuonuo-header-control-size);
+  border-radius: var(--nuonuo-header-control-radius);
+}
+.space-crafted-header .theme-roaming-anchor { flex: none; align-self: center; }
+.space-crafted-header .theme-roaming-anchor #theme-roaming-root::part(trigger) {
+  box-sizing: border-box;
+  border-width: 2px;
+}
+@media (max-width: 900px) {
+  .space-crafted-header .header-actions {
+    --nuonuo-header-control-size: 31px;
+    --nuonuo-header-control-radius: 10px;
+    --nuonuo-header-icon-size: 16px;
+  }
+}
+@media (min-width: 1440px) {
+  .space-crafted-header .header-actions {
+    --nuonuo-header-control-size: 40px;
+    --nuonuo-header-control-radius: 13px;
+  }
+}
+@media (min-width: 2200px) and (max-width: 2999px) {
+  .space-crafted-header .header-actions {
+    --nuonuo-header-control-size: 49px;
+    --nuonuo-header-control-radius: 16px;
+    --nuonuo-header-icon-size: 21px;
+  }
+}
+@media (min-width: 3000px) {
+  .space-crafted-header .header-actions {
+    --nuonuo-header-control-size: 62px;
+    --nuonuo-header-control-radius: 20px;
+    --nuonuo-header-icon-size: 25px;
   }
 }

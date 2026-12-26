@@ -14,7 +14,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/WXY-333/theme-nuonuo/releases"><img src="https://img.shields.io/badge/Version-1.0.2-f472b6?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Version 1.0.2" /></a>
+  <a href="https://github.com/WXY-333/theme-nuonuo/releases"><img src="https://img.shields.io/badge/Version-1.0.3-f472b6?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Version 1.0.3" /></a>
   <a href="#license"><img src="https://img.shields.io/badge/License-GPL--3.0-22b8cf?style=for-the-badge&amp;logo=gnu&amp;logoColor=white" alt="GPL-3.0 License" /></a>
   <a href="https://github.com/WXY-333/theme-nuonuo/issues"><img src="https://img.shields.io/github/issues/WXY-333/theme-nuonuo?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;label=Issues&amp;color=10b981" alt="GitHub Issues" /></a>
   <a href="https://github.com/WXY-333/theme-nuonuo/commits"><img src="https://img.shields.io/github/last-commit/WXY-333/theme-nuonuo?style=for-the-badge&amp;logo=git&amp;logoColor=white&amp;label=Last%20commit&amp;color=64748b" alt="Last commit" /></a>
@@ -431,6 +431,8 @@
 
 ## 🛠️ 目录与开发说明
 
+主题漫游插件 1.4.4 使用右上角预留入口，主题切换按钮与亮暗切换按钮共用响应式尺寸和圆角，手机、桌面及大屏保持对齐。此适配不修改插件文件。
+
 想修改主题，可从 `src/` 开始：页面组件在 `src/app/ThemeApp.jsx`，数据处理在 `src/runtime/`，分页、评论等功能在 `src/features/`，样式和内置图片分别在 `src/styles/`、`src/assets/`。仓库包含依赖清单、锁文件和构建脚本。
 
 ```text
@@ -458,7 +460,7 @@ npm run build
 npm run verify:release
 ```
 
-构建后，项目根目录会生成或覆盖 `theme-nuonuo-1.0.2.zip`，可直接上传 Halo 安装。包内包含模板、编译资源、配置、许可声明及构建信息 `BUILD_INFO.json`。
+构建后，项目根目录会生成或覆盖 `theme-nuonuo-1.0.3.zip`，可直接上传 Halo 安装。包内包含模板、编译资源、配置、许可声明及构建信息 `BUILD_INFO.json`。
 
 💡 `node_modules/` 是本地依赖，`dist/` 是构建结果，均不提交到 Git；开发时修改源码，再重新构建安装包。更多命令见[构建文档](docs/BUILDING.md)。
 

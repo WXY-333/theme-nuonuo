@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import * as React from 'react';
-import { CheckIcon, GlobeIcon, LoaderCircleIcon } from '../components/icons.jsx';
+import { CheckIcon, LoaderCircleIcon } from '../components/icons.jsx';
 import { pageTranslator, translationLanguages } from '../runtime/translation.js';
 import '../styles/language-switcher.css';
+
+const languageBadges = {
+  original: '简',
+  chinese_traditional: '繁',
+  english: 'EN',
+  japanese: 'あ',
+  korean: '한',
+};
 
 export function LanguageSwitcher({ enabled = false, defaultLanguage = 'original' }) {
   const state = React.useSyncExternalStore(pageTranslator.subscribe, pageTranslator.getSnapshot);
@@ -49,7 +57,22 @@ export function LanguageSwitcher({ enabled = false, defaultLanguage = 'original'
         {state.busy ? (
           <LoaderCircleIcon size={17} className="language-spinner" />
         ) : (
-          <GlobeIcon size={17} />
+          <svg
+            className="language-symbol"
+            width={17}
+            height={17}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.8}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M3 5h12M9 3v2M12.5 5c-.7 5-3.9 9.2-9 12M5.5 8.5c1.3 2.7 3.5 5.2 6.5 7" />
+            <path d="m13 21 4-10 4 10M14.4 17.5h5.2" />
+          </svg>
         )}
       </button>
       {open ? (
@@ -67,7 +90,10 @@ export function LanguageSwitcher({ enabled = false, defaultLanguage = 'original'
                 disabled={state.busy && language.id !== 'original'}
                 onClick={() => pageTranslator.select(language.id)}
               >
-                <span>{language.label}</span>
+                <span className={`language-badge language-badge-${language.id}`} aria-hidden="true">
+                  {languageBadges[language.id]}
+                </span>
+                <span className="language-label">{language.label}</span>
                 {state.language === language.id ? <CheckIcon size={15} /> : null}
               </button>
             ))}

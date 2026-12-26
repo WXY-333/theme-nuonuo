@@ -39,6 +39,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   width: 100%;
   min-height: 39px;
   padding: 8px 11px;
@@ -49,6 +50,38 @@
   cursor: pointer;
   font: inherit;
   font-size: 13px;
+}
+.language-label {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.language-badge {
+  display: inline-flex;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border: 1px solid var(--line, #f3d7e5);
+  border-radius: 7px 5px 7px 5px;
+  background: var(--control-bg, #fffafd);
+  color: var(--muted, #64748b);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
+.language-badge-english {
+  font-size: 9px;
+  letter-spacing: -0.3px;
+}
+.language-options button:hover .language-badge,
+.language-options button[aria-pressed='true'] .language-badge {
+  border-color: var(--language-shadow, #f4a8d3);
+  background: var(--language-soft, #fdf2f8);
+  color: var(--language-accent, #be185d);
 }
 .language-options button:hover,
 .language-options button[aria-pressed='true'] {

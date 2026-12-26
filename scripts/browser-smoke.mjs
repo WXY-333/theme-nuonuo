@@ -265,6 +265,34 @@ function htmlFor(url) {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, origin || 'http://127.0.0.1');
   requests.push(url.pathname + url.search);
+  if (url.pathname === '/_roaming-test/catalog') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(
+      JSON.stringify({
+        available: true,
+        activeTheme: 'theme-nuonuo',
+        themes: [
+          { themeName: 'theme-nuonuo', installed: true, ready: true, displayName: 'Nuonuo' },
+          { themeName: 'theme-fixture', installed: true, ready: true, displayName: 'Fixture' },
+        ],
+      }),
+    );
+    return;
+  }
+  if (url.pathname.startsWith('/_roaming-test/')) {
+    const name = path.basename(url.pathname);
+    const file =
+      process.env.THEME_ROAMING_ASSET_DIR && path.join(process.env.THEME_ROAMING_ASSET_DIR, name);
+    if (!file || !fs.existsSync(file)) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    res.writeHead(200, { 'content-type': name.endsWith('.js') ? 'text/javascript' : 'text/css' });
+    res.end(fs.readFileSync(file));
+    return;
+  }
+
   if (url.pathname === '/bangumis' && url.searchParams.has('mochi-data')) {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     res.end(
@@ -633,6 +661,7 @@ try {
     if (suite === 'pagination') await runPagination();
     else if (suite === 'halo228') await runHalo228();
     else if (suite === 'translation') await runTranslation();
+    else if (suite === 'theme-roaming') await runThemeRoaming();
     else if (suite === 'header-controls') await runHeaderControls();
     else if (suite === 'release-entry') await runReleaseEntry();
     else if (suite === 'wallpaper-controls') await runWallpaperControls();
@@ -686,6 +715,45 @@ async function runTranslation() {
     await until("!!document.querySelector('.language-trigger')");
     await evaluate("document.querySelector('.language-trigger').click()");
     await until("!!document.querySelector('.language-panel')");
+    assert.equal(
+      await evaluate("!!document.querySelector('.language-trigger .language-symbol')"),
+      true,
+    );
+    assert.deepEqual(
+      await evaluate(
+        "Array.from(document.querySelectorAll('.language-badge'), e => e.textContent)",
+      ),
+      ['简', 'EN', '繁', 'あ', '한'],
+    );
+    for (const dark of [false, true]) {
+      const desired = dark ? 'dark' : 'light';
+      if (await evaluate(`document.documentElement.dataset.serenityTheme !== '${desired}'`)) {
+        await evaluate(`document.querySelector('button[aria-label="切换主题"]').click()`);
+      }
+      await until(`document.documentElement.dataset.serenityTheme === '${desired}'`);
+      await evaluate(
+        "(()=>{if(!document.querySelector('.language-panel'))document.querySelector('.language-trigger').click();})()",
+      );
+      await until("!!document.querySelector('.language-panel')");
+      await pause(500);
+      const badges = await evaluate(
+        "Array.from(document.querySelectorAll('.language-badge'), e => ({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,hidden:e.getAttribute('aria-hidden')}))",
+      );
+      assert.ok(
+        badges.every(
+          (badge) =>
+            Math.abs(badge.width - 24) < 1 &&
+            Math.abs(badge.height - 24) < 1 &&
+            badge.hidden === 'true',
+        ),
+      );
+      await pause(250);
+      const shot = await send('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync(
+        path.join(root, '.cache', `language-icons-${width}-${desired}.png`),
+        Buffer.from(shot.data, 'base64'),
+      );
+    }
     const bounds = await evaluate(
       "(()=>{const r=document.querySelector('.language-panel').getBoundingClientRect();return {left:r.left,right:r.right,width:innerWidth};})()",
     );
@@ -1862,5 +1930,55 @@ async function runHeaderControls() {
   assert.deepEqual(errors, []);
   console.log(
     'PASS: login entry is visible by default and hidden for guests and signed-in users when configured, on mobile and desktop.',
+  );
+}
+
+async function runThemeRoaming() {
+  assert.ok(process.env.THEME_ROAMING_ASSET_DIR, 'Provide plugin 1.4.4 static files');
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Page.navigate', { url: origin + '/' });
+  await until('!!document.querySelector(".theme-roaming-anchor")');
+  await evaluate(
+    "(async()=>{const c=document.createElement('script');c.type='application/json';c.id='theme-roaming-config';c.textContent=JSON.stringify({catalogEndpoint:'/_roaming-test/catalog',selectedTheme:'theme-nuonuo',entryPosition:'auto',animation:'none'});document.head.append(c);await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='/_roaming-test/theme-roaming.js';s.onload=resolve;s.onerror=reject;document.body.append(s);});})()",
+  );
+  await until(
+    '!!document.querySelector(".theme-roaming-anchor #theme-roaming-root")?.shadowRoot?.querySelector(".tr-trigger")',
+  );
+  for (const width of [390, 900, 1024, 1440, 2200, 3000]) {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height: 1000,
+      deviceScaleFactor: 1,
+      mobile: width < 768,
+    });
+    for (const dark of [false, true]) {
+      const mode = dark ? 'dark' : 'light';
+      if (
+        await evaluate('document.documentElement.dataset.serenityTheme !== ' + JSON.stringify(mode))
+      )
+        await evaluate(
+          'document.querySelector(".header-actions > button.round:last-of-type").click()',
+        );
+      await pause(500);
+      const pair = await evaluate(
+        "(()=>{const r=document.getElementById('theme-roaming-root');return [r.shadowRoot.querySelector('.tr-trigger'),document.querySelector('.header-actions > button.round:last-of-type')].map(e=>{const c=getComputedStyle(e),b=e.getBoundingClientRect();return {width:c.width,height:c.height,radius:c.borderRadius,border:c.borderTopWidth,top:b.top,bottom:b.bottom};});})()",
+      );
+      for (const key of ['width', 'height', 'radius', 'border'])
+        assert.equal(pair[0][key], pair[1][key], width + ' ' + key);
+      assert.ok(Math.abs(pair[0].top - pair[1].top) < 1, width + ' vertical alignment');
+      assert.ok(Math.abs(pair[0].bottom - pair[1].bottom) < 1, width + ' bottom alignment');
+    }
+    console.log('ROAMING PASS width=' + width);
+  }
+  await evaluate(
+    "document.getElementById('theme-roaming-root').shadowRoot.querySelector('.tr-trigger').click()",
+  );
+  await until(
+    "!!document.getElementById('theme-roaming-root').shadowRoot.querySelector('.tr-panel')",
+  );
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: actual theme-roaming 1.4.4 trigger matches the light/dark control at six viewport sizes.',
   );
 }
