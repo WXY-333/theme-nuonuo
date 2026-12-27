@@ -21,12 +21,12 @@
   box-shadow: 4px 4px var(--language-shadow, #f4a8d3);
   text-align: left;
 }
-.language-panel > strong {
+.language-panel-content > strong {
   display: block;
   padding: 0 5px 10px;
   font-size: 13px;
 }
-.language-panel > strong span {
+.language-panel-content > strong span {
   color: var(--muted);
   font-size: 11px;
   font-weight: 500;
@@ -130,4 +130,8 @@
   .language-panel {
     right: -40px;
   }
+}
+
+.language-panel-content {
+  display: contents;
 }

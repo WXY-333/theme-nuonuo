@@ -1,3 +1,4 @@
+import { HeaderTools } from '../features/header-tools.jsx';
 import { responsiveImageProps, fallbackOriginalImage } from '../features/responsive-images.js';
 import {
   createUsePhotoDirectory,
@@ -13672,7 +13673,7 @@ function SiteHeader({
         </span>
       </div>
       <div className={'header-spacer'} aria-hidden={'true'} />
-      <div className={'header-actions'}>
+      <HeaderTools>
         <form className={'space-header-search'} role={'search'} onSubmit={k}>
           <SearchIcon size={13} />
           <input
@@ -13713,17 +13714,27 @@ function SiteHeader({
             ) : (
               <LogInIcon size={17} />
             )}
+            <span className="header-tool-label">{_.authenticated ? '管理后台' : '登录'}</span>
           </button>
         ) : null}
         <span
           className={'theme-roaming-anchor'}
           data-theme-roaming-anchor={!0}
           aria-label={'主题漫游入口'}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) window.ThemeRoaming?.toggle?.();
+          }}
         />
-        <button className={'round'} type={'button'} onClick={onToggleTheme} aria-label={'切换主题'}>
+        <button
+          className={'round appearance-toggle'}
+          type={'button'}
+          onClick={onToggleTheme}
+          aria-label={'切换主题'}
+        >
           {dark ? <SunIcon size={17} /> : <MoonIcon size={17} />}
+          <span className="header-tool-label">{dark ? '切换亮色' : '切换暗色'}</span>
         </button>
-      </div>
+      </HeaderTools>
     </header>
   );
 }
@@ -14108,13 +14119,16 @@ function ThemeApp() {
       return !1;
     }
   };
+  // Custom pages share the route type "page"; only their actual URLs identify a match.
+  const matchesNavigationItem = (item) =>
+    item.href ? F(item.href) : item.target !== 'page' && item.target === De;
   const W = navigationItems.find((ce) => F(ce.href) || ce.children?.some((ve) => F(ve.href)));
   const xe = navigationItems.find(
-    (ce) => ce.target === De || ce.children?.some((ve) => ve.target === De),
+    (ce) => matchesNavigationItem(ce) || ce.children?.some(matchesNavigationItem),
   );
   const ke = W ?? xe ?? navigationItems[0];
   const ae = navigationItems.findIndex((ce) => ce.id === ke.id);
-  const X = (ke.children ?? []).findIndex((ce) => F(ce.href) || ce.target === De);
+  const X = (ke.children ?? []).findIndex(matchesNavigationItem);
   const ie = De === ke.target ? ae + 1 : X + 1;
   const $ = navigationItems.find((ce) => ce.id === openRail && ce.children?.length);
   const de =
@@ -14499,6 +14513,37 @@ function ThemeApp() {
     railTimerRef.current && clearTimeout(railTimerRef.current);
     railTimerRef.current = setTimeout(() => setOpenRail(null), 120);
   }, []);
+  React.useEffect(() => {
+    const close = () => setOpenRail(null);
+    const query = window.matchMedia('(max-width: 900px)');
+    query.addEventListener('change', close);
+    document.addEventListener('nuonuo:close-navigation', close);
+    return () => {
+      query.removeEventListener('change', close);
+      document.removeEventListener('nuonuo:close-navigation', close);
+    };
+  }, []);
+  React.useEffect(() => {
+    if (!openRail || window.innerWidth > 900) return;
+    const outside = (event) => {
+      if (!event.target.closest?.('.rail, .mobile-rail-popover')) vn(null);
+    };
+    const escape = (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      const trigger = Array.from(document.querySelectorAll('[data-navigation-id]')).find(
+        (el) => el.dataset.navigationId === openRail,
+      );
+      vn(null);
+      trigger?.focus({ preventScroll: true });
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [openRail, vn]);
   const runtime = {
     route: route,
     selectedPost: selectedPost,
@@ -14581,19 +14626,26 @@ function ThemeApp() {
                   <div
                     key={id}
                     className={'rail-item'}
-                    onMouseEnter={() => oa && vn(id)}
-                    onMouseLeave={oa ? Lr : void 0}
+                    onMouseEnter={() => window.innerWidth > 900 && oa && vn(id)}
+                    onMouseLeave={
+                      oa
+                        ? () => {
+                            if (window.innerWidth > 900) Lr();
+                          }
+                        : void 0
+                    }
                   >
                     {Ea ? (
                       <div
                         className={'secondary-rail panel demo-secondary-popover'}
+                        id={`nuonuo-subnav-${id}`}
                         aria-label={`${label}子导航`}
                         onMouseEnter={() => vn(id)}
                         onMouseLeave={Lr}
                       >
                         {children?.map((Wt) => {
                           const Ys = Wt.icon;
-                          const $o = F(Wt.href) || Wt.target === De;
+                          const $o = matchesNavigationItem(Wt);
                           const Ur = Wt.label;
                           const vl = Wt.description;
                           return (
@@ -14616,7 +14668,22 @@ function ThemeApp() {
                     ) : null}
                     <button
                       className={`rail-primary ${oa ? 'has-children' : ''} ${ke.id === id ? 'active' : ''}`}
-                      onClick={() =>
+                      data-navigation-id={id}
+                      aria-expanded={oa ? Ea : undefined}
+                      aria-controls={
+                        oa && Ea
+                          ? window.innerWidth <= 900
+                            ? 'nuonuo-mobile-subnav'
+                            : `nuonuo-subnav-${id}`
+                          : undefined
+                      }
+                      onClick={() => {
+                        if (window.innerWidth <= 900 && oa && !Ea) {
+                          document.dispatchEvent(new Event('nuonuo:close-tools'));
+                          vn(id);
+                          return;
+                        }
+                        vn(null);
                         openNavigationItem({
                           id: id,
                           label: label,
@@ -14626,8 +14693,8 @@ function ThemeApp() {
                           href: href,
                           openTarget: openTarget,
                           children: children,
-                        })
-                      }
+                        });
+                      }}
                       aria-label={label}
                     >
                       <ThemeIcon spec={iconClass} fallback={icon} size={18} />
@@ -14644,6 +14711,53 @@ function ThemeApp() {
               },
             )}
           </aside>
+          {$ ? (
+            <section
+              className="mobile-rail-popover panel"
+              id="nuonuo-mobile-subnav"
+              aria-label={`${$.label}子导航`}
+            >
+              <div className="mobile-rail-heading">
+                <button
+                  type="button"
+                  onClick={() => {
+                    vn(null);
+                    openNavigationItem($);
+                  }}
+                >
+                  {$.label}
+                </button>
+                <button type="button" aria-label="关闭子菜单" onClick={() => vn(null)}>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="m6 6 12 12M6 18 18 6" />
+                  </svg>
+                </button>
+              </div>
+              <div className="mobile-rail-links">
+                {$.children.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={matchesNavigationItem(item) ? 'active' : ''}
+                    onClick={() => {
+                      vn(null);
+                      openNavigationItem(item);
+                    }}
+                  >
+                    <ThemeIcon spec={item.iconClass} fallback={item.icon} size={17} />
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ) : null}
           <main className={'scroll'} ref={pageScrollRef} onClick={() => setHoveredMenu(null)}>
             <PageTransition
               className={'page-viewport'}

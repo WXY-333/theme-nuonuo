@@ -97,6 +97,9 @@ const routes = {
   '/links': 'links',
   '/about': 'about',
   '/watchlist': 'series',
+  '/custom-one': 'page',
+  '/custom-two': 'page',
+  '/custom-three': 'page',
 };
 let origin = '';
 function htmlFor(url) {
@@ -113,6 +116,29 @@ function htmlFor(url) {
       realNode: { opacity: 60, blur: 4, shade: 40, outerOpacity: 50, outerBlur: 9 },
     };
   data.route = route;
+  if (url.searchParams.has('desktopMenus')) {
+    const item = (id, label, href, children = []) => ({
+      metadata: { name: id },
+      status: { displayName: label, href: href + '?desktopMenus=1' },
+      children,
+    });
+    data.menus = [
+      item('home', '??', '/'),
+      item('articles', '??', '/archives', [item('archive', '??', '/archives')]),
+      item('projects', '???', '/projects', [
+        item('custom-one', '????', '/custom-one'),
+        item('custom-two', 'AI?????', '/custom-two'),
+        item('custom-three', 'WAAM', '/custom-three'),
+      ]),
+    ];
+    if (route === 'page')
+      data.primary = {
+        metadata: { name: url.pathname.slice(1) },
+        spec: { title: 'Custom page' },
+        content: { content: '<p>Custom page body</p>' },
+      };
+  }
+
   const page = Math.max(
     1,
     Number(url.searchParams.get('page')) || Number(url.pathname.match(/\/page\/(\d+)$/)?.[1]) || 1,
@@ -231,6 +257,37 @@ function htmlFor(url) {
   if (url.searchParams.has('signedIn')) data.auth = { authenticated: true, username: 'test-user' };
   if (url.searchParams.has('noTranslation'))
     data.theme.headerBrand = { languageSwitcherEnabled: false };
+  if (url.searchParams.has('mobileNavigation')) {
+    const menu = (name, label, href, children = []) => ({
+      metadata: { name },
+      status: { displayName: label, href },
+      children,
+    });
+    data.menus = [
+      menu('nav-home', '首页', '/?mobileNavigation=1'),
+      menu('nav-archive', '文章', '/archives?mobileNavigation=1', [
+        menu('sub-archive', '时间归档', '/archives?mobileNavigation=1'),
+        menu('sub-moments', '生活瞬间', '/moments?mobileNavigation=1'),
+      ]),
+      menu('nav-moments', '瞬间', '/moments?mobileNavigation=1'),
+      menu('nav-projects', '项目', '/projects?mobileNavigation=1', [
+        menu('sub-gallery', '相册', '/photos?mobileNavigation=1'),
+        menu('sub-about', '关于我', '/about?mobileNavigation=1'),
+      ]),
+      menu('nav-gallery', '相册', '/photos?mobileNavigation=1'),
+      menu('nav-about', '关于', '/about?mobileNavigation=1'),
+    ];
+    if (url.searchParams.get('mobileNavigation') === 'long')
+      data.menus[1].children = Array.from({ length: 40 }, (_, i) =>
+        menu('child-' + i, '长菜单项目 ' + i, '/about?mobileNavigation=long'),
+      );
+    data.theme.headerBrand = {
+      ...data.theme.headerBrand,
+      title: 'Wangxinyang',
+      badge: 'PRO · 心语',
+      languageSwitcherEnabled: true,
+    };
+  }
   if (url.searchParams.has('halo228')) {
     data.site.language = url.searchParams.get('language') || 'zh-CN';
     data.site.logo = '/upload/light-logo.webp';
@@ -274,6 +331,14 @@ const server = http.createServer((req, res) => {
         themes: [
           { themeName: 'theme-nuonuo', installed: true, ready: true, displayName: 'Nuonuo' },
           { themeName: 'theme-fixture', installed: true, ready: true, displayName: 'Fixture' },
+          ...(url.searchParams.has('long')
+            ? Array.from({ length: 20 }, (_, i) => ({
+                themeName: 'theme-long-' + i,
+                displayName: 'Theme ' + i,
+                installed: true,
+                ready: true,
+              }))
+            : []),
         ],
       }),
     );
@@ -662,6 +727,8 @@ try {
     else if (suite === 'halo228') await runHalo228();
     else if (suite === 'translation') await runTranslation();
     else if (suite === 'theme-roaming') await runThemeRoaming();
+    else if (suite === 'mobile-navigation') await runMobileNavigation();
+    else if (suite === 'desktop-menus') await runDesktopMenus();
     else if (suite === 'header-controls') await runHeaderControls();
     else if (suite === 'release-entry') await runReleaseEntry();
     else if (suite === 'wallpaper-controls') await runWallpaperControls();
@@ -713,7 +780,9 @@ async function runTranslation() {
     });
     await send('Page.navigate', { url: origin + '/?translationTest=1' });
     await until("!!document.querySelector('.language-trigger')");
-    await evaluate("document.querySelector('.language-trigger').click()");
+    await evaluate(
+      "(innerWidth <= 900 && document.querySelector('.header-tools-trigger')?.getAttribute('aria-expanded') === 'false' && document.querySelector('.header-tools-trigger').click(), document.querySelector('.language-trigger').click())",
+    );
     await until("!!document.querySelector('.language-panel')");
     assert.equal(
       await evaluate("!!document.querySelector('.language-trigger .language-symbol')"),
@@ -732,7 +801,7 @@ async function runTranslation() {
       }
       await until(`document.documentElement.dataset.serenityTheme === '${desired}'`);
       await evaluate(
-        "(()=>{if(!document.querySelector('.language-panel'))document.querySelector('.language-trigger').click();})()",
+        "(()=>{if(!document.querySelector('.language-panel'))(innerWidth <= 900 && document.querySelector('.header-tools-trigger')?.getAttribute('aria-expanded') === 'false' && document.querySelector('.header-tools-trigger').click(), document.querySelector('.language-trigger').click());})()",
       );
       await until("!!document.querySelector('.language-panel')");
       await pause(500);
@@ -778,7 +847,7 @@ async function runTranslation() {
   }
   assert.equal(translationRequests.length, 0, 'Opening the menu does not translate');
   await evaluate(
-    `(()=>{const area=document.createElement('div');area.innerHTML='<p id="translation-fixture">你好，世界</p><pre>DO_NOT_SEND_CODE</pre><form><input value="DO_NOT_SEND_PRIVATE_DRAFT"></form>';document.querySelector('.theme .scroll').append(area);document.querySelector('.language-trigger').click();})()`,
+    `(()=>{const area=document.createElement('div');area.innerHTML='<p id="translation-fixture">你好，世界</p><pre>DO_NOT_SEND_CODE</pre><form><input value="DO_NOT_SEND_PRIVATE_DRAFT"></form>';document.querySelector('.theme .scroll').append(area);(innerWidth <= 900 && document.querySelector('.header-tools-trigger')?.getAttribute('aria-expanded') === 'false' && document.querySelector('.header-tools-trigger').click(), document.querySelector('.language-trigger').click());})()`,
   );
   await evaluate("document.querySelector('.language-options button[lang=en]').click()");
   await until(
@@ -806,7 +875,9 @@ async function runTranslation() {
   await evaluate("document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))");
   await navigate('/archives/post-1?translationTest=1');
   await until("!!document.querySelector('.article-detail-modal')");
-  await evaluate("document.querySelector('.language-trigger').click()");
+  await evaluate(
+    "(innerWidth <= 900 && document.querySelector('.header-tools-trigger')?.getAttribute('aria-expanded') === 'false' && document.querySelector('.header-tools-trigger').click(), document.querySelector('.language-trigger').click())",
+  );
   await until("!!document.querySelector('.language-panel')");
   await evaluate(
     "window.__sourceResetMarker = document.querySelector('.article-detail-modal');document.querySelector('.language-options button').click()",
@@ -842,7 +913,7 @@ async function runTranslation() {
     await send('Page.navigate', { url: origin + '/?translationTest=1' });
     await until("!!document.querySelector('.language-trigger')");
     await evaluate(
-      "if (!document.querySelector('.language-panel')) document.querySelector('.language-trigger').click()",
+      "if (!document.querySelector('.language-panel')) (innerWidth <= 900 && document.querySelector('.header-tools-trigger')?.getAttribute('aria-expanded') === 'false' && document.querySelector('.header-tools-trigger').click(), document.querySelector('.language-trigger').click())",
     );
     await until("!!document.querySelector('.language-options button[lang=en]')");
     await evaluate("document.querySelector('.language-options button[lang=en]').click()");
@@ -855,7 +926,7 @@ async function runTranslation() {
     );
     assert.ok(top > 100, 'Test page has reading scroll room');
     await evaluate(
-      "if (!document.querySelector('.language-panel')) document.querySelector('.language-trigger').click()",
+      "if (!document.querySelector('.language-panel')) (innerWidth <= 900 && document.querySelector('.header-tools-trigger')?.getAttribute('aria-expanded') === 'false' && document.querySelector('.header-tools-trigger').click(), document.querySelector('.language-trigger').click())",
     );
     await until("!!document.querySelector('.language-options button[lang=zh-CN]')");
     await evaluate("document.querySelector('.language-options button[lang=zh-CN]').click()");
@@ -871,7 +942,7 @@ async function runTranslation() {
     await until(`Math.abs(document.querySelector('.theme main.scroll').scrollTop - ${top}) < 2`);
     assert.equal(await evaluate("localStorage.getItem('nuonuo.translation.language')"), 'original');
     await evaluate(
-      "window.__originalClickMarker=true;if (!document.querySelector('.language-panel')) document.querySelector('.language-trigger').click()",
+      "window.__originalClickMarker=true;if (!document.querySelector('.language-panel')) (innerWidth <= 900 && document.querySelector('.header-tools-trigger')?.getAttribute('aria-expanded') === 'false' && document.querySelector('.header-tools-trigger').click(), document.querySelector('.language-trigger').click())",
     );
     await until("!!document.querySelector('.language-options button[lang=zh-CN]')");
     await evaluate("document.querySelector('.language-options button[lang=zh-CN]').click()");
@@ -891,13 +962,17 @@ async function runTranslation() {
     );
   }
   translationMode = 'failure';
-  await evaluate("document.querySelector('.language-trigger').click()");
+  await evaluate(
+    "(innerWidth <= 900 && document.querySelector('.header-tools-trigger')?.getAttribute('aria-expanded') === 'false' && document.querySelector('.header-tools-trigger').click(), document.querySelector('.language-trigger').click())",
+  );
   await until("!!document.querySelector('.language-options button[lang=ja]')");
   await evaluate("document.querySelector('.language-options button[lang=ja]').click()");
   await until("localStorage.getItem('nuonuo.translation.language') === 'original'");
   await until("!document.querySelector('.language-panel')");
   await until("!!document.querySelector('.language-trigger')");
-  await evaluate("document.querySelector('.language-trigger').click()");
+  await evaluate(
+    "(innerWidth <= 900 && document.querySelector('.header-tools-trigger')?.getAttribute('aria-expanded') === 'false' && document.querySelector('.header-tools-trigger').click(), document.querySelector('.language-trigger').click())",
+  );
   await until("!!document.querySelector('.language-retry')");
   assert.equal(
     await evaluate(
@@ -2029,6 +2104,10 @@ async function runThemeRoaming() {
       deviceScaleFactor: 1,
       mobile: width < 768,
     });
+    if (width <= 900)
+      await evaluate(
+        "if(document.querySelector('.header-tools-trigger').getAttribute('aria-expanded')==='false')document.querySelector('.header-tools-trigger').click()",
+      );
     for (const dark of [false, true]) {
       const mode = dark ? 'dark' : 'light';
       if (
@@ -2039,12 +2118,20 @@ async function runThemeRoaming() {
         );
       await pause(500);
       const pair = await evaluate(
-        "(()=>{const r=document.getElementById('theme-roaming-root');return [r.shadowRoot.querySelector('.tr-trigger'),document.querySelector('.header-actions > button.round:last-of-type')].map(e=>{const c=getComputedStyle(e),b=e.getBoundingClientRect();return {width:c.width,height:c.height,radius:c.borderRadius,border:c.borderTopWidth,top:b.top,bottom:b.bottom};});})()",
+        "(()=>{const r=document.getElementById('theme-roaming-root');return [r.shadowRoot.querySelector('.tr-trigger'),document.querySelector(innerWidth<=900?'.header-tools-trigger':'.header-actions > button.round:last-of-type')].map(e=>{const c=getComputedStyle(e),b=e.getBoundingClientRect();return {width:c.width,height:c.height,radius:c.borderRadius,border:c.borderTopWidth,top:b.top,bottom:b.bottom};});})()",
       );
-      for (const key of ['width', 'height', 'radius', 'border'])
-        assert.equal(pair[0][key], pair[1][key], width + ' ' + key);
-      assert.ok(Math.abs(pair[0].top - pair[1].top) < 1, width + ' vertical alignment');
-      assert.ok(Math.abs(pair[0].bottom - pair[1].bottom) < 1, width + ' bottom alignment');
+      if (width <= 900) {
+        assert.equal(pair[0].width, '32px');
+        assert.equal(pair[0].height, '32px');
+        assert.equal(pair[0].radius, '10px');
+        assert.equal(pair[0].border, '1px');
+      } else
+        for (const key of ['width', 'height', 'radius', 'border'])
+          assert.equal(pair[0][key], pair[1][key], width + ' ' + key);
+      if (width > 900) {
+        assert.ok(Math.abs(pair[0].top - pair[1].top) < 1, width + ' vertical alignment');
+        assert.ok(Math.abs(pair[0].bottom - pair[1].bottom) < 1, width + ' bottom alignment');
+      }
     }
     console.log('ROAMING PASS width=' + width);
   }
@@ -2057,5 +2144,306 @@ async function runThemeRoaming() {
   assert.deepEqual(errors, []);
   console.log(
     'PASS: actual theme-roaming 1.4.4 trigger matches the light/dark control at six viewport sizes.',
+  );
+}
+
+async function runMobileNavigation() {
+  assert.ok(process.env.THEME_ROAMING_ASSET_DIR, 'Provide plugin 1.4.4 static files');
+  await send('Runtime.enable');
+  await send('Page.enable');
+  async function tap(selector) {
+    const point = await evaluate(
+      `(()=>{const e=document.querySelector(${JSON.stringify(selector)}),r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`,
+    );
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await pause(100);
+  }
+  for (const width of [390, 320, 620, 900]) {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height: 850,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+    await send('Page.navigate', { url: origin + '/?mobileNavigation=1' });
+    await until("!!document.querySelector('[data-navigation-id=nav-archive]')");
+    await evaluate(
+      "(async()=>{const c=document.createElement('script');c.type='application/json';c.id='theme-roaming-config';c.textContent=JSON.stringify({catalogEndpoint:'/_roaming-test/catalog',selectedTheme:'theme-nuonuo',entryPosition:'auto',animation:'none'});document.head.append(c);await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='/_roaming-test/theme-roaming.js';s.onload=resolve;s.onerror=reject;document.body.append(s);});})()",
+    );
+    await until(
+      "!!document.getElementById('theme-roaming-root')?.shadowRoot?.querySelector('.tr-trigger')",
+    );
+    for (const dark of [false, true]) {
+      if (
+        await evaluate(
+          'document.documentElement.dataset.serenityTheme !== ' +
+            JSON.stringify(dark ? 'dark' : 'light'),
+        )
+      )
+        await evaluate("document.querySelector('.appearance-toggle').click()");
+      await pause(650);
+      assert.equal(
+        await evaluate("getComputedStyle(document.querySelector('.header-actions')).display"),
+        'none',
+      );
+      assert.ok(
+        await evaluate(
+          "(()=>{const t=document.querySelector('.header-tools-trigger').getBoundingClientRect(),b=document.querySelector('.brand').getBoundingClientRect();return t.right<=innerWidth&&b.right<=t.left+1})()",
+        ),
+        'Brand and collapsed tools fit',
+      );
+      console.log(
+        'MOBILE STEP',
+        width,
+        dark ? 'dark' : 'light',
+        await evaluate('location.pathname'),
+      );
+      const initial = await evaluate('location.href');
+      await tap('[data-navigation-id=nav-archive]');
+      await until("!!document.querySelector('.mobile-rail-popover')");
+      assert.equal(
+        await evaluate('location.href'),
+        initial,
+        'First touch opens children rather than navigating',
+      );
+      assert.ok(
+        await evaluate(
+          "(()=>{const p=document.querySelector('.mobile-rail-popover'),r=p.getBoundingClientRect(),rail=document.querySelector('.rail').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=rail.top&&document.elementFromPoint(r.left+30,r.top+30)?.closest('.mobile-rail-popover')===p})()",
+        ),
+        'Bottom submenu is visible above the navigation',
+      );
+      if (width === 390) {
+        const shot = await send('Page.captureScreenshot', { format: 'png' });
+        fs.writeFileSync(
+          '.cache/nuonuo-mobile-subnav-' + (dark ? 'dark' : 'light') + '.png',
+          Buffer.from(shot.data, 'base64'),
+        );
+      }
+      await tap('.header-tools-trigger');
+      await until("document.querySelector('.header-tools').classList.contains('is-open')");
+      assert.equal(
+        await evaluate("!!document.querySelector('.mobile-rail-popover')"),
+        false,
+        'Top and bottom menus are exclusive',
+      );
+      const tools = await evaluate(
+        "(()=>{const r=document.querySelector('.header-actions').getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}})()",
+      );
+      assert.ok(tools.left >= 0 && tools.right <= width && tools.top >= 0 && tools.bottom <= 850);
+      assert.equal(
+        await evaluate("getComputedStyle(document.querySelector('.rail-child-indicator')).display"),
+        'none',
+        'Mobile bottom arrow removed',
+      );
+      const stylePair = await evaluate(
+        "(()=>{const host=document.getElementById('theme-roaming-root');return [...document.querySelectorAll('.header-actions .round > svg'),host.shadowRoot.querySelector('.tr-trigger')].map(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {width:parseFloat(s.width),height:parseFloat(s.height),border:s.borderTopWidth,radius:s.borderTopLeftRadius,bg:s.backgroundColor,color:s.color,shadow:s.boxShadow,transform:s.transform}})})()",
+      );
+      for (const icon of stylePair) {
+        assert.equal(icon.width, 32);
+        assert.equal(icon.height, 32);
+        assert.equal(icon.border, '1px');
+        assert.equal(icon.radius, '10px');
+        assert.equal(icon.bg, stylePair[0].bg);
+        assert.equal(icon.color, stylePair[0].color);
+        assert.equal(icon.shadow, 'none');
+        // Parent rows may tilt, but all icon tiles retain identical layout dimensions.
+      }
+      const rowStyles = await evaluate(
+        "Array.from(document.querySelectorAll('.header-actions .round, .header-actions .theme-roaming-anchor')).filter(e=>e.getBoundingClientRect().height>0).map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {width:e.offsetWidth,height:e.offsetHeight,transform:s.transform}})",
+      );
+      assert.ok(
+        rowStyles.every((r) => r.height === 48 && r.width === rowStyles[0].width),
+        'Tool rows keep identical layout dimensions with shared hover styling',
+      );
+      if (width === 390) {
+        const shot = await send('Page.captureScreenshot', { format: 'png' });
+        fs.writeFileSync(
+          '.cache/nuonuo-mobile-tools-' + (dark ? 'dark' : 'light') + '.png',
+          Buffer.from(shot.data, 'base64'),
+        );
+      }
+      await tap('.language-trigger');
+      await until("!!document.querySelector('.language-panel')");
+      assert.ok(
+        await evaluate(
+          "(()=>{const r=document.querySelector('.language-panel').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>0&&r.bottom<=innerHeight})()",
+        ),
+        'Language card fits',
+      );
+      assert.ok(
+        await evaluate(
+          "(()=>{const e=document.querySelector('.language-back'),s=getComputedStyle(e);return !!e.querySelector('svg')&&parseFloat(s.borderTopWidth)>0&&s.boxShadow!=='none'&&e.getBoundingClientRect().height>=32})()",
+        ),
+        'Return control has theme button styling',
+      );
+      await tap('.language-back');
+      await until("!document.querySelector('.language-panel')");
+      const hoverPoint = await evaluate(
+        "(()=>{const r=document.querySelector('.theme-roaming-anchor').getBoundingClientRect();return {x:r.right-30,y:r.top+r.height/2}})()",
+      );
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...hoverPoint });
+      await pause(220);
+      assert.equal(
+        await evaluate(
+          "getComputedStyle(document.querySelector('.theme-roaming-anchor')).transform",
+        ),
+        'none',
+        'Roaming panel ancestor never rotates',
+      );
+      await evaluate(
+        "document.getElementById('theme-roaming-root').shadowRoot.querySelector('.tr-trigger').click()",
+      );
+      await until(
+        "!!document.getElementById('theme-roaming-root').shadowRoot.querySelector('.tr-panel')",
+      );
+      await pause(250);
+      assert.ok(
+        await evaluate(
+          "(()=>{const h=document.getElementById('theme-roaming-root'),r=h.shadowRoot.querySelector('.tr-panel').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>0&&r.bottom<=innerHeight&&document.elementFromPoint(r.left+20,r.top+20)===h})()",
+        ),
+        'Roaming card is on-screen and hit-testable',
+      );
+      if (width === 390) {
+        const shot = await send('Page.captureScreenshot', { format: 'png' });
+        fs.writeFileSync(
+          '.cache/nuonuo-mobile-roaming-' + (dark ? 'dark' : 'light') + '.png',
+          Buffer.from(shot.data, 'base64'),
+        );
+      }
+      await evaluate(
+        "window.ThemeRoaming.close();document.querySelector('.header-tools-trigger').click()",
+      );
+      await until("!document.querySelector('.header-tools').classList.contains('is-open')");
+      await tap('[data-navigation-id=nav-archive]');
+      await tap('[data-navigation-id=nav-archive]');
+      await until(
+        "location.pathname==='/archives' && !document.querySelector('.mobile-rail-popover')",
+      );
+      assert.equal(await evaluate("new URL(location.href).searchParams.has('language')"), false);
+      await tap('[data-navigation-id=nav-archive]');
+      await tap('.mobile-rail-links button:last-child');
+      await until(
+        "location.pathname==='/moments' && !document.querySelector('.mobile-rail-popover')",
+      );
+      await evaluate("document.querySelector('.header-tools-trigger').click()");
+      await until("document.querySelector('.header-tools').classList.contains('is-open')");
+      await evaluate("document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))");
+      await until("!document.querySelector('.header-tools').classList.contains('is-open')");
+    }
+    console.log(
+      'MOBILE NAV PASS ' +
+        width +
+        ': real touches, first/second parent taps, child navigation, tools, language and roaming in both themes.',
+    );
+  }
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 390,
+    height: 430,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await send('Page.navigate', { url: origin + '/?mobileNavigation=long' });
+  await until("!!document.querySelector('[data-navigation-id=nav-archive]')");
+  await tap('[data-navigation-id=nav-archive]');
+  assert.ok(
+    await evaluate(
+      "(()=>{const e=document.querySelector('.mobile-rail-links'),r=e.parentElement.getBoundingClientRect();e.scrollTop=9999;return e.scrollTop>0&&r.top>=0&&r.bottom<=innerHeight})()",
+    ),
+    'Long menus scroll in a short viewport',
+  );
+  await evaluate(
+    "(async()=>{const c=document.createElement('script');c.type='application/json';c.id='theme-roaming-config';c.textContent=JSON.stringify({catalogEndpoint:'/_roaming-test/catalog?long=1',selectedTheme:'theme-nuonuo',entryPosition:'auto',animation:'none'});document.head.append(c);await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='/_roaming-test/theme-roaming.js';s.onload=resolve;s.onerror=reject;document.body.append(s);});})()",
+  );
+  await until(
+    "!!document.getElementById('theme-roaming-root')?.shadowRoot?.querySelector('.tr-trigger')",
+  );
+  await tap('.header-tools-trigger');
+  await evaluate("document.querySelector('.theme-roaming-anchor').click()");
+  await until(
+    "!!document.getElementById('theme-roaming-root').shadowRoot.querySelector('.tr-panel')",
+  );
+  await pause(250);
+  assert.ok(
+    await evaluate(
+      "(()=>{const h=document.getElementById('theme-roaming-root'),p=h.shadowRoot.querySelector('.tr-panel'),c=h.shadowRoot.querySelector('.tr-panel__content'),r=p.getBoundingClientRect();c.scrollTop=9999;return c.scrollTop>0&&r.top>=0&&r.bottom<=innerHeight})()",
+    ),
+    'Long roaming catalog scrolls in a short viewport',
+  );
+  await evaluate('window.ThemeRoaming.close()');
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape' });
+  await until("!document.querySelector('.header-tools').classList.contains('is-open')");
+  assert.equal(
+    await evaluate("document.activeElement.classList.contains('header-tools-trigger')"),
+    true,
+  );
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await pause(200);
+  assert.equal(await evaluate("!!document.querySelector('.mobile-rail-popover')"), false);
+  assert.notEqual(
+    await evaluate("getComputedStyle(document.querySelector('.header-actions')).display"),
+    'none',
+  );
+  assert.deepEqual(errors, []);
+  console.log('PASS: short viewport, responsive reset and desktop controls remain available.');
+}
+
+async function runDesktopMenus() {
+  await send('Page.enable');
+  await send('Runtime.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1440,
+    height: 1000,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await send('Emulation.setEmulatedMedia', {
+    features: [
+      { name: 'hover', value: 'hover' },
+      { name: 'pointer', value: 'fine' },
+    ],
+  });
+  for (const route of ['/about', '/custom-one', '/custom-two']) {
+    await send('Page.navigate', { url: origin + route + '?desktopMenus=1' });
+    await until("!!document.querySelector('[data-navigation-id=projects]')");
+    await evaluate(
+      "document.querySelector('[data-navigation-id=projects]').parentElement.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))",
+    );
+    await until("!!document.querySelector('.demo-secondary-popover')");
+    await pause(250);
+    const states = await evaluate(
+      "Array.from(document.querySelectorAll('.demo-secondary-popover button'),e=>({active:e.classList.contains('active'),shadow:getComputedStyle(e).boxShadow,transform:getComputedStyle(e).transform}))",
+    );
+    assert.equal(
+      states.filter((e) => e.active).length,
+      route === '/about' ? 0 : 1,
+      'Only the actual custom URL is selected',
+    );
+    assert.ok(
+      states.every((e) => e.shadow === 'none' && e.transform === 'none'),
+      'No resting shadows even on the selected custom page',
+    );
+    const point = await evaluate(
+      "(()=>{const r=document.querySelector('.demo-secondary-popover button:last-child').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()",
+    );
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
+    await pause(250);
+    assert.notEqual(
+      await evaluate(
+        "getComputedStyle(document.querySelector('.demo-secondary-popover button:last-child')).boxShadow",
+      ),
+      'none',
+      'Shadow appears only under the pointer',
+    );
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 720, y: 400 });
+  }
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: desktop custom URLs select one item, every group rests without shadow, pointer hover adds shadow.',
   );
 }

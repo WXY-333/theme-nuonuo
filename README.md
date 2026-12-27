@@ -14,7 +14,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/WXY-333/theme-nuonuo/releases"><img src="https://img.shields.io/badge/Version-1.0.5-f472b6?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Version 1.0.5" /></a>
+  <a href="https://github.com/WXY-333/theme-nuonuo/releases"><img src="https://img.shields.io/badge/Version-1.0.6-f472b6?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Version 1.0.6" /></a>
   <a href="#license"><img src="https://img.shields.io/badge/License-GPL--3.0-22b8cf?style=for-the-badge&amp;logo=gnu&amp;logoColor=white" alt="GPL-3.0 License" /></a>
   <a href="https://github.com/WXY-333/theme-nuonuo/issues"><img src="https://img.shields.io/github/issues/WXY-333/theme-nuonuo?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;label=Issues&amp;color=10b981" alt="GitHub Issues" /></a>
   <a href="https://github.com/WXY-333/theme-nuonuo/commits"><img src="https://img.shields.io/github/last-commit/WXY-333/theme-nuonuo?style=for-the-badge&amp;logo=git&amp;logoColor=white&amp;label=Last%20commit&amp;color=64748b" alt="Last commit" /></a>
@@ -158,7 +158,7 @@
 | [链接管理](https://www.halo.run/store/apps/app-hfbQg) | 友链、友链申请 `/links`（必需） | 已适配官方链接管理 **2.5.0** 的申请表单、验证码与提交接口。 |
 | [Steam 信息展示](https://www.halo.run/store/apps/app-0ojqyzfh) | 关于页游戏库 `/about`（该组件必需） | 已适配 Tim0x0 的 **1.0.0** 版本，展示资料、游戏、统计、徽章与成就。 |
 | [RSS](https://www.halo.run/store/apps/app-KhIVw) | 页脚 RSS 订阅（该功能必需） | 为站点生成 RSS 订阅链接，支持全站、分类、标签与作者订阅。页脚默认地址为 `/rss.xml`，也可使用 `/feed.xml`；RSS 插件 **1.5.0** 需要 **Halo ≥ 2.21.0**。 |
-| [在线显示](https://www.halo.run/store/apps/app-ion2qhko) | 页脚实时在线数据（该功能必需） | 已适配 **1.0.5**，显示在线人数与活跃页面数。 |
+| [在线显示](https://www.halo.run/store/apps/app-ion2qhko) | 页脚实时在线数据（该功能必需） | 已适配 **1.0.6**，显示在线人数与活跃页面数。 |
 | [装备管理](https://www.halo.run/store/apps/app-ytygyqml) | 装备工坊 `/equipments`（必需） | 提供装备分组与设备资料，安装并添加装备后展示。 |
 | [足迹插件](https://www.halo.run/store/apps/app-XCtAQ) | 生活足迹 `/daybook`（该组件必需） | 对接 2.0.5 的公开足迹页；生活页异步读取，失败时仅足迹模块降级。 |
 | [Astra 星链](https://www.halo.run/store/apps/app-xnlsbh19) | 邻星 `/star-gallery`、鱼塘 `/friends-circle`（必需） | 接入 AstraHub 星链网络，提供邻星关系、资讯与站点状态。 |
@@ -177,6 +177,8 @@
 「基础配置 → 顶部胶囊 → 显示语言切换按钮」默认关闭，关闭时不加载翻译服务，也不恢复访客保存的译文语言。开启后可设置「前端默认语言」，默认简体中文；没有保存过选择的访客使用该语言，访客自己的选择优先。默认语言或访客保存的语言为其他语种时，会自动请求在线翻译；仅打开语言菜单不会触发翻译。选择简体中文会直接还原页面保留的原文，不调用在线服务反向翻译，也不刷新页面；保留当前页面、分页和阅读位置，重复点击不会刷新。尚未完成的旧翻译请求会取消或忽略，避免译文再次覆盖中文。机器翻译与 Halo 的内容语言参数分别处理。切换任意在线翻译语言后，普通站内切页保持 `/moments`、`/photos` 这样的干净地址，不自动追加 `language` 参数；语言选择保存在浏览器中。Halo 内容请求仍携带当前内容语言，手动指定的语言参数、分页、锚点和主题预览参数继续保留。
 
 同一位置还提供「隐藏前台登录按钮」，默认关闭；开启后隐藏顶部胶囊右侧的登录按钮。
+
+手机及窄屏（宽度不超过 900px）将语言、登录、主题漫游和亮暗切换收进右上角工具菜单，避免挤压头像和标题；按钮沿用主题胶囊与亮暗配色，展开图标可平滑变成 X。工具项统一使用相同的图标底板、行高和主题粉色高亮，仅底色交错倾斜，文字与弹层保持端正；语言菜单提供带箭头的返回工具按钮；底部导航不再显示小箭头，二级卡片使用简洁标题、细边框和柔和选中态。工具菜单和底部子导航互斥展开，支持点击外部、Escape 与屏幕宽度变化后收起。手机底部带二级菜单的入口，第一次点击在导航上方列出子菜单，展开后再次点击一级入口进入其页面；点击子菜单可直接跳转。后台菜单与开关配置继续生效。
 
 ---
 
@@ -431,7 +433,7 @@
 
 ## 🛠️ 目录与开发说明
 
-主题漫游插件 1.4.4 使用右上角预留入口，主题切换按钮与亮暗切换按钮共用响应式尺寸和圆角，手机、桌面及大屏保持对齐。此适配不修改插件文件。
+主题漫游插件 1.4.4 使用右上角预留入口。桌面按钮保持原有响应式尺寸；手机端入口收进顶部工具菜单，选择卡片显示在胶囊下方并可独立滚动，避免被固定定位和胶囊模糊样式移出屏幕。此适配不修改插件文件。
 
 想修改主题，可从 `src/` 开始：页面组件在 `src/app/ThemeApp.jsx`，数据处理在 `src/runtime/`，分页、评论等功能在 `src/features/`，样式和内置图片分别在 `src/styles/`、`src/assets/`。仓库包含依赖清单、锁文件和构建脚本。
 
@@ -460,7 +462,7 @@ npm run build
 npm run verify:release
 ```
 
-构建后，项目根目录会生成或覆盖 `theme-nuonuo-1.0.5.zip`，可直接上传 Halo 安装。包内包含模板、编译资源、配置、许可声明及构建信息 `BUILD_INFO.json`。
+构建后，项目根目录会生成或覆盖 `theme-nuonuo-1.0.6.zip`，可直接上传 Halo 安装。包内包含模板、编译资源、配置、许可声明及构建信息 `BUILD_INFO.json`。
 
 💡 `node_modules/` 是本地依赖，`dist/` 是构建结果，均不提交到 Git；开发时修改源码，再重新构建安装包。更多命令见[构建文档](docs/BUILDING.md)。
 
@@ -513,3 +515,7 @@ Nuonuo 自身代码采用 [GPL-3.0](LICENSE) 开源协议（SPDX：`GPL-3.0-only
 <p><strong>如果这颗糯米糍对你有帮助，欢迎点一颗 ⭐ Star，陪它继续长大～ (｡･ω･｡)ﾉ♡</strong></p>
 
 </div>
+
+?????????????????????????????????????????????????????????????????????
+
+???????????????????????????????????????????????????????
